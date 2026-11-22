@@ -1,6 +1,10 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Pytania, które mogą być na kolokwium": "Questions that may be on the test",
+"Kliknij pytanie, żeby zobaczyć odpowiedź. Te same pytania trafiają do próbnego testu.": "Click a question to see the answer. The same questions go into the practice test.",
+"z przykładu prowadzącego": "from the lecturer's example",
+"otwarte": "open",
 "Zobacz przykładową lekcję bez logowania": "See a sample lesson without logging in",
 "Cześć, jestem Staś. Pomogę Ci zdać.": "Hi, I'm Staś. I'll help you pass.",
 "Otwórz lekcję": "Open lesson",
