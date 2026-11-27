@@ -1,6 +1,13 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Trwa sesja, wpisz swoją datę": "The exam session is on, enter your date",
+"Plan do najbliższego zaliczenia.": "Plan for the nearest exam.",
+"Plan do najtrudniejszego przedmiotu.": "Plan for your hardest subject.",
+"Zmień na:": "Switch to:",
+"Najtrudniejsze": "Hardest",
+"Druga lekcja i cały plan są w pełnej wersji.": "The second lesson and the whole plan are in the full version.",
+"Z tego przedmiotu nie ma jeszcze dość lekcji, więc dobieramy z innych Twoich przedmiotów.": "This subject doesn't have enough lessons yet, so we add some from your other subjects.",
 "Druga lekcja na dziś jest w pełnej wersji.": "The second lesson for today is in the full version.",
 "Zmień preferencje": "Change preferences",
 "Dziś w planie": "Today in the plan",
