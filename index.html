@@ -5505,7 +5505,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-trail { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
 .st-trail path { fill: none; stroke-width: 8; stroke-linecap: round; }
 .st-trail .on { stroke: var(--accent); }
-.st-trail .off { stroke: var(--st-line); stroke-dasharray: 2 16; stroke-width: 9; }
+.st-trail .off { stroke: color-mix(in srgb, var(--st-line) 55%, var(--muted)); stroke-dasharray: 2 16; stroke-width: 9; }
+.st-node.st-done .st-dot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
 .st-node { position: relative; z-index: 1; }
 .st-node.st-boss .st-nd { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--st-boss); color: var(--st-boss-ink); }
 .st-node.st-boss .st-nt b { font-size: var(--fs-l); }
@@ -5541,7 +5542,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-s); }
 .st-dlink { min-height: 44px; }
 @keyframes st-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(205, 242, 94, .5); } 50% { box-shadow: 0 0 0 11px rgba(205, 242, 94, .18); } }
-@media (max-width: 420px) { .st-node { grid-template-columns: 128px minmax(0, 1fr); gap: 6px; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 30px; } .st-node:nth-child(4n+3) { --off: 60px; } .st-node.st-boss { --off: 26px; } }
+@media (max-width: 420px) { .st-node { grid-template-columns: 128px minmax(0, 1fr); gap: 6px; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 34px; } .st-node:nth-child(4n+3) { --off: 64px; } .st-node.st-boss { --off: 26px; } }
 @media (max-width: 599px) { .st-node.st-day:nth-child(n+5) { display: none; } }
 @media (min-width: 720px) { .st-path { width: min(100%, 600px); margin-inline: auto; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 48px; } .st-node:nth-child(4n+3) { --off: 96px; } .st-node { grid-template-columns: 176px minmax(0, 1fr); } }
 .st-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 2px solid var(--h-line, var(--line)); border-radius: 999px; background: var(--surface); font-size: var(--fs-s); color: var(--muted); }
@@ -5549,6 +5550,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-chip > span { display: inline-flex; align-items: center; gap: 3px; }
 .st-sep { color: var(--muted); }
 .st-streak.on { color: #B34A00; }
+html[data-green="dark"]:not([data-theme]) .st-streak.on { color: #FFB070; }
+@media (prefers-color-scheme: dark) { html:not([data-green]):not([data-theme]) .st-streak.on { color: #FFB070; } }
 .st-streak .st-ico { color: #FF8A1F; }
 .st-streak:not(.on) .st-ico { color: var(--muted); }
 .st-more { border: 2px solid var(--st-line, var(--line)); border-radius: 18px; background: var(--surface); }
@@ -21075,7 +21078,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   // do strony i przy zmianie szerokości (pozycje kółek zależą od układu).
   const stTrailRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => stTrail(e.target))) : null;
   function stTrail(ol) {
-    if (!ol?.isConnected) return;
+    if (!ol?.isConnected) { if (ol) stTrailRO?.unobserve(ol); return; }
     if (stTrailRO && !ol.dataset.ro) { ol.dataset.ro = "1"; stTrailRO.observe(ol); }
     const box = ol.getBoundingClientRect(), pts = [...ol.querySelectorAll(":scope > li > .st-dot")].filter((d) => d.offsetParent).map((d) => { const r = d.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; });
     ol.querySelector(":scope > svg.st-trail")?.remove();
@@ -21104,7 +21107,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const s = subjectById(f.sid), t = f.t, paid = PAID(), k = todayKey();
     const { rows, row } = startPlanRow(f);
     const d = S.ready ? ldPlan() : null, st = ldDay.get(), les = d?.lekcje || [];
-    const shown = new Set(les.slice(0, paid ? 9 : 1).map((l) => l.temat)), inTiles = !row || !!row.mats?.some((m) => shown.has(m.id));
+    const shown = new Set(les.map((l) => l.temat)), inTiles = !row || !!row.mats?.some((m) => shown.has(m.id));
     const next = rows.filter((r) => r.k > k && !(r.mats?.length && r.mats.every((m) => shown.has(m.id)))).slice(0, 3);
     const dayTxt = (r) => { const n = daysUntil(r.k), a = n === 1 ? (EN ? "Tomorrow" : "Jutro") : cap1(fmtKey(r.k).split(",")[0]); return r.kEnd && r.kEnd !== r.k ? `${a} – ${fmtKey(r.kEnd).split(",")[0]}` : a; };
     // Przystanki: [dzisiejszy krok testu/powtórek] → lekcje dnia → kolejne dni planu → zaliczenie (boss).
@@ -21121,14 +21124,14 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const freeDone = !paid && les.length && st.done.l0;
     const allDone = paid && les.length && les.every((_, i) => st.done["l" + i]);
     const lockedToast = (n) => toast(n.k === "boss" ? "Na mecie czeka zaliczenie. Idź ścieżką, krok po kroku." : !paid ? "Kolejne dni planu są w pełnej wersji." : `Ten krok czeka na: ${n.day}.`);
-    const path = h("ol", { class: "st-path", "aria-label": "Twoja ścieżka na dziś i dalej", "data-now": String(now) }, nodes.map((n, j) => {
+    const path = h("ol", { class: "st-path", "aria-label": "Twoja ścieżka na dziś i dalej", "data-now": String(now >= 0 ? now : nodes.reduce((a, n, j) => (n.done ? j : a), 0) + (allDone ? 1 : 0)) }, nodes.map((n, j) => {
       const cls = ["st-node", "st-" + n.k, n.done ? "st-done" : "", j === now ? "st-now" : "", n.lock ? "st-lock" : ""].filter(Boolean).join(" ");
       const ico = n.done ? "done" : n.k === "boss" ? "boss" : n.lock ? "lock" : n.ico || "les";
       const act = n.lock || n.k === "day" || n.k === "boss" ? () => (n.k === "boss" && paid ? go({ view: "exam", sid: f.sid, part: t.part }) : (n.k === "les" || n.k === "step") && !paid ? window.skrot?.buy?.() : lockedToast(n)) : n.go;
       return h("li", { class: cls, style: `--i:${j}`, "data-sid": n.sid || null },
-        h("button", { type: "button", class: "st-dot", tabindex: n.k === "day" || (n.k === "boss" && !paid) ? "-1" : null, "aria-disabled": n.k === "day" ? "true" : null, "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
+        h("button", { type: "button", class: "st-dot", tabindex: n.k === "day" || (n.k === "boss" && !paid) ? "-1" : null, "aria-disabled": n.k === "day" ? "true" : null, "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? (EN ? " (done)" : " (zrobione)") : n.lock ? (EN ? " (locked)" : " (zamknięte)") : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
         h("div", { class: "st-nt" },
-          n.day ? h("span", { class: "st-nd", text: n.day }) : n.k === "les" ? h("span", { class: "st-nd", text: n.i === 0 ? "Dziś · lekcja 1" : "Dziś · lekcja 2" }) : n.k === "step" ? h("span", { class: "st-nd", text: "Dziś w planie" }) : h("span", { class: "st-nd boss-l", text: "Boss · meta" }),
+          n.day ? h("span", { class: "st-nd", text: n.day }) : n.k === "les" ? h("span", { class: "st-nd", text: EN ? `Today · lesson ${n.i + 1}` : `Dziś · lekcja ${n.i + 1}` }) : n.k === "step" ? h("span", { class: "st-nd", text: "Dziś w planie" }) : h("span", { class: "st-nd boss-l", text: "Boss · meta" }),
           n.blur ? h("b", { class: "st-blurw", "aria-hidden": "true" }, h("span", { class: "st-blur", translate: "no", text: n.t })) : h("b", { translate: "no", text: n.t }),
           n.sub ? h("small", { text: n.sub }) : null,
           j === now ? h("button", { type: "button", class: "btn primary st-go", disabled: LD.busy ? true : null, onclick: n.go }, h("span", { text: n.k === "les" && ldLeft(n.i) ? `Wróć · zostało ok. ${ldLeft(n.i)} min` : "Zaczynamy" }), icon("strzalka")) : null,
