@@ -128,6 +128,8 @@ const pz2 = await open({ ls: { "bm-start-later-n": "2", "bm-start-later": "1" } 
 ok("po 2× Później: stare Dziś z małym zaproszeniem, bez wymuszania", (await pz2.locator(".st-start").count()) === 0 && (await pz2.locator(".st-invite").count()) === 1, (await main(pz2)).slice(0, 200));
 await click(pz2, ".st-invite .btn");
 ok("zaproszenie → wybór", (await pz2.locator(".st-start").count()) === 1, "");
+await click(pz2, ".st-nav .st-back", "Później");
+ok("Później na #/wybor wraca do Dziś", (await pz2.locator(".st-start").count()) === 0 && (await pz2.locator(".st-invite").count()) === 1, pz2.url());
 
 // ---- ciemny, komputer, EN ----
 const dk = await open({ dark: true, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
