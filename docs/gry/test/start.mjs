@@ -30,7 +30,7 @@ const click = async (q, sel, name) => { await q.locator(sel, name ? { hasText: n
 
 // ---- wybór ----
 const p = await open();
-ok("bez preferencji: zamiast Dziś krok 1 z 3", (await p.locator(".st-start").count()) === 1 && /Krok 1 z 3/i.test(await main(p)) && (await p.locator(".ld-tile").count()) === 0, (await main(p)).slice(0, 300));
+ok("bez preferencji: zamiast Dziś krok 1 z 3 ze Stasiem", (await p.locator(".st-start").count()) === 1 && /Krok 1 z 3/i.test(await main(p)) && (await p.locator(".st-start .st-stas .stas-face").count()) === 1 && (await p.locator(".st-node").count()) === 0, (await main(p)).slice(0, 300));
 const n0 = await p.locator(".st-opt").count(), on0 = await p.locator('.st-opt[aria-pressed="true"]').count();
 ok("na start zaznaczone wszystkie przedmioty rocznika", n0 >= 5 && on0 === n0, [n0, on0]);
 await shot(p, "start-1");
@@ -56,22 +56,23 @@ ok("krok 3: plakietka „Najtrudniejsze” przy Analizie", (await p.locator(".st
 ok("własna data: „Twoja data”, data w wierszu", /Twoja data/.test(await p.locator(".st-term", { hasText: "Analiza" }).innerText()), await p.locator(".st-term", { hasText: "Analiza" }).innerText());
 await shot(p, "start-3");
 await click(p, ".st-go", "Gotowe");
+ok("po wyborze: baner „Ścieżka gotowa!”", await p.waitForSelector(".lp-banner", { timeout: 1500 }).then(() => true, () => false), "");
 await p.waitForTimeout(1500);
 // ---- Dziś ----
 const md = await main(p);
-ok("Dziś: preferencje, plan, lekcje, Więcej na dziś", (await p.locator(".st-pref").count()) === 1 && (await p.locator(".st-plan").count()) === 1 && (await p.locator(".st-les").count()) === 1 && (await p.locator(".st-more").count()) === 1, md.slice(0, 400));
-ok("preferencje: najtrudniejsze Analiza, uczysz się 3", /Najtrudniejsze: Analiza/.test(md) && /Uczysz się: .*Logistyka/.test(md), md.slice(0, 400));
+ok("Dziś: drużyna przedmiotów, ścieżka, Więcej na dziś, pasek XP", (await p.locator(".st-pref .st-mem").count()) === 3 && (await p.locator(".st-pref .st-mem.hard .st-boss-tag").count()) === 1 && (await p.locator(".st-plan .st-path").count()) === 1 && (await p.locator(".st-more").count()) === 1 && (await p.locator(".greet .rk").count()) === 1, md.slice(0, 400));
+ok("preferencje: Analiza oznaczona jako boss", /Analiza/.test(await p.locator(".st-mem.hard").getAttribute("title")), "");
 ok("plan: Logistyka, wciśnięte „Najbliższy termin” (bez dublującej plakietki)", /Logistyka/.test(await p.locator(".st-plan-h").innerText()) && /Plan do najbliższego zaliczenia\. Zmień na: Analiza matematyczna →/.test((await p.locator(".st-sw").innerText()).replace(/\s+/g, " ")) && (await p.locator(".st-plan .st-why").count()) === 0, await p.locator(".st-plan").innerText());
-ok("Dalej w planie bez tematu, który jest już dziś 2. lekcją", !(await p.locator(".st-next").innerText()).includes(await p.locator(".ld-tile h3").nth(1).innerText()), await p.locator(".st-next").innerText());
-ok("plan: Dziś = 2 lekcje w karcie planu (bez osobnego „Zaczynamy”) + dalej w planie", (await p.locator(".st-plan .st-les .ld-tile").count()) === 2 && (await p.locator(".st-today").count()) === 0 && (await p.locator(".st-next li").count()) >= 1, await p.locator(".st-plan").innerText());
-ok("pierwsza lekcja = temat z dzisiejszego dnia planu (Lekcja 1)", (await p.locator(".ld-tile h3").first().innerText()) === "Lekcja 1: Łańcuch dostaw", await p.locator(".ld-tile h3").first().innerText());
-ok("390: pierwsza lekcja widoczna na pierwszym ekranie", await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top < innerHeight - 140), await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top));
+ok("Dalej w planie bez tematu, który jest już dziś 2. lekcją", !(await p.locator(".st-node.st-day").allInnerTexts()).join(" ").includes(await p.locator(".st-node.st-les b").nth(1).innerText()), await p.locator(".st-node.st-day").allInnerTexts());
+ok("ścieżka: 2 lekcje, dni planu, boss na mecie; tylko 1 „Zaczynamy”", (await p.locator(".st-node.st-les").count()) === 2 && (await p.locator(".st-node.st-day").count()) >= 1 && (await p.locator(".st-node.st-boss").count()) === 1 && (await p.locator(".st-path .st-go").count()) === 1 && (await p.locator(".st-node.st-les").first().evaluate((e) => e.classList.contains("st-now"))), await p.locator(".st-plan").innerText());
+ok("pierwsza lekcja = temat z dzisiejszego dnia planu (Lekcja 1)", (await p.locator(".st-node.st-les b").first().innerText()) === "Lekcja 1: Łańcuch dostaw", await p.locator(".st-node.st-les b").first().innerText());
+ok("390: „Zaczynamy” pierwszej lekcji na pierwszym ekranie", await p.locator(".st-path .st-go").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight - 70), await p.locator(".st-path .st-go").evaluate((e) => e.getBoundingClientRect().bottom));
 // obie lekcje uczą innych tematów (temat główny + pokrewne bez powtórek)
 const lekTem = await p.evaluate(() => { const st = Object.entries(localStorage).find(([k]) => k.startsWith("bm-ld:"))?.[1]; const d = st && JSON.parse(st).dzien; return (d?.lekcje || []).map((l) => (l.tematy || [l.temat])); });
 ok("2 lekcje bez wspólnych tematów", lekTem.length === 2 && !lekTem[0].some((x) => lekTem[1].includes(x)), lekTem);
-const subjOf = async () => p.evaluate(() => [...document.querySelectorAll(".ld-tile .zh-kt small")].map((e) => e.innerText));
-ok("2 lekcje z logistyki", (await p.locator(".ld-tile").count()) === 2 && (await subjOf()).every((t) => /Logistyka/.test(t)), await subjOf());
-ok("drugi kafelek to „Kolejny temat”, nie „Na zmianę”", /Kolejny temat/.test(await p.locator(".ld-tile").nth(1).innerText()), await p.locator(".ld-tile").nth(1).innerText());
+const subjOf = async () => p.evaluate(() => [...document.querySelectorAll(".st-node.st-les")].map((e) => e.dataset.sid));
+ok("2 lekcje z logistyki", (await subjOf()).length === 2 && (await subjOf()).every((t) => t === "logistyka"), await subjOf());
+ok("Staś mówi, ile dni do bossa", /Do bossa \(kolokwium\) zostało 8 dni/.test(await p.locator(".st-plan .st-bubble").innerText()), await p.locator(".st-plan .st-bubble").innerText());
 ok("stare karty schowane: „Twój postęp” tylko w Więcej na dziś", (await p.locator("main > .pts-dzis, main > section.pts-dzis").count()) === 0 && !(await p.locator(".st-more").evaluate((e) => e.open)), "");
 await shot(p, "start-dzis-390");
 await p.screenshot({ path: (process.env.OUT || "/tmp/gry-shots") + "/start-dzis-390-full.png", fullPage: true });
@@ -79,7 +80,7 @@ await p.screenshot({ path: (process.env.OUT || "/tmp/gry-shots") + "/start-dzis-
 await click(p, ".st-swb");
 await p.waitForTimeout(600);
 ok("po zmianie: link wraca do Logistyki (za 8 dni)", /Zmień na: Logistyka \(za 8 dni\)/.test((await p.locator(".st-sw").innerText()).replace(/\s+/g, " ")), await p.locator(".st-sw").innerText());
-ok("przełącznik → plan do Analizy, 2 lekcje z Analizy", /Analiza/.test(await p.locator(".st-plan-h").innerText()) && (await subjOf()).length === 2 && (await subjOf()).every((t) => /Analiza/.test(t)), [await p.locator(".st-plan-h").innerText(), await subjOf()]);
+ok("przełącznik → plan do Analizy, 2 lekcje z Analizy", /Analiza/.test(await p.locator(".st-plan-h").innerText()) && (await subjOf()).length === 2 && (await subjOf()).every((t) => t === "analiza-matematyczna"), [await p.locator(".st-plan-h").innerText(), await subjOf()]);
 ok("plan Analizy pod własną datę 20.01", /20 sty/.test(await p.locator(".st-plan").innerText()), await p.locator(".st-plan").innerText());
 // zapis po odświeżeniu
 await p.reload(); await p.waitForTimeout(2500);
@@ -98,9 +99,9 @@ ok("bez błędów na stronie", !p.errors.length, p.errors);
 const pref = { subj: [A, M, Z], hard: A, tryb: "auto", at: 1 };
 const u = await open({ konto: "darmowe", ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
 const mu = await main(u);
-ok("bez zakupu: plan widać, 1 lekcja, jeden Kup dostęp", (await u.locator(".st-plan").count()) === 1 && (await u.locator(".ld-tile").count()) === 1 && /Odblokuj drugą lekcję i cały plan/.test(mu) && (await u.locator(".st-plan .st-buy").filter({ hasText: /Wypróbuj|Kup dostęp|Zobacz plany|dni za darmo/ }).count()) === 1 && (await u.locator("main").getByText(/Wypróbuj \d dni|Kup dostęp/).count()) <= 2, mu.slice(300, 1400));
-ok("bez zakupu: dzisiejszy krok otwarty, kolejne zamazane", (await u.locator(".st-plan .ld-tile").count()) === 1 && (await u.locator(".st-next.lock").count()) === 1, "");
-ok("bez zakupu: wezwanie do zakupu/próby na pierwszym ekranie", await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight - 70), await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom));
+ok("bez zakupu: lekcja 1 otwarta, lekcja 2 zamknięta z ofertą próby/zakupu", (await u.locator(".st-node.st-les").count()) === 2 && (await u.locator(".st-node.st-les.st-lock").count()) === 1 && (await u.locator(".st-node.st-les.st-lock .st-buy").filter({ hasText: /Wypróbuj|Kup dostęp|Zobacz plany|dni za darmo/ }).count()) === 1, mu.slice(300, 1400));
+ok("bez zakupu: dni planu zamazane", (await u.locator(".st-node.st-day .st-blur").count()) >= 1, "");
+ok("bez zakupu: oferta próby/zakupu zaraz pod pierwszą lekcją (najwyżej mały przewój)", await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight * 1.12), await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom));
 await shot(u, "start-dzis-darmowe");
 ok("bez zakupu: bez poziomego przewijania (390)", await u.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await u.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll("main *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 200).slice(0, 10).map((e) => e.tagName + "." + String(e.className).slice(0, 50) + " sw=" + e.scrollWidth + " cw=" + e.clientWidth + " ox=" + getComputedStyle(e).overflowX)]));
 ok("bez zakupu: bez błędów", !u.errors.length, u.errors);
@@ -123,7 +124,7 @@ ok("plan bez lekcji: zdanie, że dobieramy z innych przedmiotów", /dobieramy z 
 // data szacowana (początek sesji): bez rozpiski dzień po dniu, pole daty od razu, lekcje są
 const es = await open({ ls: { "mock-progress": JSON.stringify({ [UID]: { pref: { subj: [A, Z], hard: Z, tryb: "auto", at: 1 } } }) } });
 const mes = await es.locator(".st-plan").innerText();
-ok("szacunek: bez „Dalej w planie”, zdanie o szacunku, pole daty, 2 lekcje", (await es.locator(".st-next").count()) === 0 && /To na razie szacunek/.test(mes) && (await es.locator(".st-plan .st-date").count()) === 1 && (await es.locator(".st-plan .ld-tile").count()) === 2, mes);
+ok("szacunek: bez dni planu, Staś o szacunku, pole daty, 2 lekcje", (await es.locator(".st-node.st-day").count()) === 0 && /na razie szacunek/.test(mes) && (await es.locator(".st-plan .st-date").count()) === 1 && (await es.locator(".st-node.st-les").count()) === 2, mes);
 // krok 3: data czeka na „Gotowe”; „Anuluj” ją porzuca
 await es.goto(BASE + "index.html#/wybor"); await es.waitForTimeout(800);
 await click(es, ".st-go"); await click(es, ".st-go");
@@ -131,7 +132,7 @@ await es.locator(".st-term", { hasText: "Podstawy" }).locator("button", { hasTex
 await es.locator(".st-term .st-date").fill("2027-01-25"); await es.waitForTimeout(300);
 ok("krok 3: wpisana data widać od razu („Twoja data”)", /Twoja data/.test(await es.locator(".st-term", { hasText: "Podstawy" }).innerText()), await es.locator(".st-term", { hasText: "Podstawy" }).innerText());
 await click(es, ".st-cancel .link");
-ok("Anuluj: data nie zapisana (plan dalej na szacunku)", /To na razie szacunek/.test(await es.locator(".st-plan").innerText()), await es.locator(".st-plan").innerText());
+ok("Anuluj: data nie zapisana (plan dalej na szacunku)", /na razie szacunek/.test(await es.locator(".st-plan").innerText()), await es.locator(".st-plan").innerText());
 // „Później”
 const pz = await open();
 await click(pz, ".st-nav .st-back", "Później");

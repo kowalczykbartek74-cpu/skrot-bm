@@ -1,6 +1,23 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu.": "The exam session is on, enter your date and I'll map out the path day by day.",
+"boss": "boss",
+"Twoja ścieżka nauki": "Your study path",
+"Twoja ścieżka na dziś i dalej": "Your path for today and beyond",
+"Dziś · lekcja 1": "Today · lesson 1",
+"Dziś · lekcja 2": "Today · lesson 2",
+"Meta": "Finish",
+"W pełnej wersji": "In the full version",
+"Układam Twoją ścieżkę…": "Building your path…",
+"Na dziś zrobione! Jutro kolejny przystanek.": "Done for today! Next stop tomorrow.",
+"Nie znam jeszcze terminu. Wpisz datę, a rozpiszę drogę dzień po dniu.": "I don't know the date yet. Enter it and I'll map out the path day by day.",
+"Termin to na razie szacunek. Wpisz datę, a rozpiszę drogę dzień po dniu.": "The date is only an estimate for now. Enter it and I'll map out the path day by day.",
+"Dziś zaliczenie. Powodzenia, dasz radę!": "Exam today. Good luck, you've got this!",
+"Na mecie czeka zaliczenie. Idź ścieżką, krok po kroku.": "The exam waits at the finish. Follow the path step by step.",
+"Ścieżka gotowa! Ruszamy.": "Your path is ready! Let's go.",
+"Gotowe · pokaż moją ścieżkę": "Done · show my path",
+"Ten krok czeka na: {0}.": "This step waits for: {0}.",
 "Inna data?": "Different date?",
 "To na razie szacunek, więc plan dzień po dniu ułożymy, gdy wpiszesz datę. Do tego czasu lekcje dobieramy same.": "This is only an estimate, so we'll build the day-by-day plan once you enter the date. Until then we pick the lessons for you.",
 "Kolejne dni planu zobaczysz po odblokowaniu.": "You will see the next days of the plan after unlocking.",
