@@ -1,6 +1,17 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Druga lekcja na dziś jest w pełnej wersji.": "The second lesson for today is in the full version.",
+"Zmień preferencje": "Change preferences",
+"Dziś w planie": "Today in the plan",
+"Dalej w planie": "Next in the plan",
+"Później": "Later",
+"Dzisiejsze lekcje są jeszcze z przedmiotu:": "Today's lessons are still from:",
+". Od jutra ułożymy je pod nowy plan.": ". From tomorrow we'll pick them for the new plan.",
+"Dziś · lekcja": "Today · lesson",
+"Z tego przedmiotu nie ma jeszcze lekcji.": "There are no lessons for this subject yet.",
+"Dziś · {0} lekcje": "Today · {0} lessons",
+"Dziś · {0} lekcji": "Today · {0} lessons",
 "Z Twojego planu nauki na dziś": "From your study plan for today",
 "To Twoje lekcje na dziś, niżej ↓": "These are your lessons for today, below ↓",
 "Termin jeszcze nieznany": "Date not known yet",

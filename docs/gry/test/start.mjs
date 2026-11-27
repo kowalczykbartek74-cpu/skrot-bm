@@ -47,6 +47,7 @@ const m3 = await main(p);
 ok("krok 3: terminy wszystkich 3 przedmiotów", /Krok 3 z 3/i.test(m3) && (await p.locator(".st-term").count()) === 3, m3.slice(0, 500));
 ok("termin starosty z logistyki (pt 5 gru, za 8 dni)", /Logistyka[\s\S]*za 8 dni/.test(m3), m3);
 ok("bez daty: orientacyjnie początek sesji + Data szacowana", /początek sesji/.test(m3) && (await p.locator(".st-term .est-badge").count()) >= 1, m3);
+ok("krok 3: zdanie o planie nad listą terminów", await p.evaluate(() => { const n = document.querySelector(".st-note"), l = document.querySelector(".st-terms"); return !!n && !!(n.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }), "");
 ok("plan do najbliższego zaliczenia (logistyka w 14 dni)", /Plan nauki ułożymy do: Logistyka \(zaliczenie za 8 dni\)/.test(m3), m3);
 await p.locator(".st-term", { hasText: "Analiza" }).locator("button", { hasText: "Znam datę" }).click(); await p.waitForTimeout(200);
 await p.locator(".st-term .st-date").fill("2027-01-20"); await p.waitForTimeout(300);
@@ -58,10 +59,11 @@ await p.waitForTimeout(1500);
 const md = await main(p);
 ok("Dziś: preferencje, plan, lekcje, Więcej na dziś", (await p.locator(".st-pref").count()) === 1 && (await p.locator(".st-plan").count()) === 1 && (await p.locator(".st-les").count()) === 1 && (await p.locator(".st-more").count()) === 1, md.slice(0, 400));
 ok("preferencje: najtrudniejsze Analiza, uczysz się 3", /Najtrudniejsze: Analiza/.test(md) && /Uczysz się: .*Logistyka/.test(md), md.slice(0, 400));
-ok("plan: Logistyka · Najbliższe zaliczenie", /Logistyka/.test(await p.locator(".st-plan-h").innerText()) && /Najbliższe zaliczenie/.test(await p.locator(".st-plan").innerText()), await p.locator(".st-plan").innerText());
-ok("plan: dzisiejszy krok wskazuje lekcje niżej (bez drugiego „Zaczynamy”) + następne dni", (await p.locator(".st-today .st-tiles").count()) === 1 && (await p.locator(".st-today .st-go").count()) === 0 && (await p.locator(".st-next li").count()) >= 1, await p.locator(".st-plan").innerText());
-const todayTxt = await p.locator(".st-today b").innerText(), tile1 = await p.locator(".ld-tile h3").first().innerText();
-ok("pierwsza lekcja = temat z dzisiejszego dnia planu", todayTxt.includes(tile1), [todayTxt, tile1]);
+ok("plan: Logistyka, wciśnięte „Najbliższy termin” (bez dublującej plakietki)", /Logistyka/.test(await p.locator(".st-plan-h").innerText()) && /Najbliższy termin/.test(await p.locator('.st-sw [aria-pressed="true"]').innerText()) && (await p.locator(".st-plan .st-why").count()) === 0, await p.locator(".st-plan").innerText());
+ok("Dalej w planie bez tematu, który jest już dziś 2. lekcją", !(await p.locator(".st-next").innerText()).includes(await p.locator(".ld-tile h3").nth(1).innerText()), await p.locator(".st-next").innerText());
+ok("plan: Dziś = 2 lekcje w karcie planu (bez osobnego „Zaczynamy”) + dalej w planie", (await p.locator(".st-plan .st-les .ld-tile").count()) === 2 && (await p.locator(".st-today").count()) === 0 && (await p.locator(".st-next li").count()) >= 1, await p.locator(".st-plan").innerText());
+ok("pierwsza lekcja = temat z dzisiejszego dnia planu (Lekcja 1)", (await p.locator(".ld-tile h3").first().innerText()) === "Lekcja 1: Łańcuch dostaw", await p.locator(".ld-tile h3").first().innerText());
+ok("390: pierwsza lekcja widoczna na pierwszym ekranie", await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top < innerHeight - 140), await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top));
 const subjOf = async () => p.evaluate(() => [...document.querySelectorAll(".ld-tile .zh-kt small")].map((e) => e.innerText));
 ok("2 lekcje z logistyki", (await p.locator(".ld-tile").count()) === 2 && (await subjOf()).every((t) => /Logistyka/.test(t)), await subjOf());
 ok("drugi kafelek to „Kolejny temat”, nie „Na zmianę”", /Kolejny temat/.test(await p.locator(".ld-tile").nth(1).innerText()), await p.locator(".ld-tile").nth(1).innerText());
@@ -90,10 +92,22 @@ ok("bez błędów na stronie", !p.errors.length, p.errors);
 const pref = { subj: [A, M, Z], hard: A, tryb: "auto", at: 1 };
 const u = await open({ konto: "darmowe", ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
 const mu = await main(u);
-ok("bez zakupu: plan widać, 1 lekcja, Kup dostęp", (await u.locator(".st-plan").count()) === 1 && (await u.locator(".ld-tile").count()) === 1 && /Kolejne dni planu są w pełnej wersji/.test(mu), mu.slice(0, 600));
-ok("bez zakupu: dzisiejszy krok otwarty, kolejne zamazane", (await u.locator(".st-today .st-go, .st-today .st-tiles").count()) === 1 && (await u.locator(".st-next.lock").count()) === 1, "");
+ok("bez zakupu: plan widać, 1 lekcja, jeden Kup dostęp", (await u.locator(".st-plan").count()) === 1 && (await u.locator(".ld-tile").count()) === 1 && /Kolejne dni planu są w pełnej wersji/.test(mu) && (await u.locator(".st-plan .st-plan-b").filter({ hasText: /Wypróbuj|Kup dostęp|Zobacz plany|dni za darmo/ }).count()) === 1 && (await u.locator("main").getByText(/Wypróbuj \d dni|Kup dostęp/).count()) <= 2, mu.slice(300, 1400));
+ok("bez zakupu: dzisiejszy krok otwarty, kolejne zamazane", (await u.locator(".st-plan .ld-tile").count()) === 1 && (await u.locator(".st-next.lock").count()) === 1, "");
 await shot(u, "start-dzis-darmowe");
+ok("bez zakupu: bez poziomego przewijania (390)", await u.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await u.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll("main *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 200).slice(0, 10).map((e) => e.tagName + "." + String(e.className).slice(0, 50) + " sw=" + e.scrollWidth + " cw=" + e.clientWidth + " ox=" + getComputedStyle(e).overflowX)]));
 ok("bez zakupu: bez błędów", !u.errors.length, u.errors);
+const u375 = await open({ konto: "darmowe", w: 375, h: 667, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
+ok("bez zakupu 375: bez poziomego przewijania", await u375.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "");
+// przełącznik dotyczy jednego zaliczenia: zapisany wybór „najtrudniejszy” przy innym najbliższym terminie → znowu reguła 14 dni
+const sw = await open({ ls: { "mock-progress": JSON.stringify({ [UID]: { pref: { ...pref, tryb: "hard", trybFor: "makroekonomia" } } }) } });
+ok("stary wybór z przełącznika (inne zaliczenie) nie blokuje reguły 14 dni", /Logistyka/.test(await sw.locator(".st-plan-h").innerText()), await sw.locator(".st-plan-h").innerText());
+const sw2 = await open({ ls: { "mock-progress": JSON.stringify({ [UID]: { pref: { ...pref, tryb: "hard", trybFor: M } } }) } });
+ok("wybór „najtrudniejszy” dla tego zaliczenia zostaje", /Analiza/.test(await sw2.locator(".st-plan-h").innerText()), await sw2.locator(".st-plan-h").innerText());
+// „Później”
+const pz = await open();
+await click(pz, ".st-nav .st-back", "Później");
+ok("Później → dziś stare Dziś bez wyboru", (await pz.locator(".st-start").count()) === 0 && (await pz.locator(".st-plan").count()) === 0, (await main(pz)).slice(0, 200));
 
 // ---- ciemny, komputer, EN ----
 const dk = await open({ dark: true, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });

@@ -5467,7 +5467,14 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-pref-t p { margin: 0; font-size: var(--fs-s); }
 .st-pref-t p:not(.muted) { font-size: var(--fs-m); }
 .st-pref .btn { flex: none; min-height: 44px; }
-.st-plan { display: grid; gap: 10px; }
+.st-plan { display: grid; gap: 10px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.st-plan > * { min-width: 0; max-width: 100%; }
+.st-plan-b > * { max-width: 100%; }
+.st-plan .st-les { padding-top: 4px; }
+.st-plan .ld-lessons { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) { .st-plan .ld-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.st-nextw { display: grid; gap: 4px; }
+.st-old { margin: 0; font-size: var(--fs-s); }
 .st-plan-h { margin: 0; font-size: var(--fs-2xl); line-height: 1.2; }
 .st-plan-w { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-s); }
 .st-sw { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -5480,11 +5487,12 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-today .st-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 4px; }
 .st-none { margin: 0; }
 .st-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
-.st-next li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: var(--fs-s); }
+.st-next li > span { min-width: 0; overflow-wrap: anywhere; white-space: normal; overflow: hidden; }
+.st-next li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: var(--fs-s); }
 .st-nd { font-weight: 700; }
 .st-next.lock li span:last-child { filter: blur(3px); user-select: none; }
 .st-lockp { margin: 0; font-size: var(--fs-s); color: var(--muted); }
-.st-plan-b { gap: 8px 12px; align-items: center; }
+.st-plan-b { gap: 8px 12px; align-items: center; flex-wrap: wrap; }
 .st-plan-b .btn { min-height: 44px; }
 .st-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-s); }
 .st-dlink { min-height: 44px; }
@@ -8185,7 +8193,9 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     // 27.11.2026: po wyborze grupy najpierw wybór przedmiotów (viewStart), potem Dziś pod preferencje (startHome).
     if (!needGroup() && startOn()) {
       if (!S.progReady) return [h("section", { class: "greet" }, h("h1", { text: greeting() })), h("p", { class: "muted", "aria-busy": "true", text: "Ładuję…" })];
-      return prefOf() ? startHome() : viewStart();
+      if (prefOf()) return startHome();
+      // „Później” w kroku 1: dziś jeszcze stare Dziś (jutro wybór wraca).
+      if (ls.get("bm-start-later") !== String(dayN())) return viewStart();
     }
     return [
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), greetBadges()),
@@ -20221,7 +20231,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       T = sub.length >= 3 ? sub : mine.length ? mine : all;
     }
     const r = LDE.ulozDzien(T, k);
-    if (f && T.length) r.lekcje = startLekcje(T, k, r.dzien, f);
+    if (f && T.length) { const sub = T.filter((t) => t.sid === f.sid); r.lekcje = startLekcje(sub.length ? sub : T, k, r.dzien, f); }
     r.fokus = f?.sid || null;
     r.profil = { ...k.profilDanych, test: !!(S.learner && !S.learner.off && S.learner.testAt), lzej: k.profilDanych.lzej || k.nieudaneDni >= LDE.WAGI.nieudaneLekko };
     return r;
@@ -20865,7 +20875,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const ts = p.subj.map((sid) => ({ sid, t: startTermin(sid) }));
     // Najbliższy = prawdziwa data (szacunek „początek sesji” jest taki sam dla wszystkich); przy remisie najtrudniejszy.
     const near = ts.filter((x) => x.t.date && !x.t.est && x.t.days >= 0).sort((a, b) => a.t.days - b.t.days || (b.sid === p.hard) - (a.sid === p.hard))[0] || null;
-    const tryb = p.tryb || "auto";
+    // Wybór z przełącznika dotyczy tego jednego najbliższego zaliczenia; gdy przyjdzie inne (albo minie), znowu działa reguła 14 dni.
+    const tryb = p.tryb && p.tryb !== "auto" && near && p.trybFor === near.sid ? p.tryb : "auto";
     const useNear = !!near && near.sid !== p.hard && (tryb === "near" || (tryb === "auto" && near.t.days <= START_NEAR));
     const f = useNear ? near : ts.find((x) => x.sid === p.hard);
     return { sid: f.sid, t: f.t, why: useNear ? "near" : "hard", near, hard: p.hard };
@@ -20922,7 +20933,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
         h("button", { type: "button", class: "link st-all", onclick: () => { STW.subj = new Set(allOn ? [] : all.map((s) => s.id)); render(); } }, allOn ? "Odznacz wszystkie" : "Zaznacz wszystkie"),
         h("div", { class: "st-list", role: "group", "aria-label": "Przedmioty" }, all.map((s) => h("button", { type: "button", class: "st-opt", "aria-pressed": String(STW.subj.has(s.id)), style: `--c:${s.color}`,
           onclick: () => { STW.subj.has(s.id) ? STW.subj.delete(s.id) : STW.subj.add(s.id); render(); } }, h("span", { class: "st-tick", "aria-hidden": "true" }), h("span", { translate: "no", text: sFull(s.id) })))),
-        h("div", { class: "st-nav" }, h("button", { type: "button", class: "btn primary st-go", disabled: chosen.length ? null : true,
+        h("div", { class: "st-nav" }, p ? null : h("button", { type: "button", class: "btn ghost st-back", onclick: () => { ls.set("bm-start-later", String(dayN())); STW.subj = null; render(); } }, "Później"),
+          h("button", { type: "button", class: "btn primary st-go", disabled: chosen.length ? null : true,
           onclick: () => { if (chosen.length === 1) { STW.hard = chosen[0].id; to(2); } else to(1); } },
           chosen.length ? (EN ? `Next · ${chosen.length} ${plural(chosen.length, "subject", "subjects", "subjects")}` : `Dalej · ${chosen.length} ${plural(chosen.length, "przedmiot", "przedmioty", "przedmiotów")}`) : "Zaznacz co najmniej jeden"))];
     } else if (krok === 1) {
@@ -20933,6 +20945,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     } else {
       const ids = chosen.map((s) => s.id), f = startFokus({ subj: ids, hard: STW.hard, tryb: "auto" });
       body = [...head("Twoje terminy", "Tak mniej więcej wyglądają Twoje zaliczenia. Znasz dokładną datę? Wpisz ją, a plan ułoży się pod nią."),
+        f ? h("p", { class: "st-note" }, h("span", { text: "Plan nauki ułożymy do: " }), h("b", { translate: "no", text: sFull(f.sid) }),
+          h("span", { text: f.why === "near" ? (EN ? ` (exam ${prioWhen(f.t.days)}).` : ` (zaliczenie ${prioWhen(f.t.days)}).`) : EN ? " (your hardest subject)." : " (najtrudniejszy dla Ciebie)." })) : null,
         h("ul", { class: "st-terms" }, ids.map((sid) => {
           const t = startTermin(sid), open = STW.date === sid;
           return h("li", { class: "st-term" + (sid === STW.hard ? " hard" : "") },
@@ -20943,8 +20957,6 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
             open ? startDateIn(sid, t.part, t.own ? t.date : "", () => { STW.date = null; })
               : h("button", { type: "button", class: "btn small", onclick: () => { STW.date = sid; render(); setTimeout(() => document.querySelector(".st-term .st-date")?.focus(), 0); } }, t.own ? "Zmień datę" : "Znam datę"));
         })),
-        f ? h("p", { class: "st-note" }, h("span", { text: "Plan nauki ułożymy do: " }), h("b", { translate: "no", text: sFull(f.sid) }),
-          h("span", { text: f.why === "near" ? (EN ? ` (exam ${prioWhen(f.t.days)}).` : ` (zaliczenie ${prioWhen(f.t.days)}).`) : EN ? " (your hardest subject)." : " (najtrudniejszy dla Ciebie)." })) : null,
         h("div", { class: "st-nav" }, back(chosen.length > 1 ? 1 : 0), h("button", { type: "button", class: "btn primary st-go", onclick: () => {
           startSave({ subj: ids, hard: STW.hard, tryb: "auto" }); STW.subj = null; learnEvent({ kind: "start", ev: { n: ids.length } });
           if (S.route.view === "home") { render(); window.scrollTo({ top: 0 }); } else go({ view: "home" });
@@ -20962,7 +20974,6 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() })),
       startPrefCard(p),
       startPlanCard(f),
-      startLessons(f),
       startMore(),
     ];
   }
@@ -20972,57 +20983,66 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       : rest.length <= 3 ? [subjShort(p.hard), ...rest].join(", ") : [subjShort(p.hard), ...rest.slice(0, 2)].join(", ") + (EN ? ` and ${rest.length - 2} more` : ` i ${rest.length - 2} więcej`);
     return h("section", { class: "st-pref", "aria-label": "Twoje preferencje" },
       h("div", { class: "st-pref-t" },
-        h("span", { class: "eyebrow", text: "Twoje preferencje" }),
         h("p", {}, h("span", { text: "Najtrudniejsze: " }), h("b", { translate: "no", text: sFull(p.hard) })),
         h("p", { class: "muted" }, h("span", { text: "Uczysz się: " }), h("span", { translate: "no", text: list }))),
-      h("button", { type: "button", class: "btn small", onclick: () => go({ view: "wybor" }) }, "Zmień"));
+      h("button", { type: "button", class: "btn small", "aria-label": "Zmień preferencje", onclick: () => go({ view: "wybor" }) }, "Zmień"));
   }
   const ST = { date: false };
+  // Plan nauki: nagłówek (przedmiot, termin, przełącznik), „Dziś” i 3 następne dni. Gdy dzisiejszy dzień planu to tematy,
+  // „Dziś” = 2 lekcje (startLessons w środku karty), więc lekcje widać od razu pod nagłówkiem planu.
   function startPlanCard(f) {
     const s = subjectById(f.sid), t = f.t, paid = PAID(), k = todayKey();
-    const { rows, row } = startPlanRow(f), next = rows.filter((r) => r.k > k).slice(0, 3);
-    const tiles = new Set((ldPlan()?.lekcje || []).map((l) => l.temat)), inTiles = !!row?.mats?.some((m) => tiles.has(m.id));
+    const { rows, row } = startPlanRow(f);
+    const d = S.ready ? ldPlan() : null, tiles = new Set((d?.lekcje || []).map((l) => l.temat)), inTiles = !row || !!row.mats?.some((m) => tiles.has(m.id));
+    // „Dalej w planie” bez dni, których tematy robisz już dziś jako drugą lekcję (praca do przodu).
+    const next = rows.filter((r) => r.k > k && !(r.mats?.length && r.mats.every((m) => tiles.has(m.id)))).slice(0, 3);
     const dayTxt = (r) => { const n = daysUntil(r.k), a = n === 1 ? (EN ? "Tomorrow" : "Jutro") : cap1(fmtKey(r.k).split(",")[0]); return r.kEnd && r.kEnd !== r.k ? `${a} – ${fmtKey(r.kEnd).split(",")[0]}` : a; };
-    const sw = f.near && f.near.sid !== f.hard ? h("div", { class: "sk-seg st-sw", role: "group", "aria-label": "Plan dla" },
-      h("button", { type: "button", "aria-pressed": String(f.why === "near"), onclick: () => { startSave({ tryb: "near" }); render(); } }, h("span", { text: "Najbliższy termin: " }), h("b", { translate: "no", text: subjShort(f.near.sid) })),
-      h("button", { type: "button", "aria-pressed": String(f.why === "hard"), onclick: () => { startSave({ tryb: "hard" }); render(); } }, h("span", { text: "Najtrudniejszy: " }), h("b", { translate: "no", text: subjShort(f.hard) }))) : null;
+    const sw = f.near && f.near.sid !== f.hard ? h("div", { class: "st-sw", role: "group", "aria-label": "Plan dla" },
+      h("button", { type: "button", "aria-pressed": String(f.why === "near"), onclick: () => { startSave({ tryb: "near", trybFor: f.near.sid }); render(); } }, h("span", { text: "Najbliższy termin: " }), h("b", { translate: "no", text: subjShort(f.near.sid) })),
+      h("button", { type: "button", "aria-pressed": String(f.why === "hard"), onclick: () => { startSave({ tryb: "hard", trybFor: f.near.sid }); render(); } }, h("span", { text: "Najtrudniejszy: " }), h("b", { translate: "no", text: subjShort(f.hard) }))) : null;
     const dateBox = ST.date || !t.date ? h("label", { class: "st-dl" }, h("span", { text: t.date ? "Inna data u Ciebie? Wpisz swoją:" : "Znasz datę? Wpisz:" }), startDateIn(f.sid, t.part, t.own ? t.date : "", () => { ST.date = false; }))
       : h("button", { type: "button", class: "link st-dlink", onclick: () => { ST.date = true; render(); } }, "Znasz dokładną datę?");
     return h("section", { class: "sk-hero st-plan", style: `--c:${s?.color || "var(--accent)"}`, "aria-label": "Twój plan nauki" },
       h("span", { class: "eyebrow", text: "Twój plan nauki" }),
       h("h2", { class: "st-plan-h", translate: "no", text: sFull(f.sid) }),
-      h("p", { class: "st-plan-w" }, h("span", { class: "chip plain st-why", text: f.why === "near" ? "Najbliższe zaliczenie" : "Najtrudniejszy dla Ciebie" }),
-        h("span", { text: t.date ? `${cap1(EN ? prioT(t.lbl) : t.lbl)}: ${startWhen(t)}` : "Termin jeszcze nieznany" }), t.approx ? estBadge() : null),
+      h("p", { class: "st-plan-w" }, sw ? null : h("span", { class: "chip plain st-why", text: f.why === "near" ? "Najbliższe zaliczenie" : "Najtrudniejszy dla Ciebie" }),
+        h("span", { text: t.date ? `${cap1(prioT(t.lbl))}: ${startWhen(t)}` : "Termin jeszcze nieznany" }), t.approx ? estBadge() : null),
       sw,
-      row ? h("div", { class: "st-today" }, h("span", { class: "st-today-l", text: "Dziś" }), h("b", { translate: "no", text: planStepTxt(row) }),
-        inTiles ? h("button", { type: "button", class: "link st-tiles", onclick: () => document.querySelector(".st-les")?.scrollIntoView({ behavior: "smooth", block: "start" }) }, "To Twoje lekcje na dziś, niżej ↓")
-          : h("button", { type: "button", class: "btn primary sk-start st-go", onclick: () => planGo({ sid: f.sid, part: t.part, row }) }, h("span", { text: "Zaczynamy" }), icon("strzalka")))
-        : h("p", { class: "st-none", text: !t.date ? "Wpisz datę zaliczenia, a ułożymy plan dzień po dniu." : t.days <= 0 ? "Zaliczenie jest dziś. Powodzenia!" : "Na dziś w planie nic więcej." }),
-      next.length ? h("ol", { class: "st-next" + (paid ? "" : " lock"), "aria-label": "Następne dni planu" }, next.map((r) => h("li", {}, h("span", { class: "st-nd", text: dayTxt(r) }), h("span", { translate: "no", text: planStepTxt(r) })))) : null,
+      inTiles ? startLessons(f, d)
+        : h("div", { class: "st-today" }, h("span", { class: "st-today-l", text: "Dziś w planie" }), h("b", { translate: "no", text: planStepTxt(row) }),
+          h("button", { type: "button", class: "btn primary sk-start st-go", onclick: () => planGo({ sid: f.sid, part: t.part, row }) }, h("span", { text: "Zaczynamy" }), icon("strzalka"))),
+      !row && t.date && t.days <= 0 ? h("p", { class: "st-none", text: "Zaliczenie jest dziś. Powodzenia!" }) : !t.date ? h("p", { class: "st-none", text: "Wpisz datę zaliczenia, a ułożymy plan dzień po dniu." }) : null,
+      next.length ? h("div", { class: "st-nextw" }, h("span", { class: "st-today-l", text: "Dalej w planie" }),
+        h("ol", { class: "st-next" + (paid ? "" : " lock"), "aria-label": "Następne dni planu" }, next.map((r) => h("li", {}, h("span", { class: "st-nd", text: dayTxt(r) }), h("span", { translate: "no", "aria-hidden": paid ? null : "true", text: planStepTxt(r) }))))) : null,
       !paid && next.length ? h("p", { class: "st-lockp", text: "Kolejne dni planu są w pełnej wersji. Dziś masz otwarty pierwszy dzień." }) : null,
       h("div", { class: "row st-plan-b" },
         paid && rows.length ? h("button", { type: "button", class: "btn small", onclick: () => go({ view: "exam", sid: f.sid, part: t.part }) }, EN ? `Whole plan · ${rows.length} ${plural(rows.length, "step", "steps", "steps")}` : `Cały plan · ${rows.length} ${plural(rows.length, "krok", "kroki", "kroków")}`) : null,
-        !paid && next.length ? window.ZD_WEJSCIE?.przyciskZakupu?.("plan") ?? h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp") : null,
-        dateBox));
+        // bez zakupu: pasek okresu próbnego („Wypróbuj 3 dni”), a gdy go nie ma, przycisk zakupu
+        !paid ? window.ZD_WEJSCIE?.pasekProby?.() || window.ZD_WEJSCIE?.przyciskZakupu?.("plan") || h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp") : null,
+        dateBox),
+      // plan pod inny dzień niż lekcje (test, powtórki): lekcje z przedmiotu i tak są niżej
+      inTiles ? null : startLessons(f, d, true));
   }
-  function startLessons(f) {
-    if (!S.ready) return h("section", { class: "st-les", "aria-busy": "true" }, h("span", { class: "eyebrow", text: "Lekcje na dziś" }), h("p", { class: "muted", text: "Ładuję…" }));
-    const d = ldPlan();
-    if (!d?.lekcje?.length) return h("section", { class: "st-les" }, h("span", { class: "eyebrow", text: "Lekcje na dziś" }),
-      h("p", { class: "muted", text: "Z tego przedmiotu nie ma jeszcze lekcji. Zajrzyj do materiałów." }),
+  function startLessons(f, d, alone) {
+    const head = (txt) => h("div", { class: "ld-head row" }, h("span", { class: alone ? "eyebrow" : "st-today-l" }, txt));
+    if (!S.ready || !d) return h("div", { class: "st-les", "aria-busy": S.ready ? null : "true" }, head("Lekcje na dziś"), h("p", { class: "muted", style: "margin:0", text: S.ready ? "Z tego przedmiotu nie ma jeszcze lekcji." : "Ładuję…" }));
+    if (!d.lekcje?.length) return h("div", { class: "st-les" }, head("Lekcje na dziś"),
+      h("p", { class: "muted", style: "margin:0", text: "Z tego przedmiotu nie ma jeszcze lekcji. Zajrzyj do materiałów." }),
       h("button", { type: "button", class: "btn small", onclick: () => go({ view: "subject", id: f.sid }) }, "Materiały z przedmiotu"));
     const st = ldDay.get(), paid = PAID(), lekcje = paid ? d.lekcje : d.lekcje.slice(0, 1);
-    const one = d.lekcje.every((l) => materialById(l.temat)?.subjectId === f.sid);
     const all = paid && d.lekcje.every((_, i) => st.done["l" + i]);
-    return h("section", { class: "st-les", "aria-label": "Lekcje na dziś" },
-      h("div", { class: "ld-head row" }, h("span", { class: "eyebrow" }, h("span", { text: paid ? `${d.lekcje.length} ${plural(d.lekcje.length, "lekcja", "lekcje", "lekcji")} na dziś` : "Lekcja na dziś" }),
-        one ? [h("span", { text: " · " }), h("span", { translate: "no", text: subjShort(f.sid) })] : null)),
+    // Lekcje zaczęte przed zmianą przedmiotu planu zostają do końca dnia (ldPlan nie układa ich od nowa).
+    const old = d.fokus && d.fokus !== f.sid;
+    return h("div", { class: "st-les", "aria-label": "Lekcje na dziś" },
+      head(paid ? (EN ? `Today · ${d.lekcje.length} ${plural(d.lekcje.length, "lesson", "lessons", "lessons")}` : `Dziś · ${d.lekcje.length} ${plural(d.lekcje.length, "lekcja", "lekcje", "lekcji")}`) : "Dziś · lekcja"),
+      old ? h("p", { class: "muted st-old" }, h("span", { text: "Dzisiejsze lekcje są jeszcze z przedmiotu:" }), " ", h("b", { translate: "no", text: subjShort(d.fokus) }), h("span", { text: ". Od jutra ułożymy je pod nowy plan." })) : null,
       h("div", { class: "ld-lessons" }, lekcje.map((_, i) => ldTile(d, st, i, i === 0 ? 0 : i === 1 ? 3 : 2))),
-      !paid ? h("div", { class: "row ld-done" }, h("p", { style: "margin:0", text: "Codziennie dwie lekcje ułożone dla Ciebie są w pełnej wersji." }), window.ZD_WEJSCIE?.przyciskZakupu?.("ld") ?? h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp")) : null,
+      // bez zakupu: jedno zdanie, przycisk zakupu jest raz, na dole karty planu
+      !paid ? h("p", { class: "st-lockp", text: "Druga lekcja na dziś jest w pełnej wersji." }) : null,
       all ? h("div", { class: "row ld-done" }, h("p", { style: "margin:0", text: "Na dziś zrobione. Jutro ułożymy nowe." }), h("button", { type: "button", class: "btn small ghost", onclick: () => ldMoreLesson() }, "Jeszcze jedna lekcja")) : null);
   }
   function startMore() {
-    const items = [window.ZD_WEJSCIE?.pasekProby?.() ?? null, window.ZD_NAWYK?.kartaPowrotu?.(), window.ZD_NAWYK?.linia?.(), przypHomeCard(), S.ready ? ptsDzis() : null,
+    const items = [PAID() ? window.ZD_WEJSCIE?.pasekProby?.() ?? null : null, window.ZD_NAWYK?.kartaPowrotu?.(), window.ZD_NAWYK?.linia?.(), przypHomeCard(), S.ready ? ptsDzis() : null,
       window.ZD_NAWYK?.ofertaInstalacji?.(), S.noDb ? accessNotice() : buyBanner(), homeAnn(), v4Notice(), nocHomeCard(), bsHomeCard()].filter(Boolean);
     if (!items.length) return null;
     return h("details", { class: "st-more", open: ls.get("bm-st-more") === "1" ? true : null, ontoggle: (e) => ls.set("bm-st-more", e.currentTarget.open ? "1" : "0") },
