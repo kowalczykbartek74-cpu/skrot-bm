@@ -5491,6 +5491,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-today .st-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; margin-top: 4px; }
 .st-none { margin: 0; }
 .st-next { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+@media (max-width: 599px) { .st-next li:nth-child(n+3) { display: none; } .st-pref-t p.muted { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 .st-next li > span { min-width: 0; overflow-wrap: anywhere; white-space: normal; overflow: hidden; }
 .st-next li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: var(--fs-s); }
 .st-nd { font-weight: 700; }
@@ -20872,6 +20873,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   // Najbliższe zaliczenie przedmiotu: data starosty, z opisu zaliczenia albo własna; bez daty orientacyjnie początek sesji z kalendarza roku.
   function startTermin(sid) {
     const k = todayKey();
+    // Kreator (krok 3): wpisana, jeszcze niezapisana data (zapis dopiero po „Gotowe”, „Anuluj” ją porzuca).
+    const pend = STW.subj && STW.dates[sid];
+    if (pend?.date && pend.date >= k) return { part: pend.part, lbl: partLabel(sid, pend.part), when: null, date: pend.date, own: true, days: daysUntil(pend.date) };
     const xs = partsOf(sid).map((part) => ({ part, lbl: partLabel(sid, part), when: zalPartOf(sid, part)?.when || null, ...(examDate(sid, part) || {}) }));
     const d = xs.filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date))[0];
     if (d) return { ...d, days: daysUntil(d.date) };
@@ -20900,7 +20904,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
 
   // Dzisiejszy krok planu przedmiotu (null, gdy bez daty albo po zaliczeniu).
   function startPlanRow(f) {
-    const rows = f?.t.date ? dayPlan(f.sid, f.t.part, f.t.date) : [];
+    // Data szacowana (początek sesji) to zgadywanie: bez rozpiski dzień po dniu, prosimy o prawdziwą datę.
+    const rows = f?.t.date && !f.t.est ? dayPlan(f.sid, f.t.part, f.t.date) : [];
     return { rows, row: planRowOn({ rows }, todayKey()) };
   }
   // 2 lekcje na dziś: najpierw tematy z dzisiejszego dnia planu, potem najwyższy wynik silnika. Bez karty 5 min (Dziś jej nie pokazuje),
@@ -20923,10 +20928,10 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   }
 
   // ---- wybór w 3 krokach ----
-  const STW = { krok: 0, subj: null, hard: null, date: null };
+  const STW = { krok: 0, subj: null, hard: null, date: null, dates: {} };
   function viewStart() {
     const p = prefOf(), all = SUBJECTS;
-    if (!STW.subj) Object.assign(STW, { krok: 0, subj: new Set(p ? p.subj : all.map((s) => s.id)), hard: p?.hard || null, date: null });
+    if (!STW.subj) Object.assign(STW, { krok: 0, subj: new Set(p ? p.subj : all.map((s) => s.id)), hard: p?.hard || null, date: null, dates: {} });
     const chosen = all.filter((s) => STW.subj.has(s.id));
     if (STW.hard && !STW.subj.has(STW.hard)) STW.hard = null;
     const krok = STW.krok;
@@ -20964,10 +20969,12 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
               h("b", {}, h("span", { translate: "no", text: sFull(sid) }), sid === STW.hard ? [" ", h("span", { class: "chip plain st-hardchip", text: "Najtrudniejsze" })] : null),
               h("span", { class: "st-tw" }, h("span", { text: `${cap1(EN ? prioT(t.lbl) : t.lbl)}: ${startWhen(t)}` }), t.approx ? [" ", estBadge()] : null, t.own ? h("span", { class: "chip plain", text: "Twoja data" }) : null),
               t.est && t.when ? h("small", { class: "muted", text: t.when }) : null),
-            open ? startDateIn(sid, t.part, t.own ? t.date : "", () => { STW.date = null; })
+            open ? h("input", { type: "date", class: "input st-date", value: t.own ? t.date : "", min: todayKey(), "aria-label": EN ? `Exam date: ${sFull(sid)}` : `Data zaliczenia: ${sFull(sid)}`,
+              onchange: (e) => { STW.dates[sid] = { part: t.part, date: e.target.value || null }; STW.date = null; render(); } })
               : h("button", { type: "button", class: "btn small", onclick: () => { STW.date = sid; render(); setTimeout(() => document.querySelector(".st-term .st-date")?.focus(), 0); } }, t.own ? "Zmień datę" : t.date && !t.est ? "Inna data u Ciebie?" : "Znam datę"));
         })),
         h("div", { class: "st-nav" }, back(chosen.length > 1 ? 1 : 0), h("button", { type: "button", class: "btn primary st-go", onclick: () => {
+          for (const [sid, x] of Object.entries(STW.dates)) if (ids.includes(sid)) saveExamSet(sid, x.part, { date: x.date });
           startSave({ subj: ids, hard: STW.hard, tryb: "auto" }); STW.subj = null;
           if (S.route.view === "home") { render(); window.scrollTo({ top: 0 }); } else go({ view: "home" });
         } }, "Gotowe · pokaż mój plan"))];
@@ -20978,6 +20985,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
 
   // ---- Dziś z preferencjami ----
   function startHome() {
+    STW.subj = null;
     const p = prefOf(), f = startFokus(p);
     return [
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() })),
@@ -21011,8 +21019,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const sw = alt ? h("p", { class: "st-sw" }, h("span", { class: "muted", text: f.why === "near" ? "Plan do najbliższego zaliczenia." : "Plan do najtrudniejszego przedmiotu." }), " ",
       h("button", { type: "button", class: "link st-swb", onclick: () => { startSave({ tryb: f.why === "near" ? "hard" : "near", trybFor: f.near.sid }); render(); } },
         h("span", { text: "Zmień na:" }), " ", h("b", { translate: "no", text: subjShort(alt) }), alt === f.near.sid ? h("span", { text: ` (${prioWhen(f.near.t.days)})` }) : null, " →")) : null;
-    const dateBox = ST.date || !t.date ? h("label", { class: "st-dl" }, h("span", { text: t.date ? "Inna data u Ciebie? Wpisz swoją:" : "Znasz datę? Wpisz:" }), startDateIn(f.sid, t.part, t.own ? t.date : "", () => { ST.date = false; }))
-      : h("button", { type: "button", class: "link st-dlink", onclick: () => { ST.date = true; render(); } }, "Znasz dokładną datę?");
+    const dateBox = ST.date || !t.date || t.est ? h("label", { class: "st-dl" }, h("span", { text: t.date ? "Inna data u Ciebie? Wpisz swoją:" : "Znasz datę? Wpisz:" }), startDateIn(f.sid, t.part, t.own ? t.date : "", () => { ST.date = false; }))
+      : h("button", { type: "button", class: "link st-dlink", onclick: () => { ST.date = true; render(); } }, "Inna data?");
     return h("section", { class: "sk-hero st-plan", style: `--c:${s?.color || "var(--accent)"}`, "aria-label": "Twój plan nauki" },
       h("span", { class: "eyebrow", text: "Twój plan nauki" }),
       h("h2", { class: "st-plan-h", translate: "no", text: sFull(f.sid) }),
@@ -21022,7 +21030,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       inTiles ? startLessons(f, d)
         : h("div", { class: "st-today" }, h("span", { class: "st-today-l", text: "Dziś w planie" }), h("b", { translate: "no", text: planStepTxt(row) }),
           h("button", { type: "button", class: "btn primary sk-start st-go", onclick: () => planGo({ sid: f.sid, part: t.part, row }) }, h("span", { text: "Zaczynamy" }), icon("strzalka"))),
-      !row && t.date && t.days <= 0 ? h("p", { class: "st-none", text: "Zaliczenie jest dziś. Powodzenia!" }) : !t.date ? h("p", { class: "st-none", text: "Wpisz datę zaliczenia, a ułożymy plan dzień po dniu." }) : null,
+      !row && t.date && t.days <= 0 ? h("p", { class: "st-none", text: "Zaliczenie jest dziś. Powodzenia!" }) : !t.date || t.est ? h("p", { class: "st-none", text: t.est ? "To na razie szacunek, więc plan dzień po dniu ułożymy, gdy wpiszesz datę. Do tego czasu lekcje dobieramy same." : "Wpisz datę zaliczenia, a ułożymy plan dzień po dniu." }) : null,
       next.length ? h("div", { class: "st-nextw" }, h("span", { class: "st-today-l", text: "Dalej w planie" }),
         h("ol", { class: "st-next" + (paid ? "" : " lock"), "aria-label": "Następne dni planu" }, next.map((r) => h("li", {}, h("span", { class: "st-nd", text: dayTxt(r) }), h("span", { translate: "no", "aria-hidden": paid ? null : "true", text: planStepTxt(r) })))),
           paid ? null : h("p", { class: "st-lockp", text: "Kolejne dni planu zobaczysz po odblokowaniu." })) : null,

@@ -120,6 +120,18 @@ ok("w trakcie sesji: „Trwa sesja, wpisz swoją datę”, bez „Zaliczenie jes
 const ob = await open({ ls: { "mock-progress": JSON.stringify({ [UID]: { pref: { subj: [A, "makroekonomia"], hard: "makroekonomia", tryb: "auto", at: 1 } } }) } });
 ok("plan bez lekcji: zdanie, że dobieramy z innych przedmiotów", /dobieramy z innych Twoich przedmiotów/.test(await ob.locator(".st-plan").innerText()), await ob.locator(".st-plan").innerText());
 // krok 3: plakietka „Najtrudniejsze”
+// data szacowana (początek sesji): bez rozpiski dzień po dniu, pole daty od razu, lekcje są
+const es = await open({ ls: { "mock-progress": JSON.stringify({ [UID]: { pref: { subj: [A, Z], hard: Z, tryb: "auto", at: 1 } } }) } });
+const mes = await es.locator(".st-plan").innerText();
+ok("szacunek: bez „Dalej w planie”, zdanie o szacunku, pole daty, 2 lekcje", (await es.locator(".st-next").count()) === 0 && /To na razie szacunek/.test(mes) && (await es.locator(".st-plan .st-date").count()) === 1 && (await es.locator(".st-plan .ld-tile").count()) === 2, mes);
+// krok 3: data czeka na „Gotowe”; „Anuluj” ją porzuca
+await es.goto(BASE + "index.html#/wybor"); await es.waitForTimeout(800);
+await click(es, ".st-go"); await click(es, ".st-go");
+await es.locator(".st-term", { hasText: "Podstawy" }).locator("button", { hasText: "Znam datę" }).click(); await es.waitForTimeout(200);
+await es.locator(".st-term .st-date").fill("2027-01-25"); await es.waitForTimeout(300);
+ok("krok 3: wpisana data widać od razu („Twoja data”)", /Twoja data/.test(await es.locator(".st-term", { hasText: "Podstawy" }).innerText()), await es.locator(".st-term", { hasText: "Podstawy" }).innerText());
+await click(es, ".st-cancel .link");
+ok("Anuluj: data nie zapisana (plan dalej na szacunku)", /To na razie szacunek/.test(await es.locator(".st-plan").innerText()), await es.locator(".st-plan").innerText());
 // „Później”
 const pz = await open();
 await click(pz, ".st-nav .st-back", "Później");

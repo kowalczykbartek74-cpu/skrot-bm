@@ -1,6 +1,8 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Inna data?": "Different date?",
+"To na razie szacunek, więc plan dzień po dniu ułożymy, gdy wpiszesz datę. Do tego czasu lekcje dobieramy same.": "This is only an estimate, so we'll build the day-by-day plan once you enter the date. Until then we pick the lessons for you.",
 "Kolejne dni planu zobaczysz po odblokowaniu.": "You will see the next days of the plan after unlocking.",
 "Odblokuj drugą lekcję i cały plan": "Unlock the second lesson and the whole plan",
 "Są w pełnej wersji. Dziś masz otwarty pierwszy dzień planu.": "They're in the full version. Today the first day of the plan is open.",
