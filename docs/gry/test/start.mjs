@@ -77,6 +77,8 @@ const subjOf = async () => p.evaluate(() => [...document.querySelectorAll(".st-n
 ok("2 lekcje z logistyki", (await subjOf()).length === 2 && (await subjOf()).every((t) => t === "logistyka"), await subjOf());
 ok("Staś mówi, ile dni do bossa", /Do bossa \(kolokwium\) zostało 8 dni/.test(await p.locator(".st-plan .st-bubble").innerText()), await p.locator(".st-plan .st-bubble").innerText());
 ok("stare karty schowane: „Twój postęp” tylko w Więcej na dziś", (await p.locator("main > .pts-dzis, main > section.pts-dzis").count()) === 0 && !(await p.locator(".st-more").evaluate((e) => e.open)), "");
+ok("ścieżka narysowana: linia SVG pod przystankami (pełna do „teraz”, dalej przerywana)", (await p.locator(".st-path > svg.st-trail path.off").count()) === 1, "");
+ok("najtrudniejsze ma inną ikonę niż seria (góra, nie płomień)", (await p.locator(".st-mem.hard .st-hard-tag svg path").first().getAttribute("d")).startsWith("M1.5 18.5"), "");
 await shot(p, "start-dzis-390");
 await p.screenshot({ path: (process.env.OUT || "/tmp/gry-shots") + "/start-dzis-390-full.png", fullPage: true });
 // przełącznik
@@ -106,6 +108,7 @@ ok("bez zakupu: lekcja 1 otwarta, lekcja 2 zamknięta z ofertą próby/zakupu", 
 ok("bez zakupu: dni planu zamazane", (await u.locator(".st-node.st-day .st-blur").count()) >= 1, "");
 ok("bez zakupu: oferta próby/zakupu zaraz pod pierwszą lekcją (najwyżej mały przewój)", await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight * 1.12), await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom));
 await shot(u, "start-dzis-darmowe");
+await u.screenshot({ path: (process.env.OUT || "/tmp/gry-shots") + "/start-dzis-darmowe-full.png", fullPage: true });
 ok("bez zakupu: bez poziomego przewijania (390)", await u.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await u.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll("main *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 200).slice(0, 10).map((e) => e.tagName + "." + String(e.className).slice(0, 50) + " sw=" + e.scrollWidth + " cw=" + e.clientWidth + " ox=" + getComputedStyle(e).overflowX)]));
 ok("bez zakupu: bez błędów", !u.errors.length, u.errors);
 // bez zakupu po lekcji 1: bez „Jeszcze jedna lekcja” (płatna ścieżka), Staś mówi o pełnej wersji
@@ -148,6 +151,9 @@ const tA = await td({ pref: prefL });
 ok("dzień testu: krok testu jest „teraz”, Staś mówi „test i …”", (await tA.locator(".st-node.st-step.st-now").count()) === 1 && /Dziś test i/.test(await tA.locator(".st-plan .st-bubble").innerText()), await tA.locator(".st-plan").innerText());
 const tB = await td({ pref: prefL, exams: { "logistyka-CW": { att: [{ at: new Date("2026-12-04T10:00:00+01:00").getTime(), kind: "full", pct: 70 }] } } });
 ok("po teście dziś: krok zrobiony, „teraz” na lekcji 1", (await tB.locator(".st-node.st-step.st-done").count()) === 1 && (await tB.locator(".st-node.st-les").first().evaluate((e) => e.classList.contains("st-now"))), await tB.locator(".st-plan").innerText());
+const tF = await page(b, { konto: "darmowe", ls: { ...ls0, "mock-progress": JSON.stringify({ [UID]: { pref: prefL } }) } });
+await tF.clock.setFixedTime(new Date("2026-12-04T12:00:00+01:00")); await tF.goto(BASE + "index.html#/"); await tF.waitForTimeout(3000);
+ok("bez zakupu: krok testu zamknięty, „teraz” na lekcji 1", (await tF.locator(".st-node.st-step.st-lock").count()) === 1 && (await tF.locator(".st-node.st-les").first().evaluate((e) => e.classList.contains("st-now"))), await tF.locator(".st-plan").innerText());
 ok("dni planu poza kolejnością tabulacji", (await tA.locator(".st-node.st-day .st-dot").evaluateAll((es) => es.every((e) => e.tabIndex === -1))), "");
 // „Później”
 const pz = await open();
@@ -164,7 +170,7 @@ ok("Później na #/wybor wraca do Dziś", (await pz2.locator(".st-start").count(
 const dk = await open({ dark: true, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
 ok("ciemny: „teraz” limonkowy z ciemnym tekstem", await dk.locator(".st-now .st-dot").evaluate((e) => getComputedStyle(e).backgroundColor === "rgb(205, 242, 94)"), "");
 const rm = await page(b, { konto: "platne", ls: { ...ls0, "mock-progress": JSON.stringify({ [UID]: { pref } }) }, ctx: { reducedMotion: "reduce" } });
-await rm.goto(BASE + "index.html#/"); await rm.waitForTimeout(2500);
+await rm.goto(BASE + "index.html#/"); await rm.waitForSelector(".st-now .st-dot", { timeout: 15000 }); await rm.waitForTimeout(500);
 ok("ograniczony ruch: „teraz” bez pulsu", await rm.locator(".st-now .st-dot").evaluate((e) => getComputedStyle(e).animationName === "none"), "");
 await shot(dk, "start-dzis-ciemny");
 const dk2 = await open({ dark: true });

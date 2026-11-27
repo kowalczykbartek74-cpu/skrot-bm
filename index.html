@@ -5501,7 +5501,14 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-count small { font-size: 11px; font-weight: 800; }
 .st-sw { margin: 0; font-size: var(--fs-s); }
 .st-swb { min-height: 44px; font-size: var(--fs-s); text-align: left; }
-.st-path { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
+.st-path { position: relative; list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 14px; }
+.st-trail { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 0; }
+.st-trail path { fill: none; stroke-width: 8; stroke-linecap: round; }
+.st-trail .on { stroke: var(--accent); }
+.st-trail .off { stroke: var(--st-line); stroke-dasharray: 2 16; stroke-width: 9; }
+.st-node { position: relative; z-index: 1; }
+.st-node.st-boss .st-nd { justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--st-boss); color: var(--st-boss-ink); }
+.st-node.st-boss .st-nt b { font-size: var(--fs-l); }
 .st-node { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: start; gap: 10px; }
 .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 22px; }
 .st-node:nth-child(4n+3) { --off: 44px; }
@@ -5516,7 +5523,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-nt b { font-size: var(--fs-m); line-height: 1.3; overflow-wrap: anywhere; }
 .st-nt small { font-size: var(--fs-s); color: var(--muted); }
 .st-nd { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text, var(--accent)); }
-.st-nd.boss-l { color: var(--ink); }
+.st-nd.boss-l { color: var(--st-boss-ink); }
 .st-node.st-lock .st-nd, .st-node.st-day .st-nd { color: var(--muted); }
 .st-node.st-day b { font-weight: 600; color: var(--muted); }
 .st-blur { filter: blur(3px); user-select: none; overflow: hidden; }
@@ -5539,7 +5546,9 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 @media (min-width: 720px) { .st-path { width: min(100%, 600px); margin-inline: auto; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 48px; } .st-node:nth-child(4n+3) { --off: 96px; } .st-node { grid-template-columns: 176px minmax(0, 1fr); } }
 .st-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 2px solid var(--h-line, var(--line)); border-radius: 999px; background: var(--surface); font-size: var(--fs-s); color: var(--muted); }
 .st-chip b { color: var(--ink); }
-.st-streak.on { border-color: #FF8A1F; color: #B34A00; }
+.st-chip > span { display: inline-flex; align-items: center; gap: 3px; }
+.st-sep { color: var(--muted); }
+.st-streak.on { color: #B34A00; }
 .st-streak .st-ico { color: #FF8A1F; }
 .st-streak:not(.on) .st-ico { color: var(--muted); }
 .st-more { border: 2px solid var(--st-line, var(--line)); border-radius: 18px; background: var(--surface); }
@@ -20996,7 +21005,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       body = [...head("Co jest dla Ciebie najtrudniejsze?", "Wybierz jeden przedmiot. Gdy żadne zaliczenie nie jest blisko, plan nauki będzie właśnie do niego."),
         h("div", { class: "st-list", role: "group", "aria-label": "Najtrudniejszy przedmiot" }, chosen.map((s) => h("button", { type: "button", class: "st-opt st-radio", "aria-pressed": String(STW.hard === s.id), style: `--c:${s.color}`,
           onclick: () => { STW.hard = s.id; render(); } }, h("span", { class: "st-av", "aria-hidden": "true", translate: "no", text: stInit(s.id) }), h("span", { class: "st-on", translate: "no", text: sFull(s.id) }),
-            STW.hard === s.id ? h("span", { class: "st-hard-tag" }, stIco("fire", 12), h("span", { text: "Najtrudniejsze" })) : h("span", { class: "st-tick st-round", "aria-hidden": "true" })))),
+            STW.hard === s.id ? h("span", { class: "st-hard-tag" }, stIco("hard", 12), h("span", { text: "Najtrudniejsze" })) : h("span", { class: "st-tick st-round", "aria-hidden": "true" })))),
         h("div", { class: "st-nav" }, back(0), h("button", { type: "button", class: "btn primary st-go", disabled: STW.hard ? null : true, onclick: () => to(2) }, STW.hard ? "Dalej" : "Wybierz jeden przedmiot"))];
     } else {
       const ids = chosen.map((s) => s.id), f = startFokus({ subj: ids, hard: STW.hard, tryb: "auto" });
@@ -21008,7 +21017,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           return h("li", { class: "st-term" + (sid === STW.hard ? " hard" : ""), style: `--c:${subjectById(sid)?.color || "var(--accent)"}` },
             h("span", { class: "st-cd" + (!t.date || t.est ? " est" : ""), "aria-hidden": "true" }, t.date ? [h("b", { class: "num", text: (t.est ? "~" : "") + t.days }), h("small", { text: t.days === 1 ? (EN ? "day" : "dzień") : (EN ? "days" : "dni") })] : h("b", { text: "?" })),
             h("div", { class: "st-tl" },
-              h("b", {}, h("span", { translate: "no", text: sFull(sid) }), sid === STW.hard ? [" ", h("span", { class: "st-hard-tag st-hardchip" }, stIco("fire", 12), h("span", { text: "Najtrudniejsze" }))] : null),
+              h("b", {}, h("span", { translate: "no", text: sFull(sid) }), sid === STW.hard ? [" ", h("span", { class: "st-hard-tag st-hardchip" }, stIco("hard", 12), h("span", { text: "Najtrudniejsze" }))] : null),
               h("span", { class: "st-tw" }, h("span", { text: `${cap1(EN ? prioT(t.lbl) : t.lbl)}: ${startWhen(t)}` }), t.approx ? [" ", estBadge()] : null, t.own ? h("span", { class: "chip plain", text: "Twoja data" }) : null),
               t.est && t.when ? h("small", { class: "muted", text: t.when }) : null),
             open ? h("input", { type: "date", class: "input st-date", value: t.own ? t.date : "", min: todayKey(), "aria-label": EN ? `Exam date: ${sFull(sid)}` : `Data zaliczenia: ${sFull(sid)}`,
@@ -21044,7 +21053,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     lock: '<rect x="5" y="10" width="12" height="9" rx="2" fill="currentColor"/><path d="M7.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/>',
     test: '<path d="M6 3.5h7l3.5 3.5v11.5h-10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 11h5M8.5 14.5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     rev: '<path d="M17 8.5A6.5 6.5 0 1 0 17.5 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17.5 3.5V8.5H12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    boss: '<path d="M3 7l3.5 3L11 3.5 15.5 10 19 7l-1.5 10h-13z" fill="currentColor"/><path d="M4.5 19.5h13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.3" cy="13.3" r="1.3" fill="#FFF"/><circle cx="13.7" cy="13.3" r="1.3" fill="#FFF"/>',
+    boss: '<path d="M4 7.5L2.5 2.5 7.5 5M18 7.5l1.5-5L14.5 5" fill="currentColor"/><path d="M11 4c4.4 0 7.5 3.1 7.5 7.5v5.2c0 1.5-1.2 2.8-2.8 2.8H6.3c-1.5 0-2.8-1.3-2.8-2.8v-5.2C3.5 7.1 6.6 4 11 4z" fill="currentColor"/><circle cx="8" cy="10.5" r="2" fill="#FFF"/><circle cx="14" cy="10.5" r="2" fill="#FFF"/><circle cx="8.4" cy="10.8" r=".9" fill="#3D1A00"/><circle cx="13.6" cy="10.8" r=".9" fill="#3D1A00"/><path d="M7 15.5l1.5 1.4 1.3-1.4 1.2 1.4 1.2-1.4 1.3 1.4 1.5-1.4" fill="none" stroke="#FFF" stroke-width="1.4" stroke-linejoin="round"/>',
+    hard: '<path d="M1.5 18.5L8 6.5l3.5 6 2.5-3.5 6.5 9.5z" fill="currentColor"/><path d="M6.6 9.1L8 6.5l1.5 2.6-1.5.9z" fill="#FFF"/>',
     fire: '<path d="M11 2.5C12 6 16.5 7.5 16.5 12.5a5.5 5.5 0 0 1-11 0C5.5 10 7 8.5 8 7.5c.2 2 1 3 2 3.5C9.5 8 10 5 11 2.5z" fill="currentColor"/>',
   };
   const stIco = (k, size = 26) => { const e = h("span", { class: "st-ico", "aria-hidden": "true" }); e.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 22 22">${ST_ICO[k]}</svg>`; return e; };
@@ -21055,10 +21065,29 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   // Pasek gry: ranga i monety (greetBadges) + seria dni 🔥 i XP ⚡.
   function startHud() {
     const gb = greetBadges(), sn = streakN(), xp = lpXpTotal();
-    gb.append(
-      h("span", { class: "st-chip st-streak" + (sn ? " on" : ""), title: "Seria dni nauki" }, stIco("fire", 16), h("b", { class: "num", text: String(sn) }), h("span", { class: "st-sr", text: EN ? " day streak" : " dni serii" })),
-      h("span", { class: "st-chip st-xp", title: "XP łącznie" }, h("span", { "aria-hidden": "true", text: "⚡" }), h("b", { class: "num", text: fmtN(xp) }), h("span", { class: "st-sr", text: " XP" })));
+    gb.append(h("span", { class: "st-chip" },
+      h("span", { class: "st-streak" + (sn ? " on" : ""), title: "Seria dni nauki" }, stIco("fire", 16), h("b", { class: "num", text: String(sn) }), h("span", { text: EN ? (sn === 1 ? " day" : " days") : sn === 1 ? " dzień" : " dni" })),
+      h("span", { class: "st-sep", "aria-hidden": "true", text: "·" }),
+      h("span", { class: "st-xp", title: "XP łącznie" }, h("span", { "aria-hidden": "true", text: "⚡" }), h("b", { class: "num", text: fmtN(xp) }), h("span", { text: " XP" }))));
     return gb;
+  }
+  // Kręta linia między przystankami (SVG pod kółkami): do „teraz” pełna w kolorze, dalej przerywana. Rysowana po wstawieniu
+  // do strony i przy zmianie szerokości (pozycje kółek zależą od układu).
+  const stTrailRO = typeof ResizeObserver === "function" ? new ResizeObserver((es) => es.forEach((e) => stTrail(e.target))) : null;
+  function stTrail(ol) {
+    if (!ol?.isConnected) return;
+    if (stTrailRO && !ol.dataset.ro) { ol.dataset.ro = "1"; stTrailRO.observe(ol); }
+    const box = ol.getBoundingClientRect(), pts = [...ol.querySelectorAll(":scope > li > .st-dot")].filter((d) => d.offsetParent).map((d) => { const r = d.getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; });
+    ol.querySelector(":scope > svg.st-trail")?.remove();
+    if (pts.length < 2) return;
+    const seg = (a, b) => { const my = (a[1] + b[1]) / 2; return `C${a[0]} ${my} ${b[0]} ${my} ${b[0]} ${b[1]}`; };
+    const now = Math.max(0, +ol.dataset.now || 0), cut = Math.min(now, pts.length - 1);
+    const d1 = pts.slice(0, cut + 1).reduce((acc, p, i, a) => acc + (i ? seg(a[i - 1], p) : `M${p[0]} ${p[1]}`), "");
+    const d2 = pts.slice(cut).reduce((acc, p, i, a) => acc + (i ? seg(a[i - 1], p) : `M${p[0]} ${p[1]}`), "");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "st-trail"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("width", box.width); svg.setAttribute("height", box.height);
+    svg.innerHTML = (cut > 0 ? `<path class="on" d="${d1}"/>` : "") + `<path class="off" d="${d2}"/>`;
+    ol.prepend(svg);
   }
   function startPrefCard(p) {
     return h("section", { class: "st-pref", "aria-label": "Twoje preferencje" },
@@ -21066,7 +21095,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
         h("span", { class: "eyebrow", text: "Twoje przedmioty" }),
         h("ul", { class: "st-team" }, p.subj.map((sid) => h("li", { class: "st-mem" + (sid === p.hard ? " hard" : ""), style: `--c:${subjectById(sid)?.color || "var(--accent)"}`, title: sFull(sid) },
           h("span", { class: "st-av", translate: "no", text: stInit(sid) }),
-          sid === p.hard ? h("span", { class: "st-hard-tag", title: "Najtrudniejsze" }, stIco("fire", 12)) : null,
+          sid === p.hard ? h("span", { class: "st-hard-tag", title: "Najtrudniejsze" }, stIco("hard", 12)) : null,
           h("span", { class: "st-sr", text: sFull(sid) + (sid === p.hard ? " (najtrudniejsze)" : "") }))))),
       h("button", { type: "button", class: "btn small", "aria-label": "Zmień preferencje", onclick: () => go({ view: "wybor" }) }, "Zmień"));
   }
@@ -21082,20 +21111,20 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const nodes = [];
     if (row && !inTiles) {
       const t0 = dparse(k).getTime(), stepDone = row.test ? (examSet(f.sid, t.part).att || []).some((a) => (a.at || 0) >= t0) : S.progress?.srsRev?.d === dayN() && S.progress.srsRev.n > 0;
-      nodes.push({ k: "step", done: stepDone, ico: row.test ? "test" : "rev", t: planStepTxt(row), go: () => planGo({ sid: f.sid, part: t.part, row }) });
+      nodes.push({ k: "step", done: stepDone, lock: !paid, sub: paid ? null : "W pełnej wersji", ico: row.test ? "test" : "rev", t: planStepTxt(row), go: () => planGo({ sid: f.sid, part: t.part, row }) });
     }
     les.forEach((l, i) => { const m = materialById(l.temat), lock = !paid && i > 0;
       nodes.push({ k: "les", i, done: !!st.done["l" + i], lock, sid: m?.subjectId, t: m?.title || "", sub: lock ? "W pełnej wersji" : `${subjShort(m?.subjectId)} · ok. ${l.min || 20} min`, go: () => ldOpen(i) }); });
     next.forEach((r) => nodes.push({ k: "day", lock: true, day: dayTxt(r), t: planStepTxt(r), blur: !paid }));
-    if (t.date) nodes.push({ k: "boss", t: `${cap1(prioT(t.lbl))}: ${fmtKey(t.date)}`, sub: t.est ? (EN ? "estimate: start of the exam session" : "szacunek: początek sesji") : prioWhen(t.days) });
+    if (t.date) nodes.push({ k: "boss", t: `${cap1(prioT(t.lbl))}: ${fmtKey(t.date)}`, sub: t.est ? (EN ? "estimate: start of the exam session" : "szacunek: początek sesji") : null });
     const now = nodes.findIndex((n) => (n.k === "les" || n.k === "step") && !n.done && !n.lock);
     const freeDone = !paid && les.length && st.done.l0;
     const allDone = paid && les.length && les.every((_, i) => st.done["l" + i]);
     const lockedToast = (n) => toast(n.k === "boss" ? "Na mecie czeka zaliczenie. Idź ścieżką, krok po kroku." : !paid ? "Kolejne dni planu są w pełnej wersji." : `Ten krok czeka na: ${n.day}.`);
-    const path = h("ol", { class: "st-path", "aria-label": "Twoja ścieżka na dziś i dalej" }, nodes.map((n, j) => {
+    const path = h("ol", { class: "st-path", "aria-label": "Twoja ścieżka na dziś i dalej", "data-now": String(now) }, nodes.map((n, j) => {
       const cls = ["st-node", "st-" + n.k, n.done ? "st-done" : "", j === now ? "st-now" : "", n.lock ? "st-lock" : ""].filter(Boolean).join(" ");
       const ico = n.done ? "done" : n.k === "boss" ? "boss" : n.lock ? "lock" : n.ico || "les";
-      const act = n.lock || n.k === "day" || n.k === "boss" ? () => (n.k === "boss" && paid ? go({ view: "exam", sid: f.sid, part: t.part }) : n.k === "les" && !paid ? window.skrot?.buy?.() : lockedToast(n)) : n.go;
+      const act = n.lock || n.k === "day" || n.k === "boss" ? () => (n.k === "boss" && paid ? go({ view: "exam", sid: f.sid, part: t.part }) : (n.k === "les" || n.k === "step") && !paid ? window.skrot?.buy?.() : lockedToast(n)) : n.go;
       return h("li", { class: cls, style: `--i:${j}`, "data-sid": n.sid || null },
         h("button", { type: "button", class: "st-dot", tabindex: n.k === "day" || (n.k === "boss" && !paid) ? "-1" : null, "aria-disabled": n.k === "day" ? "true" : null, "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
         h("div", { class: "st-nt" },
@@ -21107,6 +21136,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           null),
         n.k === "les" && n.lock ? h("div", { class: "st-buy" }, window.ZD_WEJSCIE?.pasekProby?.() || window.ZD_WEJSCIE?.przyciskZakupu?.("plan") || h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp")) : null);
     }));
+    requestAnimationFrame(() => stTrail(path));
     const left = les.slice(0, paid ? 9 : 1).filter((_, i) => !st.done["l" + i]).length, stepLeft = nodes.some((n) => n.k === "step" && !n.done);
     const todo = (stepLeft ? (EN ? (row.test ? "a test and " : "reviews and ") : (row.test ? "test i " : "powtórki i ")) : "") + (EN ? `${left} ${plural(left, "lesson", "lessons", "lessons")}` : `${left} ${plural(left, "lekcja", "lekcje", "lekcji")}`);
     const say = !S.ready ? "Układam Twoją ścieżkę…" : allDone ? "Na dziś zrobione! Jutro kolejny przystanek." : freeDone ? "Lekcja na dziś zrobiona! Druga i cała ścieżka czekają w pełnej wersji." : !t.date ? (t.inSes ? "Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu." : "Nie znam jeszcze terminu. Wpisz datę, a rozpiszę drogę dzień po dniu.")
