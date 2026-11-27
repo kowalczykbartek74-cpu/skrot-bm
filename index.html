@@ -5448,18 +5448,18 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 /* kafle wyboru 3D */
 .st-all { justify-self: start; min-height: 44px; }
 .st-list { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.st-opt { position: relative; display: grid; grid-template-rows: auto 1fr; justify-items: start; gap: 8px; min-height: 104px; padding: 12px 12px 14px; text-align: left; font: inherit; font-weight: 700; font-size: var(--fs-s); line-height: 1.3; color: var(--ink); background: var(--surface); border: 2px solid var(--st-line); border-bottom-width: 6px; border-radius: 18px; cursor: pointer; transition: transform .08s ease, border-bottom-width .08s ease, background .15s, border-color .15s; }
+.st-opt { position: relative; display: grid; grid-template-rows: auto 1fr auto; justify-items: start; gap: 8px; min-height: 104px; padding: 12px 12px 14px; text-align: left; font: inherit; font-weight: 700; font-size: var(--fs-s); line-height: 1.3; color: var(--ink); background: var(--surface); border: 2px solid var(--st-line); border-bottom-width: 6px; border-radius: 18px; cursor: pointer; transition: transform .08s ease, border-bottom-width .08s ease, background .15s, border-color .15s; }
 .st-opt:active { transform: translateY(3px); border-bottom-width: 3px; }
 .st-opt[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border-color: var(--accent); border-bottom-color: var(--st-acc-edge); }
-.st-av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--c, var(--accent)); color: #fff; font-weight: 900; font-size: var(--fs-s); letter-spacing: .02em; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.st-av { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--c, var(--accent)) 62%, #000); color: #fff; font-weight: 900; font-size: var(--fs-s); letter-spacing: .02em; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
 .st-on { min-width: 0; overflow-wrap: anywhere; }
 .st-tick { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; border: 2px solid var(--st-line); border-radius: 8px; background: var(--surface); display: grid; place-items: center; }
 .st-tick.st-round { border-radius: 50%; }
 .st-opt[aria-pressed="true"] .st-tick { background: var(--accent); border-color: var(--accent); }
 .st-opt[aria-pressed="true"] .st-tick::after { content: ""; width: 10px; height: 5px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
 .st-radio[aria-pressed="true"] { background: color-mix(in srgb, var(--st-boss) 14%, var(--surface)); border-color: var(--st-boss); border-bottom-color: color-mix(in srgb, var(--st-boss) 60%, #000); }
-.st-boss-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--st-boss); color: var(--st-boss-ink); font-size: var(--fs-xs); font-weight: 900; text-transform: uppercase; letter-spacing: .05em; }
-.st-opt .st-boss-tag { position: absolute; top: 10px; right: 10px; }
+.st-hard-tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px 2px 6px; border-radius: 999px; background: var(--st-boss); color: var(--st-boss-ink); font-size: var(--fs-xs); font-weight: 800; }
+.st-opt .st-hard-tag { justify-self: start; }
 @media (min-width: 640px) { .st-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .st-nav { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: var(--tabbar-h, 0px); margin: 0 -4px; padding: 10px 4px; background: var(--surface); border-top: 1px solid var(--line); z-index: 2; }
 .st-nav .st-go { flex: 1 1 220px; min-height: 52px; font-size: var(--fs-m); }
@@ -5468,7 +5468,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .st-term { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border: 2px solid var(--st-line); border-bottom-width: 5px; border-radius: 18px; background: var(--surface); }
 .st-term.hard { border-color: var(--st-boss); border-bottom-color: color-mix(in srgb, var(--st-boss) 60%, #000); }
-.st-cd { flex: none; display: grid; place-items: center; align-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--c, var(--accent)); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); line-height: 1; }
+.st-cd { flex: none; display: grid; place-items: center; align-content: center; width: 56px; height: 56px; border-radius: 50%; background: color-mix(in srgb, var(--c, var(--accent)) 62%, #000); color: #fff; box-shadow: inset 0 -4px 0 rgba(0,0,0,.2); line-height: 1; }
 .st-cd b { font-size: var(--fs-l); font-weight: 900; }
 .st-cd small { font-size: 11px; font-weight: 700; }
 .st-cd.est { background: var(--sunk); color: var(--ink); box-shadow: inset 0 -4px 0 rgba(0,0,0,.08); }
@@ -5488,7 +5488,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-mem { position: relative; }
 .st-mem .st-av { width: 36px; height: 36px; border-radius: 50%; font-size: 12px; }
 .st-mem.hard .st-av { box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 0 0 3px var(--surface), 0 0 0 5px var(--st-boss); }
-.st-mem .st-boss-tag { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 5px; font-size: 9px; box-shadow: 0 0 0 2px var(--surface); }
+.st-mem .st-hard-tag { position: absolute; right: -6px; bottom: -6px; width: 20px; height: 20px; padding: 0; justify-content: center; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
 .st-pref .st-invite, .st-invite { border-width: 2px; }
 /* Dziś: ścieżka */
 .st-plan { display: grid; gap: 12px; min-width: 0; grid-template-columns: minmax(0, 1fr); padding: 16px; border: 2px solid var(--st-line); border-bottom-width: 6px; border-radius: 22px; background: var(--surface); }
@@ -5508,15 +5508,15 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-dot { position: relative; margin-left: var(--off, 0px); display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border-radius: 50%; border: 3px solid var(--st-line); border-bottom-width: 7px; background: var(--surface); color: var(--muted); cursor: pointer; transition: transform .08s ease, border-bottom-width .08s ease; }
 .st-dot:active { transform: translateY(3px); border-bottom-width: 4px; }
 .st-node.st-done .st-dot { background: var(--accent); border-color: var(--st-acc-edge); color: var(--accent-ink, #fff); }
-.st-node.st-les:not(.done):not(.lock) .st-dot, .st-node.st-step:not(.done) .st-dot { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: var(--accent-text, var(--accent)); }
-.st-node.st-now .st-dot { background: var(--st-lime); border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: var(--st-lime-ink); box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-lime) 55%, transparent); animation: st-pulse 1.8s ease-in-out infinite; }
+.st-node.st-les:not(.st-done):not(.st-lock) .st-dot, .st-node.st-step:not(.st-done) .st-dot { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: var(--accent-text, var(--accent)); }
+.st-path .st-node.st-now:not(.st-done) .st-dot { background: #CDF25E; border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: #10231A; box-shadow: 0 0 0 6px rgba(205, 242, 94, .5); animation: st-pulse 1.8s ease-in-out infinite; }
 .st-node.st-lock .st-dot { background: var(--sunk); color: color-mix(in srgb, var(--muted) 80%, transparent); }
 .st-node.st-boss .st-dot { width: 76px; height: 76px; background: var(--st-boss); border-color: color-mix(in srgb, var(--st-boss) 60%, #000); color: var(--st-boss-ink); }
 .st-nt { display: grid; gap: 3px; min-width: 0; padding-top: 6px; justify-items: start; }
 .st-nt b { font-size: var(--fs-m); line-height: 1.3; overflow-wrap: anywhere; }
 .st-nt small { font-size: var(--fs-s); color: var(--muted); }
 .st-nd { font-size: var(--fs-xs); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text, var(--accent)); }
-.st-nd.boss-l { color: color-mix(in srgb, var(--st-boss) 70%, var(--ink)); }
+.st-nd.boss-l { color: var(--ink); }
 .st-node.st-lock .st-nd, .st-node.st-day .st-nd { color: var(--muted); }
 .st-node.st-day b { font-weight: 600; color: var(--muted); }
 .st-blur { filter: blur(3px); user-select: none; overflow: hidden; }
@@ -5533,17 +5533,23 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-plan-b > * { max-width: 100%; }
 .st-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-s); }
 .st-dlink { min-height: 44px; }
-@keyframes st-pulse { 0%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--st-lime) 55%, transparent); } 50% { box-shadow: 0 0 0 11px color-mix(in srgb, var(--st-lime) 20%, transparent); } }
+@keyframes st-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(205, 242, 94, .5); } 50% { box-shadow: 0 0 0 11px rgba(205, 242, 94, .18); } }
 @media (max-width: 420px) { .st-node { grid-template-columns: 100px minmax(0, 1fr); gap: 8px; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 18px; } .st-node:nth-child(4n+3) { --off: 34px; } }
 @media (max-width: 599px) { .st-node.st-day:nth-child(n+5) { display: none; } }
+@media (min-width: 720px) { .st-path { width: min(100%, 600px); margin-inline: auto; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 48px; } .st-node:nth-child(4n+3) { --off: 96px; } .st-node { grid-template-columns: 176px minmax(0, 1fr); } }
+.st-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; border: 2px solid var(--h-line, var(--line)); border-radius: 999px; background: var(--surface); font-size: var(--fs-s); color: var(--muted); }
+.st-chip b { color: var(--ink); }
+.st-streak.on { border-color: #FF8A1F; color: #B34A00; }
+.st-streak .st-ico { color: #FF8A1F; }
+.st-streak:not(.on) .st-ico { color: var(--muted); }
 .st-more { border: 2px solid var(--st-line, var(--line)); border-radius: 18px; background: var(--surface); }
 .st-more-s { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 0 14px; cursor: pointer; font-weight: 700; font-size: var(--fs-m); list-style: none; }
 .st-more-s::-webkit-details-marker { display: none; }
 .st-more-s::after { content: ""; width: 9px; height: 9px; border: 2.5px solid currentColor; border-top: 0; border-left: 0; transform: rotate(45deg); margin: -4px 4px 0 auto; }
 .st-more[open] .st-more-s::after { transform: rotate(225deg); margin-top: 4px; }
 .st-more-in { display: grid; gap: 14px; padding: 0 12px 14px; }
-@media (prefers-reduced-motion: reduce) { .st-opt, .st-dot { transition: none; } .st-node.st-now .st-dot { animation: none; } }
-html.calm .st-node.st-now .st-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) { .st-opt, .st-dot { transition: none; } .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; } }
+html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
 </style>
 <link rel="stylesheet" href="wyglad-ux.css?v=20261119-szlif">
@@ -20990,7 +20996,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       body = [...head("Co jest dla Ciebie najtrudniejsze?", "Wybierz jeden przedmiot. Gdy żadne zaliczenie nie jest blisko, plan nauki będzie właśnie do niego."),
         h("div", { class: "st-list", role: "group", "aria-label": "Najtrudniejszy przedmiot" }, chosen.map((s) => h("button", { type: "button", class: "st-opt st-radio", "aria-pressed": String(STW.hard === s.id), style: `--c:${s.color}`,
           onclick: () => { STW.hard = s.id; render(); } }, h("span", { class: "st-av", "aria-hidden": "true", translate: "no", text: stInit(s.id) }), h("span", { class: "st-on", translate: "no", text: sFull(s.id) }),
-            STW.hard === s.id ? h("span", { class: "st-boss-tag" }, stIco("fire", 12), h("span", { text: "boss" })) : h("span", { class: "st-tick st-round", "aria-hidden": "true" })))),
+            STW.hard === s.id ? h("span", { class: "st-hard-tag" }, stIco("fire", 12), h("span", { text: "Najtrudniejsze" })) : h("span", { class: "st-tick st-round", "aria-hidden": "true" })))),
         h("div", { class: "st-nav" }, back(0), h("button", { type: "button", class: "btn primary st-go", disabled: STW.hard ? null : true, onclick: () => to(2) }, STW.hard ? "Dalej" : "Wybierz jeden przedmiot"))];
     } else {
       const ids = chosen.map((s) => s.id), f = startFokus({ subj: ids, hard: STW.hard, tryb: "auto" });
@@ -21025,7 +21031,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     STW.subj = null;
     const p = prefOf(), f = startFokus(p);
     return [
-      h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), greetBadges()),
+      h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), startHud()),
       startPrefCard(p),
       startPlanCard(f),
       startMore(),
@@ -21044,15 +21050,23 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   const stIco = (k, size = 26) => { const e = h("span", { class: "st-ico", "aria-hidden": "true" }); e.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 22 22">${ST_ICO[k]}</svg>`; return e; };
   // Skrót przedmiotu na kafel: OWI, ZZL albo pierwsze litery słów („Analiza matematyczna” → AM).
   const stInit = (sid) => { const s = SUBJ_SHORT_PL[sid]; if (s && s.length <= 4) return s; return (subjectById(sid)?.pl || "?").split(/\s+/).filter((w) => w.length > 2).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?"; };
-  const stStas = (mood, text) => h("div", { class: "st-stas" }, stasFace(mood), h("p", { class: "st-bubble", "aria-live": "polite", text }));
+  const stStas = (mood, text) => h("div", { class: "st-stas" }, stasFace(mood), h("p", { class: "st-bubble", text }));
 
+  // Pasek gry: ranga i monety (greetBadges) + seria dni 🔥 i XP ⚡.
+  function startHud() {
+    const gb = greetBadges(), sn = streakN(), xp = lpXpTotal();
+    gb.append(
+      h("span", { class: "st-chip st-streak" + (sn ? " on" : ""), title: "Seria dni nauki" }, stIco("fire", 16), h("b", { class: "num", text: String(sn) }), h("span", { class: "st-sr", text: EN ? " day streak" : " dni serii" })),
+      h("span", { class: "st-chip st-xp", title: "XP łącznie" }, h("span", { "aria-hidden": "true", text: "⚡" }), h("b", { class: "num", text: fmtN(xp) }), h("span", { text: " XP" })));
+    return gb;
+  }
   function startPrefCard(p) {
     return h("section", { class: "st-pref", "aria-label": "Twoje preferencje" },
       h("div", { class: "st-pref-t" },
         h("span", { class: "eyebrow", text: "Twoje przedmioty" }),
         h("ul", { class: "st-team" }, p.subj.map((sid) => h("li", { class: "st-mem" + (sid === p.hard ? " hard" : ""), style: `--c:${subjectById(sid)?.color || "var(--accent)"}`, title: sFull(sid) },
           h("span", { class: "st-av", translate: "no", text: stInit(sid) }),
-          sid === p.hard ? h("span", { class: "st-boss-tag" }, stIco("fire", 12), h("span", { text: "boss" })) : null,
+          sid === p.hard ? h("span", { class: "st-hard-tag", title: "Najtrudniejsze" }, stIco("fire", 12)) : null,
           h("span", { class: "st-sr", text: sFull(sid) + (sid === p.hard ? " (najtrudniejsze)" : "") }))))),
       h("button", { type: "button", class: "btn small", "aria-label": "Zmień preferencje", onclick: () => go({ view: "wybor" }) }, "Zmień"));
   }
@@ -21072,14 +21086,15 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     next.forEach((r) => nodes.push({ k: "day", lock: true, day: dayTxt(r), t: planStepTxt(r), blur: !paid }));
     if (t.date) nodes.push({ k: "boss", t: `${cap1(prioT(t.lbl))}: ${fmtKey(t.date)}`, sub: t.est ? (EN ? "estimate: start of the exam session" : "szacunek: początek sesji") : prioWhen(t.days) });
     const now = nodes.findIndex((n) => (n.k === "les" || n.k === "step") && !n.done && !n.lock);
-    const allDone = les.length && les.slice(0, paid ? 9 : 1).every((_, i) => st.done["l" + i]);
+    const freeDone = !paid && les.length && st.done.l0;
+    const allDone = paid && les.length && les.every((_, i) => st.done["l" + i]);
     const lockedToast = (n) => toast(n.k === "boss" ? "Na mecie czeka zaliczenie. Idź ścieżką, krok po kroku." : !paid ? "Kolejne dni planu są w pełnej wersji." : `Ten krok czeka na: ${n.day}.`);
     const path = h("ol", { class: "st-path", "aria-label": "Twoja ścieżka na dziś i dalej" }, nodes.map((n, j) => {
       const cls = ["st-node", "st-" + n.k, n.done ? "st-done" : "", j === now ? "st-now" : "", n.lock ? "st-lock" : ""].filter(Boolean).join(" ");
       const ico = n.done ? "done" : n.k === "boss" ? "boss" : n.lock ? "lock" : n.ico || "les";
       const act = n.lock || n.k === "day" || n.k === "boss" ? () => (n.k === "boss" && paid ? go({ view: "exam", sid: f.sid, part: t.part }) : n.k === "les" && !paid ? window.skrot?.buy?.() : lockedToast(n)) : n.go;
       return h("li", { class: cls, style: `--i:${j}`, "data-sid": n.sid || null },
-        h("button", { type: "button", class: "st-dot", "aria-label": `${n.day ? n.day + ": " : ""}${n.t}${n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : ""}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
+        h("button", { type: "button", class: "st-dot", "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
         h("div", { class: "st-nt" },
           n.day ? h("span", { class: "st-nd", text: n.day }) : n.k === "les" ? h("span", { class: "st-nd", text: n.i === 0 ? "Dziś · lekcja 1" : "Dziś · lekcja 2" }) : n.k === "step" ? h("span", { class: "st-nd", text: "Dziś w planie" }) : h("span", { class: "st-nd boss-l", text: "Meta" }),
           n.blur ? h("b", { class: "st-blurw", "aria-hidden": "true" }, h("span", { class: "st-blur", translate: "no", text: n.t })) : h("b", { translate: "no", text: n.t }),
@@ -21090,7 +21105,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
         n.k === "les" && n.lock ? h("div", { class: "st-buy" }, window.ZD_WEJSCIE?.pasekProby?.() || window.ZD_WEJSCIE?.przyciskZakupu?.("plan") || h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp")) : null);
     }));
     const left = les.slice(0, paid ? 9 : 1).filter((_, i) => !st.done["l" + i]).length;
-    const say = !S.ready ? "Układam Twoją ścieżkę…" : allDone ? "Na dziś zrobione! Jutro kolejny przystanek." : !t.date ? (t.inSes ? "Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu." : "Nie znam jeszcze terminu. Wpisz datę, a rozpiszę drogę dzień po dniu.")
+    const say = !S.ready ? "Układam Twoją ścieżkę…" : allDone ? "Na dziś zrobione! Jutro kolejny przystanek." : freeDone ? "Lekcja na dziś zrobiona! Druga i cała ścieżka czekają w pełnej wersji." : !t.date ? (t.inSes ? "Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu." : "Nie znam jeszcze terminu. Wpisz datę, a rozpiszę drogę dzień po dniu.")
       : t.est ? "Termin to na razie szacunek. Wpisz datę, a rozpiszę drogę dzień po dniu."
       : t.days <= 0 ? "Dziś zaliczenie. Powodzenia, dasz radę!"
       : EN ? `${prioWhen(t.days)[0].toUpperCase() + prioWhen(t.days).slice(1)} the boss: ${prioT(t.lbl)}. Today ${left} ${plural(left, "lesson", "lessons", "lessons")}, let's go!`

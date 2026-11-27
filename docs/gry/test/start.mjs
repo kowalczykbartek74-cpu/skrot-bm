@@ -34,6 +34,9 @@ ok("bez preferencji: zamiast Dziś krok 1 z 3 ze Stasiem", (await p.locator(".st
 const n0 = await p.locator(".st-opt").count(), on0 = await p.locator('.st-opt[aria-pressed="true"]').count();
 ok("na start zaznaczone wszystkie przedmioty rocznika", n0 >= 5 && on0 === n0, [n0, on0]);
 await shot(p, "start-1");
+const kontrast = await p.evaluate(() => { const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  return [...document.querySelectorAll(".st-av")].map((e) => { const cv = document.createElement("canvas").getContext("2d"); cv.fillStyle = getComputedStyle(e).backgroundColor; cv.fillRect(0, 0, 1, 1); const [r, g, b] = cv.getImageData(0, 0, 1, 1).data; return +(1.05 / (lum(`rgb(${r},${g},${b})`) + 0.05)).toFixed(2); }); });
+ok("inicjały przedmiotów: kontrast ≥ 4,5:1 na każdym kolorze", kontrast.length >= 5 && Math.min(...kontrast) >= 4.5, kontrast);
 await click(p, ".st-all", "Odznacz wszystkie");
 ok("bez zaznaczenia przycisk Dalej wyłączony", await p.locator(".st-go").isDisabled(), "");
 for (const n of ["Analiza", "Logistyka", "Podstawy zarządzania"]) await click(p, ".st-opt", n);
@@ -60,8 +63,8 @@ ok("po wyborze: baner „Ścieżka gotowa!”", await p.waitForSelector(".lp-ban
 await p.waitForTimeout(1500);
 // ---- Dziś ----
 const md = await main(p);
-ok("Dziś: drużyna przedmiotów, ścieżka, Więcej na dziś, pasek XP", (await p.locator(".st-pref .st-mem").count()) === 3 && (await p.locator(".st-pref .st-mem.hard .st-boss-tag").count()) === 1 && (await p.locator(".st-plan .st-path").count()) === 1 && (await p.locator(".st-more").count()) === 1 && (await p.locator(".greet .rk").count()) === 1, md.slice(0, 400));
-ok("preferencje: Analiza oznaczona jako boss", /Analiza/.test(await p.locator(".st-mem.hard").getAttribute("title")), "");
+ok("Dziś: drużyna przedmiotów, ścieżka, Więcej na dziś, pasek XP", (await p.locator(".st-pref .st-mem").count()) === 3 && (await p.locator(".st-pref .st-mem.hard .st-hard-tag").count()) === 1 && (await p.locator(".st-plan .st-path").count()) === 1 && (await p.locator(".st-more").count()) === 1 && (await p.locator(".greet .rk").count()) === 1 && (await p.locator(".greet .st-streak").count()) === 1 && (await p.locator(".greet .st-xp").count()) === 1, md.slice(0, 400));
+ok("preferencje: Analiza oznaczona płomieniem, słowo „boss” tylko przy zaliczeniu", /Analiza/.test(await p.locator(".st-mem.hard").getAttribute("title")) && !/boss/i.test(await p.locator(".st-pref").innerText()), "");
 ok("plan: Logistyka, wciśnięte „Najbliższy termin” (bez dublującej plakietki)", /Logistyka/.test(await p.locator(".st-plan-h").innerText()) && /Plan do najbliższego zaliczenia\. Zmień na: Analiza matematyczna →/.test((await p.locator(".st-sw").innerText()).replace(/\s+/g, " ")) && (await p.locator(".st-plan .st-why").count()) === 0, await p.locator(".st-plan").innerText());
 ok("Dalej w planie bez tematu, który jest już dziś 2. lekcją", !(await p.locator(".st-node.st-day").allInnerTexts()).join(" ").includes(await p.locator(".st-node.st-les b").nth(1).innerText()), await p.locator(".st-node.st-day").allInnerTexts());
 ok("ścieżka: 2 lekcje, dni planu, boss na mecie; tylko 1 „Zaczynamy”", (await p.locator(".st-node.st-les").count()) === 2 && (await p.locator(".st-node.st-day").count()) >= 1 && (await p.locator(".st-node.st-boss").count()) === 1 && (await p.locator(".st-path .st-go").count()) === 1 && (await p.locator(".st-node.st-les").first().evaluate((e) => e.classList.contains("st-now"))), await p.locator(".st-plan").innerText());
@@ -105,6 +108,10 @@ ok("bez zakupu: oferta próby/zakupu zaraz pod pierwszą lekcją (najwyżej mał
 await shot(u, "start-dzis-darmowe");
 ok("bez zakupu: bez poziomego przewijania (390)", await u.evaluate(() => document.documentElement.scrollWidth <= innerWidth), await u.evaluate(() => [document.documentElement.scrollWidth, ...[...document.querySelectorAll("main *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 200).slice(0, 10).map((e) => e.tagName + "." + String(e.className).slice(0, 50) + " sw=" + e.scrollWidth + " cw=" + e.clientWidth + " ox=" + getComputedStyle(e).overflowX)]));
 ok("bez zakupu: bez błędów", !u.errors.length, u.errors);
+// bez zakupu po lekcji 1: bez „Jeszcze jedna lekcja” (płatna ścieżka), Staś mówi o pełnej wersji
+await u.evaluate(() => { for (const k of Object.keys(localStorage)) if (/^bm-ld:/.test(k)) { const v = JSON.parse(localStorage.getItem(k)); if (v?.dzien) { v.done = { ...(v.done || {}), l0: true }; localStorage.setItem(k, JSON.stringify(v)); } } });
+await u.reload(); await u.waitForTimeout(2500);
+ok("bez zakupu po lekcji 1: bez „Jeszcze jedna lekcja”, Staś o pełnej wersji", !/Jeszcze jedna lekcja/.test(await u.locator("main").innerText()) && /Lekcja na dziś zrobiona/.test(await u.locator(".st-plan .st-bubble").innerText()), await u.locator(".st-plan").innerText());
 const u375 = await open({ konto: "darmowe", w: 375, h: 667, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
 ok("bez zakupu 375: bez poziomego przewijania", await u375.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "");
 // przełącznik dotyczy jednego zaliczenia: zapisany wybór „najtrudniejszy” przy innym najbliższym terminie → znowu reguła 14 dni
@@ -146,6 +153,10 @@ ok("Później na #/wybor wraca do Dziś", (await pz2.locator(".st-start").count(
 
 // ---- ciemny, komputer, EN ----
 const dk = await open({ dark: true, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
+ok("ciemny: „teraz” limonkowy z ciemnym tekstem", await dk.locator(".st-now .st-dot").evaluate((e) => getComputedStyle(e).backgroundColor === "rgb(205, 242, 94)"), "");
+const rm = await page(b, { konto: "platne", ls: { ...ls0, "mock-progress": JSON.stringify({ [UID]: { pref } }) }, ctx: { reducedMotion: "reduce" } });
+await rm.goto(BASE + "index.html#/"); await rm.waitForTimeout(2500);
+ok("ograniczony ruch: „teraz” bez pulsu", await rm.locator(".st-now .st-dot").evaluate((e) => getComputedStyle(e).animationName === "none"), "");
 await shot(dk, "start-dzis-ciemny");
 const dk2 = await open({ dark: true });
 await shot(dk2, "start-1-ciemny");

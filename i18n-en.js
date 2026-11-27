@@ -1,6 +1,8 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Lekcja na dziś zrobiona! Druga i cała ścieżka czekają w pełnej wersji.": "Today's lesson done! The second one and the whole path are in the full version.",
+"Seria dni nauki": "Study streak",
 "Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu.": "The exam session is on, enter your date and I'll map out the path day by day.",
 "boss": "boss",
 "Twoja ścieżka nauki": "Your study path",
