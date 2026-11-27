@@ -58,7 +58,7 @@ await p.locator(".st-term .st-date").fill("2027-01-20"); await p.waitForTimeout(
 ok("krok 3: plakietka „Najtrudniejsze” przy Analizie", (await p.locator(".st-term", { hasText: "Analiza" }).locator(".st-hardchip").count()) === 1, "");
 ok("własna data: „Twoja data”, data w wierszu", /Twoja data/.test(await p.locator(".st-term", { hasText: "Analiza" }).innerText()), await p.locator(".st-term", { hasText: "Analiza" }).innerText());
 await shot(p, "start-3");
-await click(p, ".st-go", "Gotowe");
+await click(p, ".st-go", "Pokaż moją ścieżkę");
 ok("po wyborze: baner „Ścieżka gotowa!”", await p.waitForSelector(".lp-banner", { timeout: 1500 }).then(() => true, () => false), "");
 await p.waitForTimeout(1500);
 // ---- Dziś ----
@@ -140,6 +140,15 @@ await es.locator(".st-term .st-date").fill("2027-01-25"); await es.waitForTimeou
 ok("krok 3: wpisana data widać od razu („Twoja data”)", /Twoja data/.test(await es.locator(".st-term", { hasText: "Podstawy" }).innerText()), await es.locator(".st-term", { hasText: "Podstawy" }).innerText());
 await click(es, ".st-cancel .link");
 ok("Anuluj: data nie zapisana (plan dalej na szacunku)", /na razie szacunek/.test(await es.locator(".st-plan").innerText()), await es.locator(".st-plan").innerText());
+// dzień testu w planie (zaliczenie jutro): krok „Pełny próbny test” jest „teraz”; po podejściu dziś jest zrobiony, a „teraz” przechodzi na lekcję
+const prefL = { subj: [M, A], hard: M, tryb: "auto", at: 1 };
+const td = async (prog) => { const q = await page(b, { konto: "platne", ls: { ...ls0, "mock-progress": JSON.stringify({ [UID]: prog }) } });
+  await q.clock.setFixedTime(new Date("2026-12-04T12:00:00+01:00")); await q.goto(BASE + "index.html#/"); await q.waitForTimeout(3000); return q; };
+const tA = await td({ pref: prefL });
+ok("dzień testu: krok testu jest „teraz”, Staś mówi „test i …”", (await tA.locator(".st-node.st-step.st-now").count()) === 1 && /Dziś test i/.test(await tA.locator(".st-plan .st-bubble").innerText()), await tA.locator(".st-plan").innerText());
+const tB = await td({ pref: prefL, exams: { "logistyka-CW": { att: [{ at: new Date("2026-12-04T10:00:00+01:00").getTime(), kind: "full", pct: 70 }] } } });
+ok("po teście dziś: krok zrobiony, „teraz” na lekcji 1", (await tB.locator(".st-node.st-step.st-done").count()) === 1 && (await tB.locator(".st-node.st-les").first().evaluate((e) => e.classList.contains("st-now"))), await tB.locator(".st-plan").innerText());
+ok("dni planu poza kolejnością tabulacji", (await tA.locator(".st-node.st-day .st-dot").evaluateAll((es) => es.every((e) => e.tabIndex === -1))), "");
 // „Później”
 const pz = await open();
 await click(pz, ".st-nav .st-back", "Później");

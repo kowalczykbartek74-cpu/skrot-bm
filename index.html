@@ -5510,7 +5510,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-node.st-done .st-dot { background: var(--accent); border-color: var(--st-acc-edge); color: var(--accent-ink, #fff); }
 .st-node.st-les:not(.st-done):not(.st-lock) .st-dot, .st-node.st-step:not(.st-done) .st-dot { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: var(--accent-text, var(--accent)); }
 .st-path .st-node.st-now:not(.st-done) .st-dot { background: #CDF25E; border-color: var(--accent); border-bottom-color: var(--st-acc-edge); color: #10231A; box-shadow: 0 0 0 6px rgba(205, 242, 94, .5); animation: st-pulse 1.8s ease-in-out infinite; }
-.st-node.st-lock .st-dot { background: var(--sunk); color: color-mix(in srgb, var(--muted) 80%, transparent); }
+.st-node.st-lock .st-dot { background: var(--sunk); color: var(--muted); }
 .st-node.st-boss .st-dot { width: 76px; height: 76px; background: var(--st-boss); border-color: color-mix(in srgb, var(--st-boss) 60%, #000); color: var(--st-boss-ink); }
 .st-nt { display: grid; gap: 3px; min-width: 0; padding-top: 6px; justify-items: start; }
 .st-nt b { font-size: var(--fs-m); line-height: 1.3; overflow-wrap: anywhere; }
@@ -5534,10 +5534,10 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-dl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-s); }
 .st-dlink { min-height: 44px; }
 @keyframes st-pulse { 0%, 100% { box-shadow: 0 0 0 6px rgba(205, 242, 94, .5); } 50% { box-shadow: 0 0 0 11px rgba(205, 242, 94, .18); } }
-@media (max-width: 420px) { .st-node { grid-template-columns: 100px minmax(0, 1fr); gap: 8px; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 18px; } .st-node:nth-child(4n+3) { --off: 34px; } }
+@media (max-width: 420px) { .st-node { grid-template-columns: 128px minmax(0, 1fr); gap: 6px; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 30px; } .st-node:nth-child(4n+3) { --off: 60px; } .st-node.st-boss { --off: 26px; } }
 @media (max-width: 599px) { .st-node.st-day:nth-child(n+5) { display: none; } }
 @media (min-width: 720px) { .st-path { width: min(100%, 600px); margin-inline: auto; } .st-node:nth-child(4n+2), .st-node:nth-child(4n) { --off: 48px; } .st-node:nth-child(4n+3) { --off: 96px; } .st-node { grid-template-columns: 176px minmax(0, 1fr); } }
-.st-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 12px; border: 2px solid var(--h-line, var(--line)); border-radius: 999px; background: var(--surface); font-size: var(--fs-s); color: var(--muted); }
+.st-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 10px; border: 2px solid var(--h-line, var(--line)); border-radius: 999px; background: var(--surface); font-size: var(--fs-s); color: var(--muted); }
 .st-chip b { color: var(--ink); }
 .st-streak.on { border-color: #FF8A1F; color: #B34A00; }
 .st-streak .st-ico { color: #FF8A1F; }
@@ -21008,7 +21008,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           return h("li", { class: "st-term" + (sid === STW.hard ? " hard" : ""), style: `--c:${subjectById(sid)?.color || "var(--accent)"}` },
             h("span", { class: "st-cd" + (!t.date || t.est ? " est" : ""), "aria-hidden": "true" }, t.date ? [h("b", { class: "num", text: (t.est ? "~" : "") + t.days }), h("small", { text: t.days === 1 ? (EN ? "day" : "dzień") : (EN ? "days" : "dni") })] : h("b", { text: "?" })),
             h("div", { class: "st-tl" },
-              h("b", {}, h("span", { translate: "no", text: sFull(sid) }), sid === STW.hard ? [" ", h("span", { class: "chip plain st-hardchip", text: "Najtrudniejsze" })] : null),
+              h("b", {}, h("span", { translate: "no", text: sFull(sid) }), sid === STW.hard ? [" ", h("span", { class: "st-hard-tag st-hardchip" }, stIco("fire", 12), h("span", { text: "Najtrudniejsze" }))] : null),
               h("span", { class: "st-tw" }, h("span", { text: `${cap1(EN ? prioT(t.lbl) : t.lbl)}: ${startWhen(t)}` }), t.approx ? [" ", estBadge()] : null, t.own ? h("span", { class: "chip plain", text: "Twoja data" }) : null),
               t.est && t.when ? h("small", { class: "muted", text: t.when }) : null),
             open ? h("input", { type: "date", class: "input st-date", value: t.own ? t.date : "", min: todayKey(), "aria-label": EN ? `Exam date: ${sFull(sid)}` : `Data zaliczenia: ${sFull(sid)}`,
@@ -21020,7 +21020,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           startSave({ subj: ids, hard: STW.hard, tryb: "auto" }); STW.subj = null;
           if (S.route.view === "home") { render(); window.scrollTo({ top: 0 }); } else go({ view: "home" });
           setTimeout(() => lpBanner(EN ? "Your path is ready!" : "Ścieżka gotowa! Ruszamy."), 250);
-        } }, "Gotowe · pokaż moją ścieżkę"))];
+        } }, "Pokaż moją ścieżkę"))];
     }
     return [h("section", { class: "panel sk-panel st-start", "aria-label": "Twoja nauka" }, body),
       p ? h("p", { class: "st-cancel" }, h("button", { type: "button", class: "link", onclick: () => { STW.subj = null; go({ view: "home" }); } }, "Anuluj, zostaw jak było")) : null];
@@ -21044,7 +21044,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     lock: '<rect x="5" y="10" width="12" height="9" rx="2" fill="currentColor"/><path d="M7.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/>',
     test: '<path d="M6 3.5h7l3.5 3.5v11.5h-10.5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 11h5M8.5 14.5h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
     rev: '<path d="M17 8.5A6.5 6.5 0 1 0 17.5 13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M17.5 3.5V8.5H12.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    boss: '<path d="M6 3.5h10v4.5a5 5 0 0 1-10 0z" fill="currentColor"/><path d="M6 5H3.5v1.5A3 3 0 0 0 6.5 9.5M16 5h2.5v1.5a3 3 0 0 1-3 3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 13v3.5M7.5 19h7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    boss: '<path d="M3 7l3.5 3L11 3.5 15.5 10 19 7l-1.5 10h-13z" fill="currentColor"/><path d="M4.5 19.5h13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="8.3" cy="13.3" r="1.3" fill="#FFF"/><circle cx="13.7" cy="13.3" r="1.3" fill="#FFF"/>',
     fire: '<path d="M11 2.5C12 6 16.5 7.5 16.5 12.5a5.5 5.5 0 0 1-11 0C5.5 10 7 8.5 8 7.5c.2 2 1 3 2 3.5C9.5 8 10 5 11 2.5z" fill="currentColor"/>',
   };
   const stIco = (k, size = 26) => { const e = h("span", { class: "st-ico", "aria-hidden": "true" }); e.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 22 22">${ST_ICO[k]}</svg>`; return e; };
@@ -21057,7 +21057,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const gb = greetBadges(), sn = streakN(), xp = lpXpTotal();
     gb.append(
       h("span", { class: "st-chip st-streak" + (sn ? " on" : ""), title: "Seria dni nauki" }, stIco("fire", 16), h("b", { class: "num", text: String(sn) }), h("span", { class: "st-sr", text: EN ? " day streak" : " dni serii" })),
-      h("span", { class: "st-chip st-xp", title: "XP łącznie" }, h("span", { "aria-hidden": "true", text: "⚡" }), h("b", { class: "num", text: fmtN(xp) }), h("span", { text: " XP" })));
+      h("span", { class: "st-chip st-xp", title: "XP łącznie" }, h("span", { "aria-hidden": "true", text: "⚡" }), h("b", { class: "num", text: fmtN(xp) }), h("span", { class: "st-sr", text: " XP" })));
     return gb;
   }
   function startPrefCard(p) {
@@ -21080,7 +21080,10 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const dayTxt = (r) => { const n = daysUntil(r.k), a = n === 1 ? (EN ? "Tomorrow" : "Jutro") : cap1(fmtKey(r.k).split(",")[0]); return r.kEnd && r.kEnd !== r.k ? `${a} – ${fmtKey(r.kEnd).split(",")[0]}` : a; };
     // Przystanki: [dzisiejszy krok testu/powtórek] → lekcje dnia → kolejne dni planu → zaliczenie (boss).
     const nodes = [];
-    if (row && !inTiles) nodes.push({ k: "step", ico: row.test ? "test" : "rev", t: planStepTxt(row), go: () => planGo({ sid: f.sid, part: t.part, row }) });
+    if (row && !inTiles) {
+      const t0 = dparse(k).getTime(), stepDone = row.test ? (examSet(f.sid, t.part).att || []).some((a) => (a.at || 0) >= t0) : S.progress?.srsRev?.d === dayN() && S.progress.srsRev.n > 0;
+      nodes.push({ k: "step", done: stepDone, ico: row.test ? "test" : "rev", t: planStepTxt(row), go: () => planGo({ sid: f.sid, part: t.part, row }) });
+    }
     les.forEach((l, i) => { const m = materialById(l.temat), lock = !paid && i > 0;
       nodes.push({ k: "les", i, done: !!st.done["l" + i], lock, sid: m?.subjectId, t: m?.title || "", sub: lock ? "W pełnej wersji" : `${subjShort(m?.subjectId)} · ok. ${l.min || 20} min`, go: () => ldOpen(i) }); });
     next.forEach((r) => nodes.push({ k: "day", lock: true, day: dayTxt(r), t: planStepTxt(r), blur: !paid }));
@@ -21094,9 +21097,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       const ico = n.done ? "done" : n.k === "boss" ? "boss" : n.lock ? "lock" : n.ico || "les";
       const act = n.lock || n.k === "day" || n.k === "boss" ? () => (n.k === "boss" && paid ? go({ view: "exam", sid: f.sid, part: t.part }) : n.k === "les" && !paid ? window.skrot?.buy?.() : lockedToast(n)) : n.go;
       return h("li", { class: cls, style: `--i:${j}`, "data-sid": n.sid || null },
-        h("button", { type: "button", class: "st-dot", "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
+        h("button", { type: "button", class: "st-dot", tabindex: n.k === "day" || (n.k === "boss" && !paid) ? "-1" : null, "aria-disabled": n.k === "day" ? "true" : null, "aria-label": `${n.day ? n.day + ": " : ""}${n.blur ? (EN ? "locked, full version" : "zamknięte, pełna wersja") : n.t + (n.done ? " (zrobione)" : n.lock ? " (zamknięte)" : "")}`, onclick: act }, stIco(ico, n.k === "boss" ? 30 : 26)),
         h("div", { class: "st-nt" },
-          n.day ? h("span", { class: "st-nd", text: n.day }) : n.k === "les" ? h("span", { class: "st-nd", text: n.i === 0 ? "Dziś · lekcja 1" : "Dziś · lekcja 2" }) : n.k === "step" ? h("span", { class: "st-nd", text: "Dziś w planie" }) : h("span", { class: "st-nd boss-l", text: "Meta" }),
+          n.day ? h("span", { class: "st-nd", text: n.day }) : n.k === "les" ? h("span", { class: "st-nd", text: n.i === 0 ? "Dziś · lekcja 1" : "Dziś · lekcja 2" }) : n.k === "step" ? h("span", { class: "st-nd", text: "Dziś w planie" }) : h("span", { class: "st-nd boss-l", text: "Boss · meta" }),
           n.blur ? h("b", { class: "st-blurw", "aria-hidden": "true" }, h("span", { class: "st-blur", translate: "no", text: n.t })) : h("b", { translate: "no", text: n.t }),
           n.sub ? h("small", { text: n.sub }) : null,
           j === now ? h("button", { type: "button", class: "btn primary st-go", disabled: LD.busy ? true : null, onclick: n.go }, h("span", { text: n.k === "les" && ldLeft(n.i) ? `Wróć · zostało ok. ${ldLeft(n.i)} min` : "Zaczynamy" }), icon("strzalka")) : null,
@@ -21104,12 +21107,13 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           null),
         n.k === "les" && n.lock ? h("div", { class: "st-buy" }, window.ZD_WEJSCIE?.pasekProby?.() || window.ZD_WEJSCIE?.przyciskZakupu?.("plan") || h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp")) : null);
     }));
-    const left = les.slice(0, paid ? 9 : 1).filter((_, i) => !st.done["l" + i]).length;
+    const left = les.slice(0, paid ? 9 : 1).filter((_, i) => !st.done["l" + i]).length, stepLeft = nodes.some((n) => n.k === "step" && !n.done);
+    const todo = (stepLeft ? (EN ? (row.test ? "a test and " : "reviews and ") : (row.test ? "test i " : "powtórki i ")) : "") + (EN ? `${left} ${plural(left, "lesson", "lessons", "lessons")}` : `${left} ${plural(left, "lekcja", "lekcje", "lekcji")}`);
     const say = !S.ready ? "Układam Twoją ścieżkę…" : allDone ? "Na dziś zrobione! Jutro kolejny przystanek." : freeDone ? "Lekcja na dziś zrobiona! Druga i cała ścieżka czekają w pełnej wersji." : !t.date ? (t.inSes ? "Trwa sesja, wpisz swoją datę, a rozpiszę drogę dzień po dniu." : "Nie znam jeszcze terminu. Wpisz datę, a rozpiszę drogę dzień po dniu.")
       : t.est ? "Termin to na razie szacunek. Wpisz datę, a rozpiszę drogę dzień po dniu."
       : t.days <= 0 ? "Dziś zaliczenie. Powodzenia, dasz radę!"
-      : EN ? `${prioWhen(t.days)[0].toUpperCase() + prioWhen(t.days).slice(1)} the boss: ${prioT(t.lbl)}. Today ${left} ${plural(left, "lesson", "lessons", "lessons")}, let's go!`
-      : `Do bossa (${t.lbl}) ${t.days === 1 ? "został 1 dzień" : `zostało ${t.days} dni`}. Dziś ${left} ${plural(left, "lekcja", "lekcje", "lekcji")} i jesteś bliżej mety!`;
+      : EN ? `${prioWhen(t.days)[0].toUpperCase() + prioWhen(t.days).slice(1)} the boss: ${prioT(t.lbl)}. Today ${todo}, let's go!`
+      : `Do bossa (${t.lbl}) ${t.days === 1 ? "został 1 dzień" : `zostało ${t.days} dni`}. Dziś ${todo} i jesteś bliżej mety!`;
     const alt = f.near && f.near.sid !== f.hard ? (f.why === "near" ? f.hard : f.near.sid) : null;
     const sw = alt ? h("p", { class: "st-sw" }, h("span", { class: "muted", text: f.why === "near" ? "Plan do najbliższego zaliczenia." : "Plan do najtrudniejszego przedmiotu." }), " ",
       h("button", { type: "button", class: "link st-swb", onclick: () => { startSave({ tryb: f.why === "near" ? "hard" : "near", trybFor: f.near.sid }); render(); } },
@@ -21121,7 +21125,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     return h("section", { class: "st-plan", style: `--c:${s?.color || "var(--accent)"}`, "aria-label": "Twoja ścieżka nauki" },
       h("div", { class: "st-plan-top" },
         h("div", { class: "st-plan-tt" }, h("span", { class: "eyebrow", text: "Twoja ścieżka" }), h("h2", { class: "st-plan-h", translate: "no", text: sFull(f.sid) })),
-        t.date && !t.est && t.days >= 0 ? h("div", { class: "st-count", "aria-label": `${cap1(prioT(t.lbl))} ${prioWhen(t.days)}` }, h("b", { class: "num", text: String(t.days) }), h("small", { text: t.days === 1 ? (EN ? "day" : "dzień") : (EN ? "days" : "dni") })) : null),
+        t.date && !t.est && t.days >= 0 ? h("div", { class: "st-count", role: "img", "aria-label": `${cap1(prioT(t.lbl))} ${prioWhen(t.days)}` }, h("b", { class: "num", text: String(t.days) }), h("small", { text: t.days === 1 ? (EN ? "day" : "dzień") : (EN ? "days" : "dni") })) : null),
       sw,
       stStas(allDone ? "ok" : t.est || !t.date ? "think" : "hi", say),
       old ? h("p", { class: "muted st-old" }, h("span", { text: "Dzisiejsze lekcje są jeszcze z przedmiotu:" }), " ", h("b", { translate: "no", text: subjShort(d.fokus) }), h("span", { text: ". Od jutra ułożymy je pod nowy plan." })) : null,
