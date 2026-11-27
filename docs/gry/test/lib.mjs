@@ -39,6 +39,8 @@ export async function page(browser, { konto = "platne", v13 = "1", lang = "pl", 
     // Etap 6 „Dla Ciebie na dziś”: blok jest dla wszystkich; stare testy ekranu Dziś sprawdzają stare karty (?ld=0 w tej przeglądarce).
     // Testy bloku (lekcja-dnia*.mjs) nadpisują to przez ls: { "bm-ld-flag": "1" } albo ?ld=1.
     localStorage.setItem("bm-ld-flag", "0");
+    // Start 27.11.2026 (wybór przedmiotów + Dziś z preferencjami): stare testy Dziś mają stare Dziś; test start.mjs nadpisuje bm-start-flag.
+    localStorage.setItem("bm-start-flag", "0");
     for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
   }, [konto, v13, lang, ls]);
   const p = await ctx.newPage();
