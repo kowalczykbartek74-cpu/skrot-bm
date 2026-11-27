@@ -5445,6 +5445,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-opt[aria-pressed="true"], .st-opt[aria-checked="true"] { background: var(--accent-soft, #EAF5EE); border-color: var(--accent); border-left-color: var(--c, var(--accent)); }
 .st-tick, .st-dot { flex: none; width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 6px; background: var(--surface); display: grid; place-items: center; }
 .st-dot { border-radius: 50%; }
+.st-radio[aria-pressed="true"] .st-dot { border-color: var(--accent); }
+.st-radio[aria-pressed="true"] .st-dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .st-opt[aria-pressed="true"] .st-tick { background: var(--accent); border-color: var(--accent); }
 .st-opt[aria-pressed="true"] .st-tick::after { content: ""; width: 10px; height: 5px; border: 2.5px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
 .st-opt[aria-checked="true"] .st-dot { border-color: var(--accent); }
@@ -5479,7 +5481,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 .st-plan-w { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--fs-s); }
 .st-sw { margin: 0; font-size: var(--fs-s); }
 .st-swb { min-height: 44px; font-size: var(--fs-s); text-align: left; }
-.st-buy { display: grid; gap: 8px; }
+.st-buy { display: grid; gap: 6px; }
+.st-buy-t { margin: 0; font-weight: 800; font-size: var(--fs-m); }
 .st-hardchip { font-size: var(--fs-xs); vertical-align: middle; }
 .st-tiles { justify-self: start; min-height: 44px; font-weight: 700; }
 .st-today { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 12px 14px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--line); }
@@ -8196,7 +8199,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       if (!S.progReady) return [h("section", { class: "greet" }, h("h1", { text: greeting() })), h("p", { class: "muted", "aria-busy": "true", text: "Ładuję…" })];
       if (prefOf()) return startHome();
       // „Później” w kroku 1: dziś jeszcze stare Dziś (jutro wybór wraca).
-      if (ls.get("bm-start-later") !== String(dayN())) return viewStart();
+      const later = ls.get("bm-start-later"), n = +(ls.get("bm-start-later-n") || 0);
+      if (later !== String(dayN()) && n < 2) return viewStart();
     }
     return [
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), greetBadges()),
@@ -8206,6 +8210,10 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       // (obie w ldBlock) → Twój postęp → Boss (gdy trwa) → Na luzie. Jednorazowe (Przewodnik, Profil nauki) tylko w 3 pierwszych dniach.
       // ux-2: po przerwie (≥ 2 dni) albo z maila „powrót” (?wracam=1): „Dobrze, że jesteś” nad kartą dnia.
       needGroup() ? null : window.ZD_NAWYK?.kartaPowrotu?.(),
+      // Start pominięty („Później” 2 razy): małe zaproszenie zamiast wymuszania wyboru.
+      !needGroup() && startOn() && S.progReady && !prefOf() && +(ls.get("bm-start-later-n") || 0) >= 2 ? h("div", { class: "st-pref st-invite" },
+        h("div", { class: "st-pref-t" }, h("p", {}, h("b", { text: "Ułóż naukę pod siebie" })), h("p", { class: "muted", text: "Wybierz przedmioty i najtrudniejszy. Plan i lekcje ułożymy pod Ciebie (1 minuta)." })),
+        h("button", { type: "button", class: "btn small primary", onclick: () => go({ view: "wybor" }) }, "Zaczynamy")) : null,
       !needGroup() && ldOn() ? ldBlock() : null,
       needGroup() ? groupStep() : ldOn() ? null : nowCard(),
       needGroup() || ldOn() ? null : window.ZD_NAWYK?.linia?.(),
@@ -20900,13 +20908,12 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   function startLekcje(T, k, d, f) {
     const plan = (startPlanRow(f).row?.mats || []).map((m) => m.id);
     const rank = (t) => { const i = plan.indexOf(t.id); return i >= 0 ? 1e6 - i : LDE.wynikTematu(t, k); };
-    const order = [...T].sort((a, b) => rank(b) - rank(a)), used = new Set();
+    // Najpierw 2 tematy główne, potem pokrewne bez nich i bez powtórek, żeby obie lekcje nie uczyły tego samego.
+    const main = [...T].sort((a, b) => rank(b) - rank(a)).slice(0, 2), used = new Set(main.map((t) => t.id));
     const out = [];
-    for (const t of order) {
-      if (out.length >= 2) break;
-      if (used.has(t.id)) continue;
-      used.add(t.id);
+    for (const t of main) {
       const pok = T.filter((x) => x.sid === t.sid && !used.has(x.id) && !plan.includes(x.id)).sort((a, b) => LDE.wynikTematu(b, k) - LDE.wynikTematu(a, k)).slice(0, 2);
+      pok.forEach((x) => used.add(x.id));
       const nowe = d.nowe && !(t.egzaminDni != null && t.egzaminDni <= LDE.WAGI.bezNowegoDni);
       const l = LDE.ulozLekcje([t, ...pok], { rola: out.length ? "na-zmiane" : "najwazniejsze", tryb: LDE.trybTematu(t, d), nowe, spokojnie: d.spokojnie, mieszanka: false, ilosciowy: !!t.ilosciowy }, k);
       l.powody = LDE.powody(t, plan.includes(t.id) ? [{ k: "tekst", t: "Z Twojego planu nauki na dziś" }] : null);
@@ -20936,13 +20943,13 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
         h("button", { type: "button", class: "link st-all", onclick: () => { STW.subj = new Set(allOn ? [] : all.map((s) => s.id)); render(); } }, allOn ? "Odznacz wszystkie" : "Zaznacz wszystkie"),
         h("div", { class: "st-list", role: "group", "aria-label": "Przedmioty" }, all.map((s) => h("button", { type: "button", class: "st-opt", "aria-pressed": String(STW.subj.has(s.id)), style: `--c:${s.color}`,
           onclick: () => { STW.subj.has(s.id) ? STW.subj.delete(s.id) : STW.subj.add(s.id); render(); } }, h("span", { class: "st-tick", "aria-hidden": "true" }), h("span", { translate: "no", text: sFull(s.id) })))),
-        h("div", { class: "st-nav" }, p ? null : h("button", { type: "button", class: "btn ghost st-back", onclick: () => { ls.set("bm-start-later", String(dayN())); STW.subj = null; render(); } }, "Później"),
+        h("div", { class: "st-nav" }, p ? null : h("button", { type: "button", class: "btn ghost st-back", onclick: () => { ls.set("bm-start-later", String(dayN())); ls.set("bm-start-later-n", String(+(ls.get("bm-start-later-n") || 0) + 1)); STW.subj = null; render(); } }, "Później"),
           h("button", { type: "button", class: "btn primary st-go", disabled: chosen.length ? null : true,
           onclick: () => { if (chosen.length === 1) { STW.hard = chosen[0].id; to(2); } else to(1); } },
           chosen.length ? (EN ? `Next · ${chosen.length} ${plural(chosen.length, "subject", "subjects", "subjects")}` : `Dalej · ${chosen.length} ${plural(chosen.length, "przedmiot", "przedmioty", "przedmiotów")}`) : "Zaznacz co najmniej jeden"))];
     } else if (krok === 1) {
       body = [...head("Co jest dla Ciebie najtrudniejsze?", "Wybierz jeden przedmiot. Gdy żadne zaliczenie nie jest blisko, plan nauki będzie właśnie do niego."),
-        h("div", { class: "st-list", role: "radiogroup", "aria-label": "Najtrudniejszy przedmiot" }, chosen.map((s) => h("button", { type: "button", role: "radio", class: "st-opt st-radio", "aria-checked": String(STW.hard === s.id), style: `--c:${s.color}`,
+        h("div", { class: "st-list", role: "group", "aria-label": "Najtrudniejszy przedmiot" }, chosen.map((s) => h("button", { type: "button", class: "st-opt st-radio", "aria-pressed": String(STW.hard === s.id), style: `--c:${s.color}`,
           onclick: () => { STW.hard = s.id; render(); } }, h("span", { class: "st-dot", "aria-hidden": "true" }), h("span", { translate: "no", text: sFull(s.id) })))),
         h("div", { class: "st-nav" }, back(0), h("button", { type: "button", class: "btn primary st-go", disabled: STW.hard ? null : true, onclick: () => to(2) }, STW.hard ? "Dalej" : "Wybierz jeden przedmiot"))];
     } else {
@@ -20958,7 +20965,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
               h("span", { class: "st-tw" }, h("span", { text: `${cap1(EN ? prioT(t.lbl) : t.lbl)}: ${startWhen(t)}` }), t.approx ? [" ", estBadge()] : null, t.own ? h("span", { class: "chip plain", text: "Twoja data" }) : null),
               t.est && t.when ? h("small", { class: "muted", text: t.when }) : null),
             open ? startDateIn(sid, t.part, t.own ? t.date : "", () => { STW.date = null; })
-              : h("button", { type: "button", class: "btn small", onclick: () => { STW.date = sid; render(); setTimeout(() => document.querySelector(".st-term .st-date")?.focus(), 0); } }, t.own ? "Zmień datę" : "Znam datę"));
+              : h("button", { type: "button", class: "btn small", onclick: () => { STW.date = sid; render(); setTimeout(() => document.querySelector(".st-term .st-date")?.focus(), 0); } }, t.own ? "Zmień datę" : t.date && !t.est ? "Inna data u Ciebie?" : "Znam datę"));
         })),
         h("div", { class: "st-nav" }, back(chosen.length > 1 ? 1 : 0), h("button", { type: "button", class: "btn primary st-go", onclick: () => {
           startSave({ subj: ids, hard: STW.hard, tryb: "auto" }); STW.subj = null;
@@ -20995,7 +21002,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   function startPlanCard(f) {
     const s = subjectById(f.sid), t = f.t, paid = PAID(), k = todayKey();
     const { rows, row } = startPlanRow(f);
-    const d = S.ready ? ldPlan() : null, tiles = new Set((d?.lekcje || []).map((l) => l.temat)), inTiles = !row || !!row.mats?.some((m) => tiles.has(m.id));
+    const d = S.ready ? ldPlan() : null, tiles = new Set((d?.lekcje || []).slice(0, paid ? 9 : 1).map((l) => l.temat)), inTiles = !row || !!row.mats?.some((m) => tiles.has(m.id));
     // „Dalej w planie” bez dni, których tematy robisz już dziś jako drugą lekcję (praca do przodu).
     const next = rows.filter((r) => r.k > k && !(r.mats?.length && r.mats.every((m) => tiles.has(m.id)))).slice(0, 3);
     const dayTxt = (r) => { const n = daysUntil(r.k), a = n === 1 ? (EN ? "Tomorrow" : "Jutro") : cap1(fmtKey(r.k).split(",")[0]); return r.kEnd && r.kEnd !== r.k ? `${a} – ${fmtKey(r.kEnd).split(",")[0]}` : a; };
@@ -21040,9 +21047,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       old ? h("p", { class: "muted st-old" }, h("span", { text: "Dzisiejsze lekcje są jeszcze z przedmiotu:" }), " ", h("b", { translate: "no", text: subjShort(d.fokus) }), h("span", { text: ". Od jutra ułożymy je pod nowy plan." })) : null,
       obce ? h("p", { class: "muted st-old" }, h("span", { text: "Z tego przedmiotu nie ma jeszcze dość lekcji, więc dobieramy z innych Twoich przedmiotów." }), " ",
         h("button", { type: "button", class: "link", onclick: () => go({ view: "subject", id: f.sid }) }, "Materiały z przedmiotu")) : null,
-      h("div", { class: "ld-lessons" }, lekcje.map((_, i) => ldTile(d, st, i, i === 0 ? 0 : i === 1 ? 3 : 2))),
+      h("div", { class: "ld-lessons" }, lekcje.map((l, i) => ldTile(d, st, i, i >= 2 ? 2 : materialById(l.temat)?.subjectId !== f.sid ? 1 : i === 0 ? 0 : 3))),
       // bez zakupu: jedno zdanie, przycisk zakupu jest raz, na dole karty planu
-      !paid ? h("div", { class: "st-buy" }, h("p", { class: "st-lockp", text: "Druga lekcja i cały plan są w pełnej wersji." }),
+      !paid ? h("div", { class: "st-buy" }, h("p", { class: "st-buy-t", text: "Odblokuj drugą lekcję i cały plan" }),
         window.ZD_WEJSCIE?.pasekProby?.() || window.ZD_WEJSCIE?.przyciskZakupu?.("plan") || h("button", { type: "button", class: "btn primary", onclick: () => window.skrot?.buy?.() }, "Kup dostęp")) : null,
       all ? h("div", { class: "row ld-done" }, h("p", { style: "margin:0", text: "Na dziś zrobione. Jutro ułożymy nowe." }), h("button", { type: "button", class: "btn small ghost", onclick: () => ldMoreLesson() }, "Jeszcze jedna lekcja")) : null);
   }

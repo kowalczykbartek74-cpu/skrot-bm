@@ -39,7 +39,7 @@ ok("bez zaznaczenia przycisk Dalej wyłączony", await p.locator(".st-go").isDis
 for (const n of ["Analiza", "Logistyka", "Podstawy zarządzania"]) await click(p, ".st-opt", n);
 ok("Dalej · 3 przedmioty", /Dalej · 3 przedmioty/.test(await p.locator(".st-go").innerText()), await p.locator(".st-go").innerText());
 await click(p, ".st-go");
-ok("krok 2: najtrudniejszy, tylko 3 wybrane, nic nie wybrane", /Krok 2 z 3/i.test(await main(p)) && (await p.locator(".st-radio").count()) === 3 && (await p.locator(".st-go").isDisabled()), "");
+ok("krok 2: najtrudniejszy, tylko 3 wybrane, nic nie wybrane", /Krok 2 z 3/i.test(await main(p)) && (await p.locator(".st-radio").count()) === 3 && (await p.locator('.st-radio[aria-pressed="true"]').count()) === 0 && (await p.locator(".st-go").isDisabled()), "");
 await click(p, ".st-radio", "Analiza");
 await shot(p, "start-2");
 await click(p, ".st-go");
@@ -48,6 +48,7 @@ ok("krok 3: terminy wszystkich 3 przedmiotów", /Krok 3 z 3/i.test(m3) && (await
 ok("termin starosty z logistyki (pt 5 gru, za 8 dni)", /Logistyka[\s\S]*za 8 dni/.test(m3), m3);
 ok("bez daty: orientacyjnie początek sesji + Data szacowana", /początek sesji/.test(m3) && (await p.locator(".st-term .est-badge").count()) >= 1, m3);
 ok("krok 3: zdanie o planie nad listą terminów", await p.evaluate(() => { const n = document.querySelector(".st-note"), l = document.querySelector(".st-terms"); return !!n && !!(n.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING); }), "");
+ok("krok 3: przy dacie starosty „Inna data u Ciebie?”, przy szacunku „Znam datę”", /Inna data u Ciebie\?/.test(await p.locator(".st-term", { hasText: "Logistyka" }).innerText()) && /Znam datę/.test(await p.locator(".st-term", { hasText: "Podstawy" }).innerText()), "");
 ok("plan do najbliższego zaliczenia (logistyka w 14 dni)", /Plan nauki ułożymy do: Logistyka \(zaliczenie za 8 dni\)/.test(m3), m3);
 await p.locator(".st-term", { hasText: "Analiza" }).locator("button", { hasText: "Znam datę" }).click(); await p.waitForTimeout(200);
 await p.locator(".st-term .st-date").fill("2027-01-20"); await p.waitForTimeout(300);
@@ -65,6 +66,9 @@ ok("Dalej w planie bez tematu, który jest już dziś 2. lekcją", !(await p.loc
 ok("plan: Dziś = 2 lekcje w karcie planu (bez osobnego „Zaczynamy”) + dalej w planie", (await p.locator(".st-plan .st-les .ld-tile").count()) === 2 && (await p.locator(".st-today").count()) === 0 && (await p.locator(".st-next li").count()) >= 1, await p.locator(".st-plan").innerText());
 ok("pierwsza lekcja = temat z dzisiejszego dnia planu (Lekcja 1)", (await p.locator(".ld-tile h3").first().innerText()) === "Lekcja 1: Łańcuch dostaw", await p.locator(".ld-tile h3").first().innerText());
 ok("390: pierwsza lekcja widoczna na pierwszym ekranie", await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top < innerHeight - 140), await p.locator(".ld-tile").first().evaluate((e) => e.getBoundingClientRect().top));
+// obie lekcje uczą innych tematów (temat główny + pokrewne bez powtórek)
+const lekTem = await p.evaluate(() => { const st = Object.entries(localStorage).find(([k]) => k.startsWith("bm-ld:"))?.[1]; const d = st && JSON.parse(st).dzien; return (d?.lekcje || []).map((l) => (l.tematy || [l.temat])); });
+ok("2 lekcje bez wspólnych tematów", lekTem.length === 2 && !lekTem[0].some((x) => lekTem[1].includes(x)), lekTem);
 const subjOf = async () => p.evaluate(() => [...document.querySelectorAll(".ld-tile .zh-kt small")].map((e) => e.innerText));
 ok("2 lekcje z logistyki", (await p.locator(".ld-tile").count()) === 2 && (await subjOf()).every((t) => /Logistyka/.test(t)), await subjOf());
 ok("drugi kafelek to „Kolejny temat”, nie „Na zmianę”", /Kolejny temat/.test(await p.locator(".ld-tile").nth(1).innerText()), await p.locator(".ld-tile").nth(1).innerText());
@@ -94,7 +98,7 @@ ok("bez błędów na stronie", !p.errors.length, p.errors);
 const pref = { subj: [A, M, Z], hard: A, tryb: "auto", at: 1 };
 const u = await open({ konto: "darmowe", ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });
 const mu = await main(u);
-ok("bez zakupu: plan widać, 1 lekcja, jeden Kup dostęp", (await u.locator(".st-plan").count()) === 1 && (await u.locator(".ld-tile").count()) === 1 && /Druga lekcja i cały plan są w pełnej wersji/.test(mu) && (await u.locator(".st-plan .st-buy").filter({ hasText: /Wypróbuj|Kup dostęp|Zobacz plany|dni za darmo/ }).count()) === 1 && (await u.locator("main").getByText(/Wypróbuj \d dni|Kup dostęp/).count()) <= 2, mu.slice(300, 1400));
+ok("bez zakupu: plan widać, 1 lekcja, jeden Kup dostęp", (await u.locator(".st-plan").count()) === 1 && (await u.locator(".ld-tile").count()) === 1 && /Odblokuj drugą lekcję i cały plan/.test(mu) && (await u.locator(".st-plan .st-buy").filter({ hasText: /Wypróbuj|Kup dostęp|Zobacz plany|dni za darmo/ }).count()) === 1 && (await u.locator("main").getByText(/Wypróbuj \d dni|Kup dostęp/).count()) <= 2, mu.slice(300, 1400));
 ok("bez zakupu: dzisiejszy krok otwarty, kolejne zamazane", (await u.locator(".st-plan .ld-tile").count()) === 1 && (await u.locator(".st-next.lock").count()) === 1, "");
 ok("bez zakupu: wezwanie do zakupu/próby na pierwszym ekranie", await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom < innerHeight - 70), await u.locator(".st-buy").evaluate((e) => e.getBoundingClientRect().bottom));
 await shot(u, "start-dzis-darmowe");
@@ -120,6 +124,10 @@ ok("plan bez lekcji: zdanie, że dobieramy z innych przedmiotów", /dobieramy z 
 const pz = await open();
 await click(pz, ".st-nav .st-back", "Później");
 ok("Później → dziś stare Dziś bez wyboru", (await pz.locator(".st-start").count()) === 0 && (await pz.locator(".st-plan").count()) === 0, (await main(pz)).slice(0, 200));
+const pz2 = await open({ ls: { "bm-start-later-n": "2", "bm-start-later": "1" } });
+ok("po 2× Później: stare Dziś z małym zaproszeniem, bez wymuszania", (await pz2.locator(".st-start").count()) === 0 && (await pz2.locator(".st-invite").count()) === 1, (await main(pz2)).slice(0, 200));
+await click(pz2, ".st-invite .btn");
+ok("zaproszenie → wybór", (await pz2.locator(".st-start").count()) === 1, "");
 
 // ---- ciemny, komputer, EN ----
 const dk = await open({ dark: true, ls: { "mock-progress": JSON.stringify({ [UID]: { pref } }) } });

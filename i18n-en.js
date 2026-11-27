@@ -1,6 +1,11 @@
 /* Słownik PL→EN dla i18n.js. Poprawki: zmień albo dopisz parę "polski": "English" w "exact" ({0}, {1} = wstawiane wartości). */
 window.SKROT_I18N && window.SKROT_I18N.load({
 "exact": {
+"Odblokuj drugą lekcję i cały plan": "Unlock the second lesson and the whole plan",
+"Są w pełnej wersji. Dziś masz otwarty pierwszy dzień planu.": "They're in the full version. Today the first day of the plan is open.",
+"Ułóż naukę pod siebie": "Set up studying your way",
+"Wybierz przedmioty i najtrudniejszy. Plan i lekcje ułożymy pod Ciebie (1 minuta).": "Pick your subjects and the hardest one. We'll set up your plan and lessons (1 minute).",
+"Inna data u Ciebie?": "Different date for you?",
 "Trwa sesja, wpisz swoją datę": "The exam session is on, enter your date",
 "Plan do najbliższego zaliczenia.": "Plan for the nearest exam.",
 "Plan do najtrudniejszego przedmiotu.": "Plan for your hardest subject.",
