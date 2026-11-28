@@ -14,7 +14,7 @@ for (const dark of [false, true]) {
   await p.waitForTimeout(2500);
   await p.screenshot({ path: `${OUT}/h2e1-${n}-375.png`, fullPage: true });
   const bg = await css(p, "body", "backgroundColor"), ink = await css(p, "body", "color");
-  ok(`${n}: tło strony z palety (${dark ? "#0F1A14" : "#F7F8F4"})`, bg === (dark ? "rgb(15, 26, 20)" : "rgb(247, 248, 244)"), bg);
+  ok(`${n}: tło strony z palety (${dark ? "#0F1A14" : "#FFF8EA"})`, bg === (dark ? "rgb(15, 26, 20)" : "rgb(255, 248, 234)"), bg);
   ok(`${n}: tekst na tle ≥ 7:1`, cr(bg, ink) >= 7, [bg, ink, cr(bg, ink).toFixed(1)]);
   const mut = await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--muted").trim());
   ok(`${n}: tekst drugorzędny ≥ 4.5:1 na karcie`, cr(await p.evaluate(() => { const d = document.createElement("i"); d.style.color = "var(--surface)"; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }), await p.evaluate((m) => { const d = document.createElement("i"); d.style.color = m; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; }, mut)) >= 4.5, mut);

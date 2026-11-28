@@ -5564,8 +5564,8 @@ html[data-green="dark"]:not([data-theme]) .st-streak.on { color: #FFB070; }
 html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
 </style>
-<link rel="stylesheet" href="wyglad-ux.css?v=20261128-przyjazny2">
-<link rel="stylesheet" href="ux-wejscie.css?v=20261128-przyjazny2">
+<link rel="stylesheet" href="wyglad-ux.css?v=20261128-czytelniej">
+<link rel="stylesheet" href="ux-wejscie.css?v=20261128-czytelniej">
 
 <header class="bar"><div class="wrap">
   <button class="morebtn" id="moreBtn" type="button" aria-label="Więcej"></button>
@@ -21044,8 +21044,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const p = prefOf(), f = startFokus(p);
     return [
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), startHud()),
-      startPrefCard(p),
       startPlanCard(f),
+      startPrefCard(p),
       startMore(),
     ];
   }
@@ -21146,7 +21146,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       : t.est ? "Termin to na razie szacunek. Wpisz datę, a rozpiszę drogę dzień po dniu."
       : t.days <= 0 ? "Dziś zaliczenie. Powodzenia, dasz radę!"
       : EN ? `${prioWhen(t.days)[0].toUpperCase() + prioWhen(t.days).slice(1)} the boss: ${prioT(t.lbl)}. Today ${todo}, let's go!`
-      : `Do bossa (${t.lbl}) ${t.days === 1 ? "został 1 dzień" : `zostało ${t.days} dni`}. Dziś ${todo} i jesteś bliżej mety!`;
+      : `Do bossa (${t.lbl}) ${t.days === 1 ? "został 1 dzień" : `zostało ${t.days} dni`}. Dziś ${todo}!`;
     const alt = f.near && f.near.sid !== f.hard ? (f.why === "near" ? f.hard : f.near.sid) : null;
     const sw = alt ? h("p", { class: "st-sw" }, h("span", { class: "muted", text: f.why === "near" ? "Plan do najbliższego zaliczenia." : "Plan do najtrudniejszego przedmiotu." }), " ",
       h("button", { type: "button", class: "link st-swb", onclick: () => { startSave({ tryb: f.why === "near" ? "hard" : "near", trybFor: f.near.sid }); render(); } },

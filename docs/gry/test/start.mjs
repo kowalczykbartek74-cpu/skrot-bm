@@ -35,7 +35,7 @@ const n0 = await p.locator(".st-opt").count(), on0 = await p.locator('.st-opt[ar
 ok("na start zaznaczone wszystkie przedmioty rocznika", n0 >= 5 && on0 === n0, [n0, on0]);
 await shot(p, "start-1");
 const kontrast = await p.evaluate(() => { const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  return [...document.querySelectorAll(".st-av")].map((e) => { const cv = document.createElement("canvas").getContext("2d"); cv.fillStyle = getComputedStyle(e).backgroundColor; cv.fillRect(0, 0, 1, 1); const [r, g, b] = cv.getImageData(0, 0, 1, 1).data; return +(1.05 / (lum(`rgb(${r},${g},${b})`) + 0.05)).toFixed(2); }); });
+  return [...document.querySelectorAll(".st-av")].map((e) => { const cv = document.createElement("canvas").getContext("2d"); const px = (c) => { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); const [r, g, b] = cv.getImageData(0, 0, 1, 1).data; return lum(`rgb(${r},${g},${b})`); }; const cs = getComputedStyle(e), l1 = px(cs.backgroundColor), l2 = px(cs.color); return +((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2); }); }); // kontrast z prawdziwym kolorem liter (pastelowe kółka mają ciemne litery)
 ok("inicjały przedmiotów: kontrast ≥ 4,5:1 na każdym kolorze", kontrast.length >= 5 && Math.min(...kontrast) >= 4.5, kontrast);
 await click(p, ".st-all", "Odznacz wszystkie");
 ok("bez zaznaczenia przycisk Dalej wyłączony", await p.locator(".st-go").isDisabled(), "");
