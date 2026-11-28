@@ -5564,7 +5564,7 @@ html[data-green="dark"]:not([data-theme]) .st-streak.on { color: #FFB070; }
 html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
 </style>
-<link rel="stylesheet" href="wyglad-ux.css?v=20261128-wiecej">
+<link rel="stylesheet" href="wyglad-ux.css?v=20261128-przedmiot">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261128-czytelniej">
 
 <header class="bar"><div class="wrap">
@@ -9344,10 +9344,12 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
     return { n: ls.length, done: ls.filter(lessonDone).length, stars: ls.reduce((a, l) => a + (S.progress?.lp?.[l.id]?.stars || 0), 0) };
   }
   // Następna lekcja na mapie przedmiotu i w jego hero: pierwsza nieprzerobiona, którą da się otworzyć (jak nextToLearn, ale z tą samą miarą „przerobiona” co ✓).
+  // Czytelniej 28.11: tytuły z bazy zaczynają się od „Lekcja N:”, a numer już stoi przed nimi („1. Lekcja 1: …”).
+  const lTitle = (l) => (l.title || "").replace(/^(Lekcja|Lesson)\s+\d+\s*[:.]\s*/i, "");
   function nextLesson(sid) {
     const ls = lessonsOf(sid); if (!ls.length) return nextToLearn(sid);
     const l = ls.find((x) => !lessonDone(x) && readable(x));
-    return l ? { m: l, started: seenSet().has(l.id), label: `${seenSet().has(l.id) ? "Kontynuuj" : "Następna lekcja"}: ${lessonNo(l)}. ${l.title}` } : null;
+    return l ? { m: l, started: seenSet().has(l.id), label: `${seenSet().has(l.id) ? "Kontynuuj" : "Następna lekcja"}: ${lessonNo(l)}. ${lTitle(l)}` } : null;
   }
   // Materiały są po angielsku, a studenci często szukają po polsku: „inflacja” → inflation, „PKB” → GDP.
   const PL_EN = {
@@ -9450,7 +9452,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
   // „Kontynuuj” tylko przy materiale, który już był otwarty; nowy to „Następny”.
   function nextToLearn(sid, only) {
     const done = S.progress?.done || {};
-    if (sid && only !== "slides") { const ls = lessonsOf(sid); if (ls.length) { const l = ls.find((x) => !done[x.id] && readable(x)); return l ? { m: l, started: !!done[l.id] || seenSet().has(l.id), label: `${seenSet().has(l.id) ? "Kontynuuj" : "Następna lekcja"}: ${lessonNo(l)}. ${l.title}` } : null; } }
+    if (sid && only !== "slides") { const ls = lessonsOf(sid); if (ls.length) { const l = ls.find((x) => !done[x.id] && readable(x)); return l ? { m: l, started: !!done[l.id] || seenSet().has(l.id), label: `${seenSet().has(l.id) ? "Kontynuuj" : "Następna lekcja"}: ${lessonNo(l)}. ${lTitle(l)}` } : null; } }
     const pool = sid ? filesOf(sid) : SUBJECTS.flatMap((x) => filesOf(x.id));
     const fs = dedupMats(only === "slides" ? pool.filter((m) => !isMap(m)) : noMaps(pool)).filter(readable).sort((x, y) => (x.createdAt || 0) - (y.createdAt || 0));
     if (!fs.length) return null;
@@ -9499,8 +9501,9 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
       // ux-5: jedna miara przedmiotu (Opanowanie = punkty kursu w %) i podpis z liczbą zrobionych lekcji; „umiesz z zakresu” jest w Przygotuj się i na Dziś.
       L.n ? (() => { const sp = subjectPts(s.id), pc = pctOf(sp.pct); return h("div", { class: "know-line ux5-mastery" },
         h("div", { class: "pts-head" }, h("b", { text: "Opanowanie" }), h("b", { class: "num", text: pc + "%" })), pctBar(pc, `Opanowanie: ${s.pl}`, "md"),
-        h("p", { class: "ux5-sub muted", text: `Zrobione lekcje: ${L.done} z ${L.n}` }),
-        h("p", { class: "ux5-sub muted", text: "Opanowanie to średnia z lekcji: zaczęta liczy się częściowo, zrobiona w 50% (60% ze zdanym biletem), każde utrwalenie w Powtórkach dodaje 20%." })); })() : null,
+        // Czytelniej 28.11: zamiast akapitu objaśnienie pod „?” obok liczby lekcji.
+        h("div", { class: "row ux5-row" }, h("p", { class: "ux5-sub muted", text: `Zrobione lekcje: ${L.done} z ${L.n}` }),
+          h("details", { class: "qhelp ux5-q" }, h("summary", { "aria-label": "Jak liczymy opanowanie", title: "Jak liczymy opanowanie" }, "?"), h("p", { class: "muted", text: "Opanowanie to średnia z lekcji: zaczęta liczy się częściowo, zrobiona w 50% (60% ze zdanym biletem), każde utrwalenie w Powtórkach dodaje 20%." })))); })() : null,
       kn.n ? sprLine(s.id, kn) : null,
       next ? h("button", { type: "button", class: "btn primary sk-start sk-long", title: next.label, onclick: () => go({ view: "material", id: next.m.id }) }, h("span", { class: "txt", text: next.label }), h("span", { "aria-hidden": "true", text: "→" }))
         // ux-6: nieprzerobione lekcje, ale zamknięte (konto bez dostępu) – to nie „wszystko przerobione”
@@ -9627,11 +9630,10 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
     // ux-5: przy lekcji stan słowami (zrobiona → utrwalona → opanowana), pasek tylko w trakcie; bez „pkt” przy dziale i kursie.
     const STAN = { done: "✓ Zrobiona · utrwal w Powtórkach", kept: "✓✓ Utrwalona", mastered: "Opanowana" };
     return h("section", { class: "stack" },
-      h("h2", { text: "Kurs: lekcje po kolei" }),
-      h("div", { class: "book" }, h("span", { class: "spine", "aria-hidden": "true" }),
-        ls.some((l) => l.sylRef)
-          ? onceHelp("course-syl", "Lekcje ułożone według tematów sylabusa WEFiZ 2026/27 (W = wykład, ĆW = ćwiczenia). Wyjaśnienia, przykłady i zadania są nasze, nie ze slajdów prowadzących. Gdy prowadzący wrzucą slajdy, sprawdzaj w nich szczegóły z zajęć.")
-          : h("span", {}, "Tematy w kolejności podręcznika prowadzącej: ", h("i", { text: "Mathematics for Students of Economics, Finance and Management" }), " (B. Batóg i in., Difin 2021). Wyjaśnienia, przykłady i zadania są nasze; numer rozdziału pokazuje, gdzie szukać w książce.")),
+      ls.some((l) => l.sylRef) ? h("h2", { text: "Kurs: lekcje po kolei" }) : null,
+      ls.some((l) => l.sylRef) ? null : h("div", { class: "row book-h" }, h("h2", { text: "Kurs: lekcje po kolei" }), h("details", { class: "qhelp book-q" }, h("summary", { "aria-label": "Skąd jest kolejność lekcji", title: "Skąd jest kolejność lekcji" }, "?"), h("p", { class: "muted" }, "Tematy w kolejności podręcznika prowadzącej: ", h("i", { text: "Mathematics for Students of Economics, Finance and Management" }), " (B. Batóg i in., Difin 2021). Wyjaśnienia, przykłady i zadania są nasze; numer rozdziału pokazuje, gdzie szukać w książce."))),
+      ls.some((l) => l.sylRef) ? h("div", { class: "book" }, h("span", { class: "spine", "aria-hidden": "true" }),
+        onceHelp("course-syl", "Lekcje ułożone według tematów sylabusa WEFiZ 2026/27 (W = wykład, ĆW = ćwiczenia). Wyjaśnienia, przykłady i zadania są nasze, nie ze slajdów prowadzących. Gdy prowadzący wrzucą slajdy, sprawdzaj w nich szczegóły z zajęć.")) : null,
       // Mapa przedmiotu: działy jako nagłówki, lekcje jako kropki (✓ / ✓✓ / gwiazda, „now” = następna, kłódka = zablokowane), na końcu działu nagroda.
       h("div", { class: "course sk-course" }, units.map((u) => {
         const uDone = u.rows.filter((r) => lessonDone(r.l)).length, all = uDone === u.rows.length, hasU = u.unit != null && u.unit !== "";
@@ -9644,14 +9646,14 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
             const open = () => go({ view: "material", id: l.id, tab: "lekcja" });
             // Każda część osobno (tłumaczenie EN dopasowuje pojedyncze kawałki: „sylabus: …”, „ok. N min”, „N pytań w quizie”).
             const meta = [l.sylRef ? `sylabus: ${l.sylRef}` : l.bookRef ? `rozdz. ${l.bookRef}` : null, lessonMinTxt(l) || null, `${l.quizCount || 0} ${plural(l.quizCount || 0, "pytanie", "pytania", "pytań")} w quizie`].filter(Boolean).flatMap((x, i) => i ? [" · ", h("span", { text: x })] : [h("span", { text: x })]);
-            const dot = h("button", { type: "button", class: "sk-dot", "aria-label": `${lessonNo(l)}. ${l.title}${st ? ", " + PTS_STATE[st] : ""}${lock ? ", zablokowana" : ""}${cur ? ", następna" : ""}`, onclick: open });
+            const dot = h("button", { type: "button", class: "sk-dot", "aria-label": `${lessonNo(l)}. ${lTitle(l)}${st ? ", " + PTS_STATE[st] : ""}${lock ? ", zablokowana" : ""}${cur ? ", następna" : ""}`, onclick: open });
             if (lock) dot.append(NG?.ikona?.("lock") || "");
             else if (st === "mastered") dot.append(NG?.ikona?.("ux5-star") || "✓✓");
             else dot.append(ok ? (st === "kept" ? "✓✓" : "✓") : String(lessonNo(l)));
             return h("li", { class: "sk-node" + (ok ? " done" : "") + (cur ? " now" : "") + (lock ? " lock" : ""), style: `--i:${Math.min(ri, 8)}` },
               dot,
               h("button", { type: "button", class: "t", onclick: open },
-                h("b", {}, `${lessonNo(l)}. ${l.title}`, cur ? h("span", { class: "h2-now", "aria-hidden": "true", text: "Teraz" }) : null),
+                h("b", {}, `${lessonNo(l)}. ${lTitle(l)}`, cur ? h("span", { class: "h2-now", "aria-hidden": "true", text: "Teraz" }) : null),
                 h("span", { class: "num sk-meta" }, meta),
                 st ? h("span", { class: "sk-state st-" + st, text: STAN[st] }) : null,
                 !ok && !lock && r.state === "doing" ? h("span", { class: "sk-doing" }, h("span", { class: "pts-mini", "aria-hidden": "true" }, h("i", { style: `--w:${Math.round(100 * (r.parts || 0) / (PTS.parts || 50))}%` })), h("span", { text: "W trakcie" })) : null,

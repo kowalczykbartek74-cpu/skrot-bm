@@ -347,3 +347,17 @@ html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-
 html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) .more-txt > span { font-size: var(--fs-s); }
 @media (max-width: 380px) { html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row), html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) .more-txt > span { font-size: var(--fs-xs); } }
 @media (max-width: 340px) { html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-txt, .more-tile-txt) { overflow-wrap: anywhere; } }
+
+/* ---------- Czytelniej, ekran przedmiotu (28.11.2026): niższy ozdobny pas okładki, objaśnienia pod „?” w jednym rzędzie. ---------- */
+html:not([data-theme]) main[data-view="subject"] .cover > .pat { height: 24px; }
+html:not([data-theme]) main[data-view="subject"] .cover { padding-top: 46px; }
+html:not([data-theme]) main[data-view="subject"] .ux5-row { gap: 8px; align-items: center; flex-wrap: nowrap; }
+html:not([data-theme]) main[data-view="subject"] .ux5-row > p { margin: 0; }
+html:not([data-theme]) main[data-view="subject"] .ux5-row:has(.ux5-q[open]) { flex-wrap: wrap; }
+html:not([data-theme]) main[data-view="subject"] :is(.ux5-q, .book-q)[open] { flex-basis: 100%; }
+html:not([data-theme]) main[data-view="subject"] .book-h { gap: 8px; align-items: center; flex-wrap: wrap; }
+html:not([data-theme]) main[data-view="subject"] .book-h > h2 { margin: 0; }
+html:not([data-theme]) main[data-view="subject"] .src-switch { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; }
+html:not([data-theme]) main[data-view="subject"] .src-switch > .seg { margin: 0; flex: 0 1 auto; min-width: 0; }
+html:not([data-theme]) main[data-view="subject"] .src-switch > .qhelp[open] { flex-basis: 100%; }
+@media (max-width: 600px) { html:not([data-theme]) main[data-view="subject"] .src-switch .seg button { padding: 8px 10px; gap: 6px; font-size: var(--fs-s); } }

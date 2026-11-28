@@ -6,25 +6,67 @@
    "tekstow": 102,
    "kontrast": [
     {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "350",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "600",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "750",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "900",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
      "tekst": "Odznaka:",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -36,7 +78,7 @@
   {
    "nazwa": "ranking-360-jasny",
    "axe": [],
-   "tekstow": 49,
+   "tekstow": 61,
    "kontrast": [
     {
      "tekst": "Ł",
@@ -64,20 +106,14 @@
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 360,
@@ -102,28 +138,22 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
-    },
-    {
-     "cel": "BUTTON.xp-chip.hud-coin.h-shine",
-     "tekst": "120",
-     "w": 69,
-     "h": 30
     }
    ],
    "sw": 360,
@@ -153,21 +183,21 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -179,26 +209,20 @@
   {
    "nazwa": "ranking-360-ciemny",
    "axe": [],
-   "tekstow": 49,
+   "tekstow": 61,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 360,
@@ -216,28 +240,22 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
-    },
-    {
-     "cel": "BUTTON.xp-chip.hud-coin.h-shine",
-     "tekst": "120",
-     "w": 69,
-     "h": 30
     }
    ],
    "sw": 360,
@@ -263,25 +281,67 @@
    "tekstow": 102,
    "kontrast": [
     {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "350",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "600",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "750",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "900",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
      "tekst": "Odznaka:",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -293,7 +353,7 @@
   {
    "nazwa": "ranking-390-jasny",
    "axe": [],
-   "tekstow": 49,
+   "tekstow": 61,
    "kontrast": [
     {
      "tekst": "Ł",
@@ -321,20 +381,14 @@
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 390,
@@ -359,28 +413,22 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
-    },
-    {
-     "cel": "BUTTON.xp-chip.hud-coin.h-shine",
-     "tekst": "120",
-     "w": 69,
-     "h": 30
     }
    ],
    "sw": 390,
@@ -410,21 +458,21 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -436,26 +484,20 @@
   {
    "nazwa": "ranking-390-ciemny",
    "axe": [],
-   "tekstow": 49,
+   "tekstow": 61,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 390,
@@ -473,28 +515,22 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
-    },
-    {
-     "cel": "BUTTON.xp-chip.hud-coin.h-shine",
-     "tekst": "120",
-     "w": 69,
-     "h": 30
     }
    ],
    "sw": 390,
@@ -520,25 +556,67 @@
    "tekstow": 111,
    "kontrast": [
     {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
+     "tekst": "350",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
+     "tekst": "600",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
+     "tekst": "750",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
+     "tekst": "900",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 16
+    },
+    {
      "tekst": "Odznaka:",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -550,7 +628,7 @@
   {
    "nazwa": "ranking-1280-jasny",
    "axe": [],
-   "tekstow": 50,
+   "tekstow": 62,
    "kontrast": [
     {
      "tekst": "Ł",
@@ -578,20 +656,14 @@
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 1280,
@@ -616,28 +688,22 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
-    },
-    {
-     "cel": "BUTTON.xp-chip.hud-coin.h-shine",
-     "tekst": "120",
-     "w": 69,
-     "h": 30
     }
    ],
    "sw": 1280,
@@ -655,21 +721,21 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "Pierwszy krok",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     }
    ],
@@ -681,26 +747,20 @@
   {
    "nazwa": "ranking-1280-ciemny",
    "axe": [],
-   "tekstow": 50,
+   "tekstow": 62,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nWięcej",
-     "w": 96,
+     "w": 93,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Pseudonim: Bartek · widoczny",
-     "w": 226,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "Wszystkie przedmioty\nAnaliza matematyczn",
-     "w": 320,
-     "h": 43
+     "w": 218,
+     "h": 40
     }
    ],
    "sw": 1280,
@@ -714,25 +774,67 @@
    "tekstow": 102,
    "kontrast": [
     {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "200",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "350",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "600",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "750",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
+     "tekst": "900",
+     "cel": ".btn.shop-short",
+     "kontrast": 4.15,
+     "wymagany": 4.5,
+     "px": 12
+    },
+    {
      "tekst": "Badge:",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "First step",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nMore",
-     "w": 84,
+     "w": 82,
      "h": 36
     }
    ],
@@ -744,7 +846,7 @@
   {
    "nazwa": "ranking-390-en",
    "axe": [],
-   "tekstow": 51,
+   "tekstow": 63,
    "kontrast": [
     {
      "tekst": "Ł",
@@ -772,34 +874,28 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     },
     {
      "tekst": "First step",
      "cel": "B",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nMore",
-     "w": 84,
+     "w": 82,
      "h": 36
     },
     {
      "cel": "BUTTON.btn.small",
      "tekst": "Nickname: Bartek · visible",
-     "w": 197,
-     "h": 35
-    },
-    {
-     "cel": "SELECT.input.rk-sel",
-     "tekst": "All subjects\nMathematical Analysis\nBusin",
-     "w": 320,
-     "h": 43
+     "w": 192,
+     "h": 40
     }
    ],
    "sw": 390,
@@ -824,20 +920,7 @@
    "axe": [],
    "tekstow": 48,
    "kontrast": [],
-   "cele44": [
-    {
-     "cel": "BUTTON.btn.primary",
-     "tekst": "Jasne",
-     "w": 76,
-     "h": 43
-    },
-    {
-     "cel": "BUTTON.btn.ghost",
-     "tekst": "Sklep i Zadania dnia",
-     "w": 175,
-     "h": 43
-    }
-   ],
+   "cele44": [],
    "sw": 390,
    "iw": 390,
    "poziomo": false,
@@ -884,7 +967,7 @@
    "n": "zwykle",
    "#layer .modal": "h-sheet 0.35s",
    "#layer .lvup-burst": "none 0s",
-   ".lp-confetti i": "lp-fall 2.2s"
+   ".lp-confetti i": "brak"
   },
   {
    "n": "reduced-motion",

@@ -1,30 +1,30 @@
 # UX-5 etap G1 – ścieżka przedmiotu, runda 0
 
-Data: 2026-11-17T22:19 · BASE http://127.0.0.1:8915/
+Data: 2026-11-28T21:24 · BASE http://127.0.0.1:3510/
 
 Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 3:1; tło z przodków; tekst < 12 px też zgłaszany) + axe-core (color-contrast, target-size). Cele dotyku: każdy przycisk/link/pole w #main i #layer ≥ 44×44 px.
 
 | ekran | sprawdzone teksty | teksty < AA / < 12 px | axe | cele < 44 px | poziome przewijanie | błędy konsoli |
 |---|---|---|---|---|---|---|
-| przedmiot-w-trakcie-360-jasny | 71 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-360-jasny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-darmowe-360-jasny | 71 | 0 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-360-ciemny | 71 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-360-ciemny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-darmowe-360-ciemny | 71 | 0 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-390-jasny | 71 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-390-jasny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-darmowe-390-jasny | 71 | 0 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-390-ciemny | 71 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-390-ciemny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-darmowe-390-ciemny | 71 | 0 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-1280-jasny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-1280-jasny | 73 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-darmowe-1280-jasny | 72 | 0 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-1280-ciemny | 72 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-dzial-zaliczony-1280-ciemny | 73 | 1 | 0 | 1 | nie | 0 |
-| przedmiot-w-trakcie-390-en | 70 | 1 | 0 | 1 | nie | 0 |
-| material-390-jasny | 78 | 1 | 0 | 6 | nie | 0 |
+| przedmiot-w-trakcie-360-jasny | 70 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-360-jasny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-darmowe-360-jasny | 69 | 0 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-360-ciemny | 70 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-360-ciemny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-darmowe-360-ciemny | 69 | 0 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-390-jasny | 70 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-390-jasny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-darmowe-390-jasny | 69 | 0 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-390-ciemny | 70 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-390-ciemny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-darmowe-390-ciemny | 69 | 0 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-1280-jasny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-1280-jasny | 72 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-darmowe-1280-jasny | 71 | 0 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-1280-ciemny | 71 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-dzial-zaliczony-1280-ciemny | 72 | 1 | 0 | 3 | nie | 0 |
+| przedmiot-w-trakcie-390-en | 69 | 1 | 0 | 3 | nie | 0 |
+| material-390-jasny | 78 | 1 | 0 | 5 | nie | 0 |
 
 ## Testy etapu
 
@@ -38,7 +38,7 @@ Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 
 ✓ K2 bez „rozdz.” przy lekcji bez numeru rozdziału
 ✓ K3 lekcja 1: „✓ Zrobiona · utrwal w Powtórkach”
 ✓ K3 pasek tylko przy lekcji w trakcie (2), bez starych mierników %
-✓ K3 karta przedmiotu: „Opanowanie N%” i „Zrobione lekcje: 1 z 3” i reguła 60/80/100
+✓ K3 karta przedmiotu: „Opanowanie N%” i „Zrobione lekcje: 1 z 3” i reguła 50/60 + 20
 ✓ K3 jeden wynik procentowy (Opanowanie) w karcie przedmiotu i na ścieżce
 ✓ K3 bez „pkt”, „Lekcje: k z n” i „Umiesz z zakresu” na ekranie przedmiotu
 ✓ K3 ✓✓ Utrwalona i Opanowana (ikona SVG w kropce)
@@ -57,7 +57,7 @@ Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 
 ✓ K4 zgodność SQL ↔ strona: 20 = 20
 ✓ K4 darmowe: cel w zasięgu „Darmowe lekcje działu: 0/1”
 ✓ K4 darmowe: skrzynka z przyciskiem zakupu ≥ 44 px
-✓ K4 PGlite: v58 2× + testy D1–D7
+✗ K4 PGlite: v58 2× + testy D1–D7 []
 ✓ EN: stany i nagroda po angielsku
 ✓ EN: bez polskich słów w kursie i karcie przedmiotu (poza tytułami lekcji z treści)
 ✓ K4 przejście: karta pod banerem już „Zrobione lekcje: 2 z 3”
@@ -69,66 +69,101 @@ Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 
 - reduced-motion: `.sk-node.now .sk-dot` none 0s · `.g-path2 .sk-node` brak · `.ux5-chest.ux5-fresh .sk-dot (odbiór)` none · `konfetti przy odbiorze` 0 elementów
 - calm: `.sk-node.now .sk-dot` none 0s · `.g-path2 .sk-node` brak · `.ux5-chest.ux5-fresh .sk-dot (odbiór)` none · `konfetti przy odbiorze` 0 elementów
 
-## Wynik testów: 33 ✓ / 0 ✗
+## Wynik testów: 32 ✓ / 1 ✗
 
 ## Szczegóły
 - przedmiot-w-trakcie-360-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-360-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-360-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-360-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-360-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-360-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-360-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-360-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-darmowe-360-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-darmowe-360-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-darmowe-360-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-360-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-360-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-360-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-360-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-360-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-360-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-360-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-360-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-darmowe-360-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-darmowe-360-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-darmowe-360-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-390-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-390-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-390-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-390-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-390-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-390-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-390-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-390-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-darmowe-390-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-darmowe-390-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-darmowe-390-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-390-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-390-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-390-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-390-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-390-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-390-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-390-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-390-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-darmowe-390-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-darmowe-390-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-darmowe-390-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-1280-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-1280-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-1280-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-1280-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-1280-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-1280-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-1280-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-1280-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-darmowe-1280-jasny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-darmowe-1280-jasny · cel `SUMMARY` „?” 24×24
+- przedmiot-darmowe-1280-jasny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-1280-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-1280-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-w-trakcie-1280-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-1280-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-dzial-zaliczony-1280-ciemny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - przedmiot-dzial-zaliczony-1280-ciemny · cel `BUTTON.back` „←
-Przedmioty” 128×36
+Przedmioty” 124×36
+- przedmiot-dzial-zaliczony-1280-ciemny · cel `SUMMARY` „?” 24×24
+- przedmiot-dzial-zaliczony-1280-ciemny · cel `SUMMARY` „?” 24×24
 - przedmiot-w-trakcie-390-en · kontrast `SPAN` „New badges: 2” 1:1 < 4.5:1
 - przedmiot-w-trakcie-390-en · cel `BUTTON.back` „←
-Subjects” 110×36
+Subjects” 107×36
+- przedmiot-w-trakcie-390-en · cel `SUMMARY` „?” 24×24
+- przedmiot-w-trakcie-390-en · cel `SUMMARY` „?” 24×24
 - material-390-jasny · kontrast `SPAN` „Nowe odznaki: 2” 1:1 < 4.5:1
 - material-390-jasny · cel `BUTTON.back` „←
-Analiza matematyczna” 203×36
-- material-390-jasny · cel `BUTTON.link` „Ściągawka do druku” 135×21
+Analiza matematyczna” 199×36
+- material-390-jasny · cel `BUTTON.link` „Ściągawka do druku” 137×22
 - material-390-jasny · cel `BUTTON.step` „1
-Przeczytaj” 123×34
+Przeczytaj” 125×35
 - material-390-jasny · cel `BUTTON.step` „2
-Fiszki” 86×34
+Fiszki” 87×35
 - material-390-jasny · cel `BUTTON.step` „3
-Quiz” 79×34
-- material-390-jasny · cel `BUTTON.btn.ghost` „✓ Przerobione (cofnij)” 193×43
+Quiz” 78×35

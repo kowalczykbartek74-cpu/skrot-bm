@@ -3,22 +3,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-360-jasny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 70,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -29,22 +41,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-360-jasny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -55,14 +79,26 @@
   {
    "nazwa": "przedmiot-darmowe-360-jasny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 69,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -73,22 +109,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-360-ciemny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 70,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -99,22 +147,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-360-ciemny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -125,14 +185,26 @@
   {
    "nazwa": "przedmiot-darmowe-360-ciemny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 69,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 360,
@@ -143,22 +215,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-390-jasny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 70,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -169,22 +253,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-390-jasny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -195,14 +291,26 @@
   {
    "nazwa": "przedmiot-darmowe-390-jasny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 69,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -213,22 +321,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-390-ciemny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 70,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -239,22 +359,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-390-ciemny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -265,14 +397,26 @@
   {
    "nazwa": "przedmiot-darmowe-390-ciemny",
    "axe": [],
-   "tekstow": 71,
+   "tekstow": 69,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -283,22 +427,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-1280-jasny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 1280,
@@ -309,22 +465,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-1280-jasny",
    "axe": [],
-   "tekstow": 73,
+   "tekstow": 72,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 1280,
@@ -335,14 +503,26 @@
   {
    "nazwa": "przedmiot-darmowe-1280-jasny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 1280,
@@ -353,22 +533,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-1280-ciemny",
    "axe": [],
-   "tekstow": 72,
+   "tekstow": 71,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 1280,
@@ -379,22 +571,34 @@
   {
    "nazwa": "przedmiot-dzial-zaliczony-1280-ciemny",
    "axe": [],
-   "tekstow": 73,
+   "tekstow": 72,
    "kontrast": [
     {
      "tekst": "Nowe odznaki: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nPrzedmioty",
-     "w": 128,
+     "w": 124,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 1280,
@@ -405,22 +609,34 @@
   {
    "nazwa": "przedmiot-w-trakcie-390-en",
    "axe": [],
-   "tekstow": 70,
+   "tekstow": 69,
    "kontrast": [
     {
      "tekst": "New badges: 2",
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nSubjects",
-     "w": 110,
+     "w": 107,
      "h": 36
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
+    },
+    {
+     "cel": "SUMMARY",
+     "tekst": "?",
+     "w": 24,
+     "h": 24
     }
    ],
    "sw": 390,
@@ -438,45 +654,39 @@
      "cel": "SPAN",
      "kontrast": 1,
      "wymagany": 4.5,
-     "px": 15.5
+     "px": 16
     }
    ],
    "cele44": [
     {
      "cel": "BUTTON.back",
      "tekst": "←\nAnaliza matematyczna",
-     "w": 203,
+     "w": 199,
      "h": 36
     },
     {
      "cel": "BUTTON.link",
      "tekst": "Ściągawka do druku",
-     "w": 135,
-     "h": 21
+     "w": 137,
+     "h": 22
     },
     {
      "cel": "BUTTON.step",
      "tekst": "1\nPrzeczytaj",
-     "w": 123,
-     "h": 34
+     "w": 125,
+     "h": 35
     },
     {
      "cel": "BUTTON.step",
      "tekst": "2\nFiszki",
-     "w": 86,
-     "h": 34
+     "w": 87,
+     "h": 35
     },
     {
      "cel": "BUTTON.step",
      "tekst": "3\nQuiz",
-     "w": 79,
-     "h": 34
-    },
-    {
-     "cel": "BUTTON.btn.ghost",
-     "tekst": "✓ Przerobione (cofnij)",
-     "w": 193,
-     "h": 43
+     "w": 78,
+     "h": 35
     }
    ],
    "sw": 390,
@@ -495,7 +705,7 @@
   "✓ K2 bez „rozdz.” przy lekcji bez numeru rozdziału",
   "✓ K3 lekcja 1: „✓ Zrobiona · utrwal w Powtórkach”",
   "✓ K3 pasek tylko przy lekcji w trakcie (2), bez starych mierników %",
-  "✓ K3 karta przedmiotu: „Opanowanie N%” i „Zrobione lekcje: 1 z 3” i reguła 60/80/100",
+  "✓ K3 karta przedmiotu: „Opanowanie N%” i „Zrobione lekcje: 1 z 3” i reguła 50/60 + 20",
   "✓ K3 jeden wynik procentowy (Opanowanie) w karcie przedmiotu i na ścieżce",
   "✓ K3 bez „pkt”, „Lekcje: k z n” i „Umiesz z zakresu” na ekranie przedmiotu",
   "✓ K3 ✓✓ Utrwalona i Opanowana (ikona SVG w kropce)",
@@ -514,7 +724,7 @@
   "✓ K4 zgodność SQL ↔ strona: 20 = 20",
   "✓ K4 darmowe: cel w zasięgu „Darmowe lekcje działu: 0/1”",
   "✓ K4 darmowe: skrzynka z przyciskiem zakupu ≥ 44 px",
-  "✓ K4 PGlite: v58 2× + testy D1–D7",
+  "✗ K4 PGlite: v58 2× + testy D1–D7 []",
   "✓ EN: stany i nagroda po angielsku",
   "✓ EN: bez polskich słów w kursie i karcie przedmiotu (poza tytułami lekcji z treści)",
   "✓ K4 przejście: karta pod banerem już „Zrobione lekcje: 2 z 3”",

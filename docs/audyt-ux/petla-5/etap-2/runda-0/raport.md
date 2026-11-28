@@ -1,36 +1,36 @@
 # UX-5 etap G2 – jedna miara i sensowne monety, runda 0
 
-Data: 2026-11-17T23:06 · BASE http://127.0.0.1:8915/
+Data: 2026-11-28T20:56 · BASE http://127.0.0.1:3510/
 
 Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 3:1; tło z przodków; tekst < 12 px też zgłaszany) + axe-core (color-contrast, target-size). Cele dotyku: każdy przycisk/link/pole w #main i #layer ≥ 44×44 px.
 
 | ekran | sprawdzone teksty | teksty < AA / < 12 px | axe | cele < 44 px | poziome przewijanie | błędy konsoli |
 |---|---|---|---|---|---|---|
-| sklep-360-jasny | 102 | 2 | 0 | 1 | nie | 0 |
-| ranking-360-jasny | 49 | 3 | 0 | 3 | nie | 0 |
-| profil-360-jasny | 72 | 3 | 0 | 2 | nie | 0 |
+| sklep-360-jasny | 102 | 8 | 0 | 1 | nie | 0 |
+| ranking-360-jasny | 61 | 3 | 0 | 2 | nie | 0 |
+| profil-360-jasny | 72 | 3 | 0 | 1 | nie | 0 |
 | awans-4-360-jasny | 15 | 0 | 0 | 0 | nie | 0 |
 | sklep-360-ciemny | 102 | 2 | 0 | 1 | nie | 0 |
-| ranking-360-ciemny | 49 | 0 | 0 | 3 | nie | 0 |
-| profil-360-ciemny | 72 | 2 | 0 | 2 | nie | 0 |
+| ranking-360-ciemny | 61 | 0 | 0 | 2 | nie | 0 |
+| profil-360-ciemny | 72 | 2 | 0 | 1 | nie | 0 |
 | awans-4-360-ciemny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-390-jasny | 102 | 2 | 0 | 1 | nie | 0 |
-| ranking-390-jasny | 49 | 3 | 0 | 3 | nie | 0 |
-| profil-390-jasny | 72 | 3 | 0 | 2 | nie | 0 |
+| sklep-390-jasny | 102 | 8 | 0 | 1 | nie | 0 |
+| ranking-390-jasny | 61 | 3 | 0 | 2 | nie | 0 |
+| profil-390-jasny | 72 | 3 | 0 | 1 | nie | 0 |
 | awans-4-390-jasny | 15 | 0 | 0 | 0 | nie | 0 |
 | sklep-390-ciemny | 102 | 2 | 0 | 1 | nie | 0 |
-| ranking-390-ciemny | 49 | 0 | 0 | 3 | nie | 0 |
-| profil-390-ciemny | 72 | 2 | 0 | 2 | nie | 0 |
+| ranking-390-ciemny | 61 | 0 | 0 | 2 | nie | 0 |
+| profil-390-ciemny | 72 | 2 | 0 | 1 | nie | 0 |
 | awans-4-390-ciemny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-1280-jasny | 111 | 2 | 0 | 1 | nie | 0 |
-| ranking-1280-jasny | 50 | 3 | 0 | 3 | nie | 0 |
-| profil-1280-jasny | 74 | 3 | 0 | 2 | nie | 0 |
+| sklep-1280-jasny | 111 | 8 | 0 | 1 | nie | 0 |
+| ranking-1280-jasny | 62 | 3 | 0 | 2 | nie | 0 |
+| profil-1280-jasny | 74 | 3 | 0 | 1 | nie | 0 |
 | sklep-1280-ciemny | 111 | 2 | 0 | 1 | nie | 0 |
-| ranking-1280-ciemny | 50 | 0 | 0 | 3 | nie | 0 |
-| sklep-390-en | 102 | 2 | 0 | 1 | nie | 0 |
-| ranking-390-en | 51 | 5 | 0 | 3 | nie | 0 |
+| ranking-1280-ciemny | 62 | 0 | 0 | 2 | nie | 0 |
+| sklep-390-en | 102 | 8 | 0 | 1 | nie | 0 |
+| ranking-390-en | 63 | 5 | 0 | 2 | nie | 0 |
 | poziomy-i-rangi-390-jasny | 97 | 0 | 0 | 0 | nie | 0 |
-| jak-zdobywac-390-jasny | 48 | 0 | 0 | 2 | nie | 0 |
+| jak-zdobywac-390-jasny | 48 | 0 | 0 | 0 | nie | 0 |
 
 ## Testy etapu
 
@@ -70,118 +70,120 @@ Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 
 ```
 
 ## Ruch (nazwa animacji / czas)
-- zwykle: `#layer .modal` h-sheet 0.35s · `#layer .lvup-burst` none 0s · `.lp-confetti i` lp-fall 2.2s
+- zwykle: `#layer .modal` h-sheet 0.35s · `#layer .lvup-burst` none 0s · `.lp-confetti i` brak
 - reduced-motion: `#layer .modal` none 0s · `#layer .lvup-burst` none 0.001s · `.lp-confetti i` brak
 - calm: `#layer .modal` none 0s · `#layer .lvup-burst` none 0.001s · `.lp-confetti i` brak
 
 ## Wynik testów: 32 ✓ / 0 ✗
 
 ## Szczegóły
+- sklep-360-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-360-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-360-jasny · kontrast `.btn.shop-short` „350” 4.15:1 < 4.5:1
+- sklep-360-jasny · kontrast `.btn.shop-short` „600” 4.15:1 < 4.5:1
+- sklep-360-jasny · kontrast `.btn.shop-short` „750” 4.15:1 < 4.5:1
+- sklep-360-jasny · kontrast `.btn.shop-short` „900” 4.15:1 < 4.5:1
 - sklep-360-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-360-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-360-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-360-jasny · kontrast `.kav-l` „Ł” 1:1 < 4.5:1
 - ranking-360-jasny · kontrast `.kav-l` „C” 1:1 < 4.5:1
 - ranking-360-jasny · kontrast `.kav-l` „B” 1.18:1 < 4.5:1
 - ranking-360-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-360-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-360-jasny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-360-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
 - profil-360-jasny · kontrast `.kav-l` „B” 1.08:1 < 3:1
 - profil-360-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - profil-360-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - profil-360-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- profil-360-jasny · cel `BUTTON.xp-chip.hud-coin.h-shine` „120” 69×30
+Więcej” 93×36
 - sklep-360-ciemny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-360-ciemny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-360-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-360-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-360-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-360-ciemny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-360-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
 - profil-360-ciemny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - profil-360-ciemny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - profil-360-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
-- profil-360-ciemny · cel `BUTTON.xp-chip.hud-coin.h-shine` „120” 69×30
+Więcej” 93×36
+- sklep-390-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-390-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-390-jasny · kontrast `.btn.shop-short` „350” 4.15:1 < 4.5:1
+- sklep-390-jasny · kontrast `.btn.shop-short` „600” 4.15:1 < 4.5:1
+- sklep-390-jasny · kontrast `.btn.shop-short` „750” 4.15:1 < 4.5:1
+- sklep-390-jasny · kontrast `.btn.shop-short` „900” 4.15:1 < 4.5:1
 - sklep-390-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-390-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-390-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-390-jasny · kontrast `.kav-l` „Ł” 1:1 < 4.5:1
 - ranking-390-jasny · kontrast `.kav-l` „C” 1:1 < 4.5:1
 - ranking-390-jasny · kontrast `.kav-l` „B” 1.18:1 < 4.5:1
 - ranking-390-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-390-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-390-jasny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-390-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
 - profil-390-jasny · kontrast `.kav-l` „B” 1.08:1 < 3:1
 - profil-390-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - profil-390-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - profil-390-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- profil-390-jasny · cel `BUTTON.xp-chip.hud-coin.h-shine` „120” 69×30
+Więcej” 93×36
 - sklep-390-ciemny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-390-ciemny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-390-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-390-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-390-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-390-ciemny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-390-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
 - profil-390-ciemny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - profil-390-ciemny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - profil-390-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
-- profil-390-ciemny · cel `BUTTON.xp-chip.hud-coin.h-shine` „120” 69×30
+Więcej” 93×36
+- sklep-1280-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-1280-jasny · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-1280-jasny · kontrast `.btn.shop-short` „350” 4.15:1 < 4.5:1
+- sklep-1280-jasny · kontrast `.btn.shop-short` „600” 4.15:1 < 4.5:1
+- sklep-1280-jasny · kontrast `.btn.shop-short` „750” 4.15:1 < 4.5:1
+- sklep-1280-jasny · kontrast `.btn.shop-short` „900” 4.15:1 < 4.5:1
 - sklep-1280-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-1280-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-1280-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-1280-jasny · kontrast `.kav-l` „Ł” 1:1 < 4.5:1
 - ranking-1280-jasny · kontrast `.kav-l` „C” 1:1 < 4.5:1
 - ranking-1280-jasny · kontrast `.kav-l` „B” 1.18:1 < 4.5:1
 - ranking-1280-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-1280-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-1280-jasny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-1280-jasny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
 - profil-1280-jasny · kontrast `.kav-l` „B” 1.08:1 < 3:1
 - profil-1280-jasny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - profil-1280-jasny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - profil-1280-jasny · cel `BUTTON.back` „←
-Więcej” 96×36
-- profil-1280-jasny · cel `BUTTON.xp-chip.hud-coin.h-shine` „120” 69×30
+Więcej” 93×36
 - sklep-1280-ciemny · kontrast `SPAN` „Odznaka:” 1:1 < 4.5:1
 - sklep-1280-ciemny · kontrast `B` „Pierwszy krok” 1:1 < 4.5:1
 - sklep-1280-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
+Więcej” 93×36
 - ranking-1280-ciemny · cel `BUTTON.back` „←
-Więcej” 96×36
-- ranking-1280-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 226×35
-- ranking-1280-ciemny · cel `SELECT.input.rk-sel` „Wszystkie przedmioty
-Analiza matematyczn” 320×43
+Więcej” 93×36
+- ranking-1280-ciemny · cel `BUTTON.btn.small` „Pseudonim: Bartek · widoczny” 218×40
+- sklep-390-en · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-390-en · kontrast `.btn.shop-short` „200” 4.15:1 < 4.5:1
+- sklep-390-en · kontrast `.btn.shop-short` „350” 4.15:1 < 4.5:1
+- sklep-390-en · kontrast `.btn.shop-short` „600” 4.15:1 < 4.5:1
+- sklep-390-en · kontrast `.btn.shop-short` „750” 4.15:1 < 4.5:1
+- sklep-390-en · kontrast `.btn.shop-short` „900” 4.15:1 < 4.5:1
 - sklep-390-en · kontrast `SPAN` „Badge:” 1:1 < 4.5:1
 - sklep-390-en · kontrast `B` „First step” 1:1 < 4.5:1
 - sklep-390-en · cel `BUTTON.back` „←
-More” 84×36
+More” 82×36
 - ranking-390-en · kontrast `.kav-l` „Ł” 1:1 < 4.5:1
 - ranking-390-en · kontrast `.kav-l` „C” 1:1 < 4.5:1
 - ranking-390-en · kontrast `.kav-l` „B” 1.18:1 < 4.5:1
 - ranking-390-en · kontrast `SPAN` „Badge:” 1:1 < 4.5:1
 - ranking-390-en · kontrast `B` „First step” 1:1 < 4.5:1
 - ranking-390-en · cel `BUTTON.back` „←
-More” 84×36
-- ranking-390-en · cel `BUTTON.btn.small` „Nickname: Bartek · visible” 197×35
-- ranking-390-en · cel `SELECT.input.rk-sel` „All subjects
-Mathematical Analysis
-Busin” 320×43
-- jak-zdobywac-390-jasny · cel `BUTTON.btn.primary` „Jasne” 76×43
-- jak-zdobywac-390-jasny · cel `BUTTON.btn.ghost` „Sklep i Zadania dnia” 175×43
+More” 82×36
+- ranking-390-en · cel `BUTTON.btn.small` „Nickname: Bartek · visible” 192×40
