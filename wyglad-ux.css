@@ -361,3 +361,17 @@ html:not([data-theme]) main[data-view="subject"] .src-switch { display: flex; fl
 html:not([data-theme]) main[data-view="subject"] .src-switch > .seg { margin: 0; flex: 0 1 auto; min-width: 0; }
 html:not([data-theme]) main[data-view="subject"] .src-switch > .qhelp[open] { flex-basis: 100%; }
 @media (max-width: 600px) { html:not([data-theme]) main[data-view="subject"] .src-switch .seg button { padding: 8px 10px; gap: 6px; font-size: var(--fs-s); } }
+
+/* ---------- Czytelniej, pozostałe ekrany (28.11.2026): „?” obok nagłówków (.qh), bez opisów motywów i gier na kartach
+   (nazwa, obrazek, czas i przycisk wystarczą; opis motywu jest w podglądzie), puste dni kalendarza jako cienki wiersz. ---------- */
+.qh-row { gap: 10px; align-items: center; flex-wrap: wrap; }
+.qh-row > h1 { margin: 0; }
+.panel-head:has(> .qh), .qh-row:has(> .qh[open]) { flex-wrap: wrap; }
+.qh[open] { flex-basis: 100%; order: 9; }
+.panel-head > .qh:not([open]) { margin-left: 4px; }
+html:not([data-theme]) .shop-card .shop-body > p.muted { display: none; }
+html:not([data-theme]) .gry-tile > p.muted:not(.gry-tile-meta) { display: none; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) { padding-block: 0; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day > .ag-empty { display: none; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head { min-height: 44px; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head b { font-weight: 600; color: var(--h-muted); }

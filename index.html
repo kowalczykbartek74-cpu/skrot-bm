@@ -5564,7 +5564,7 @@ html[data-green="dark"]:not([data-theme]) .st-streak.on { color: #FFB070; }
 html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
 </style>
-<link rel="stylesheet" href="wyglad-ux.css?v=20261128-przedmiot">
+<link rel="stylesheet" href="wyglad-ux.css?v=20261128-ekrany">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261128-czytelniej">
 
 <header class="bar"><div class="wrap">
@@ -8979,13 +8979,12 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
     // Efekty uczenia się tylko z pełnego próbnego testu (diagnostyczny, sprint i test z błędów ich nie zmieniają).
     const best = (examSet(sid, part).att || []).filter((a) => !a.kind || a.kind === "full").slice(-1)[0]?.ep || {};
     return [eps.length ? h("section", { class: "panel" },
-      h("div", { class: "panel-head" }, h("h2", { text: "Co sprawdza to zaliczenie" }), h("span", { class: "muted", style: "font-size:var(--fs-s)", text: "efekty uczenia się z sylabusa" })),
+      h("div", { class: "panel-head" }, h("h2", { text: "Co sprawdza to zaliczenie" }), qh("Efekty uczenia się z sylabusa. Pytania w próbnym teście są przypisane do tych efektów. Wynik przy efekcie pochodzi z Twojego ostatniego testu.", "Skąd te efekty")),
       h("ul", { class: "ep-list" }, eps.map((o) => { const r = best[o.k]; const pct = r && r[1] ? Math.round((100 * r[0]) / r[1]) : null;
         return h("li", {}, h("span", { class: "ep-k num", text: o.k }), h("span", { lang: "en", text: o.t }), pct != null ? h("span", { class: "chip " + (pct >= 70 ? "good" : pct >= 50 ? "sun" : "bad"), text: `${pct}%` }) : null); })),
-      h("p", { class: "foot-note", text: "Pytania w próbnym teście są przypisane do tych efektów. Wynik przy efekcie pochodzi z Twojego ostatniego testu." })) : null,
+      ) : null,
     c.topics[part]?.length ? h("section", { class: "panel" },
-      h("div", { class: "panel-head" }, h("h2", { text: "Tematy z sylabusa" }), h("span", { class: "muted", style: "font-size:var(--fs-s)", text: (SYL_FORM[part] || part).toLowerCase() })),
-      h("p", { class: "muted", style: "font-size:var(--fs-s)", text: "Pełna lista tematów tej części według sylabusa. Sprawdź, czy z każdego masz materiał." }),
+      h("div", { class: "panel-head" }, h("h2", { text: "Tematy z sylabusa" }), h("span", { class: "muted", style: "font-size:var(--fs-s)", text: (SYL_FORM[part] || part).toLowerCase() }), qh("Pełna lista tematów tej części według sylabusa. Sprawdź, czy z każdego masz materiał.", "Co to za lista")),
       sylTopics(c, part)) : null];
   }
 
@@ -9681,6 +9680,8 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
   // Stały akapit z wyjaśnieniem: widać go, dopóki ktoś nie kliknie „Rozumiem”. Potem zostaje tylko „?”, które go rozwija.
   // Wyjaśnienie zawsze schowane pod „?” i zawsze jedna linijka (pierwsze zdanie). Bez „Rozumiem”,
   // więc nie ma czego pamiętać ani w przeglądarce, ani na koncie.
+  // Czytelniej 28.11: pełne objaśnienie pod „?” obok nagłówka (zamiast akapitu na ekranie).
+  function qh(text, label) { return h("details", { class: "qhelp qh" }, h("summary", { "aria-label": label || "Wyjaśnienie", title: label || "Wyjaśnienie" }, "?"), h("p", { class: "muted", text })); }
   function onceHelp(key, text, cls) {
     return h("details", { class: "qhelp once-q" + (cls ? " " + cls : "") }, h("summary", { "aria-label": "Wyjaśnienie", title: "Wyjaśnienie" }, "?"), h("p", { class: "muted", text: firstSentence(EN && window.SKROT_I18N?.t ? window.SKROT_I18N.t(text) : text, 160) })); // ux-6: tłumaczymy całość, potem tniemy (słownik zna pełne zdania)
   }
@@ -12421,8 +12422,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
   ];
   const grySid = () => { const v = ls.get("bm-gry-sid"); return v == null ? gryDefaultSid() : v || null; };
   function viewGames() {
-    const head = h("section", { class: "stack" }, backLink({ view: "review" }), h("h1", { class: "ptitle", text: "Graj i powtarzaj" }),
-      h("p", { class: "muted", text: "Każda porażka to pytanie z przedmiotu. Dobra odpowiedź = grasz dalej." }));
+    const head = h("section", { class: "stack" }, backLink({ view: "review" }), h("div", { class: "row qh-row" }, h("h1", { class: "ptitle", text: "Graj i powtarzaj" }), qh("Każda porażka to pytanie z przedmiotu. Dobra odpowiedź = grasz dalej.", "Jak działają gry")));
     const hd = hdTile(), hdGrid = hd?.classList.contains("gry-tile");
     if (!PAID()) return [head, hd ? h("div", { class: "gry-tiles" }, hd) : null, h("p", { class: "big", style: "margin:0", text: "Gry są w pełnym dostępie." }), paywallCard(null)];
     if (!S.ready) return [head, h("p", { class: "muted", text: "Ładuję…" })];
@@ -21615,8 +21615,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       hintPanel(!n),
       has ? reviewBoxes(sid, freshAll) : null,
       h("section", { class: "panel rv-map", "data-tour": "mapa" },
-        h("div", { class: "panel-head" }, h("h2", { text: "Mapa postępów" })),
-        h("p", { class: "muted", style: "margin:0;font-size:var(--fs-s)", text: "Każdy kwadrat to jeden temat do zaliczenia, a kolor mówi, jak dobrze go umiesz. Dodatkowe materiały są w osobnym rzędzie i nie zmieniają licznika. Dotknij kwadratu, żeby zobaczyć szczegóły." }),
+        h("div", { class: "panel-head" }, h("h2", { text: "Mapa postępów" }), qh("Każdy kwadrat to jeden temat do zaliczenia, a kolor mówi, jak dobrze go umiesz. Dodatkowe materiały są w osobnym rzędzie i nie zmieniają licznika. Dotknij kwadratu, żeby zobaczyć szczegóły.", "Jak czytać mapę")),
         h("div", { class: "pm-legend" }, Object.entries(STATE).map(([k, v]) => h("span", {}, h("i", { class: "pm-sq st-" + k, "aria-hidden": "true" }), v.label))),
         !S.ready ? h("p", { class: "muted", text: "Ładuję…" }) : rows.length ? h("div", { class: "pm" }, rows) : h("div", { class: "empty small", text: "Gdy pojawią się materiały, zobaczysz tu swoje postępy." }),
         !S.uid ? h("p", { class: "foot-note", style: "margin:0", text: "Bez logowania postęp zapisuje się tylko w tej przeglądarce." }) : null),
@@ -22924,7 +22923,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
           (set.att || []).length ? h("section", { class: "panel sk-panel" }, h("h2", { text: "Twoje podejścia" }),
             h("div", { class: "att-list" }, [...set.att].reverse().map((a) => h("div", { class: "att" }, h("span", { class: "num", text: fmtDate(a.at) }), h("span", { class: "lp-lvbar sk-lvbar", "aria-hidden": "true" }, h("i", { style: `--w:${a.pct}%` })), h("span", { class: "chip " + (a.pct >= (tmpl.pass || 50) ? "good" : "bad"), title: EX_KIND[a.kind || "full"], text: `${a.kind && a.kind !== "full" ? TEST_ICON[a.kind] + " " : ""}${a.pct}% · ${a.pts}/${a.max} pkt` }))))) : null),
         h("div", { class: "stack", style: "min-width:0;gap:20px" },
-          key.length ? h("section", { class: "panel sk-panel" }, h("h2", { text: "Najważniejsze tematy" }), h("p", { class: "muted", style: "font-size:var(--fs-s);margin:0", text: "Najpierw tematy wskazane przez starostę, potem Twoje najsłabsze i nieruszone." }),
+          key.length ? h("section", { class: "panel sk-panel" }, h("div", { class: "panel-head" }, h("h2", { text: "Najważniejsze tematy" }), qh("Najpierw tematy wskazane przez starostę, potem Twoje najsłabsze i nieruszone.", "Jak wybieramy tematy")),
             h("div", { class: "sk-rows" }, key.map(({ m, why }) => h("button", { type: "button", class: "sk-row-big", onclick: () => openMat(m) },
               h("span", { class: "ic", "aria-hidden": "true", text: why === "kluczowy" ? "★" : why === "słabo" ? "!" : "○" }),
               h("span", { class: "t" }, h("b", { text: m.title || m.fileName }), why === "nieruszony" ? null : h("span", { text: why === "kluczowy" ? "starosta oznaczył jako kluczowy" : "słabo wychodzi w quizach i fiszkach" })),

@@ -97,7 +97,7 @@ for (const dark of [false, true]) { // wąski telefon 360 px: karty sklepu i kaf
   p = await open(b, { dark, w: 360, h: 740, hash: "/gry" });
   await p.screenshot({ path: `${OUT}/h2e8-${n}-gry.png`, fullPage: true });
   const tx = await p.locator(".gry-tile > p.muted").evaluateAll((ps) => ps.map((x) => Math.round(x.getBoundingClientRect().width)));
-  ok(`${n}: opis gry ma szeroką kolumnę (≥ 230 px)`, tx.length && tx.every((w) => w >= 230), tx);
+  ok(`${n}: opis gry schowany na karcie (czytelniej 28.11: nazwa, czas, przycisk)`, tx.length && tx.every((w) => w === 0), tx);
   const th = await p.locator(".gry-tile").evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().height)));
   ok(`${n}: kafle gier ≤ 170 px`, th.every((x) => x <= 170), th);
   ok(`${n}: bez błędów w konsoli`, p.errors.length === 0, p.errors);

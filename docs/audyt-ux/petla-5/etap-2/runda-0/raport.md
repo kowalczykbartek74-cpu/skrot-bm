@@ -1,33 +1,33 @@
 # UX-5 etap G2 – jedna miara i sensowne monety, runda 0
 
-Data: 2026-11-28T20:56 · BASE http://127.0.0.1:3510/
+Data: 2026-11-28T21:58 · BASE http://127.0.0.1:3510/
 
 Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 3:1; tło z przodków; tekst < 12 px też zgłaszany) + axe-core (color-contrast, target-size). Cele dotyku: każdy przycisk/link/pole w #main i #layer ≥ 44×44 px.
 
 | ekran | sprawdzone teksty | teksty < AA / < 12 px | axe | cele < 44 px | poziome przewijanie | błędy konsoli |
 |---|---|---|---|---|---|---|
-| sklep-360-jasny | 102 | 8 | 0 | 1 | nie | 0 |
+| sklep-360-jasny | 94 | 8 | 0 | 1 | nie | 0 |
 | ranking-360-jasny | 61 | 3 | 0 | 2 | nie | 0 |
 | profil-360-jasny | 72 | 3 | 0 | 1 | nie | 0 |
 | awans-4-360-jasny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-360-ciemny | 102 | 2 | 0 | 1 | nie | 0 |
+| sklep-360-ciemny | 94 | 2 | 0 | 1 | nie | 0 |
 | ranking-360-ciemny | 61 | 0 | 0 | 2 | nie | 0 |
 | profil-360-ciemny | 72 | 2 | 0 | 1 | nie | 0 |
 | awans-4-360-ciemny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-390-jasny | 102 | 8 | 0 | 1 | nie | 0 |
+| sklep-390-jasny | 94 | 8 | 0 | 1 | nie | 0 |
 | ranking-390-jasny | 61 | 3 | 0 | 2 | nie | 0 |
 | profil-390-jasny | 72 | 3 | 0 | 1 | nie | 0 |
 | awans-4-390-jasny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-390-ciemny | 102 | 2 | 0 | 1 | nie | 0 |
+| sklep-390-ciemny | 94 | 2 | 0 | 1 | nie | 0 |
 | ranking-390-ciemny | 61 | 0 | 0 | 2 | nie | 0 |
 | profil-390-ciemny | 72 | 2 | 0 | 1 | nie | 0 |
 | awans-4-390-ciemny | 15 | 0 | 0 | 0 | nie | 0 |
-| sklep-1280-jasny | 111 | 8 | 0 | 1 | nie | 0 |
+| sklep-1280-jasny | 103 | 8 | 0 | 1 | nie | 0 |
 | ranking-1280-jasny | 62 | 3 | 0 | 2 | nie | 0 |
 | profil-1280-jasny | 74 | 3 | 0 | 1 | nie | 0 |
-| sklep-1280-ciemny | 111 | 2 | 0 | 1 | nie | 0 |
+| sklep-1280-ciemny | 103 | 2 | 0 | 1 | nie | 0 |
 | ranking-1280-ciemny | 62 | 0 | 0 | 2 | nie | 0 |
-| sklep-390-en | 102 | 8 | 0 | 1 | nie | 0 |
+| sklep-390-en | 94 | 8 | 0 | 1 | nie | 0 |
 | ranking-390-en | 63 | 5 | 0 | 2 | nie | 0 |
 | poziomy-i-rangi-390-jasny | 97 | 0 | 0 | 0 | nie | 0 |
 | jak-zdobywac-390-jasny | 48 | 0 | 0 | 0 | nie | 0 |
@@ -70,7 +70,7 @@ Kontrast: własny pomiar każdego widocznego tekstu (tekst ≥ 4,5:1, duży ≥ 
 ```
 
 ## Ruch (nazwa animacji / czas)
-- zwykle: `#layer .modal` h-sheet 0.35s · `#layer .lvup-burst` none 0s · `.lp-confetti i` brak
+- zwykle: `#layer .modal` h-sheet 0.35s · `#layer .lvup-burst` none 0s · `.lp-confetti i` lp-fall 2.2s
 - reduced-motion: `#layer .modal` none 0s · `#layer .lvup-burst` none 0.001s · `.lp-confetti i` brak
 - calm: `#layer .modal` none 0s · `#layer .lvup-burst` none 0.001s · `.lp-confetti i` brak
 

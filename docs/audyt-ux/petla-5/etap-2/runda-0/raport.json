@@ -3,7 +3,7 @@
   {
    "nazwa": "sklep-360-jasny",
    "axe": [],
-   "tekstow": 102,
+   "tekstow": 94,
    "kontrast": [
     {
      "tekst": "200",
@@ -176,7 +176,7 @@
   {
    "nazwa": "sklep-360-ciemny",
    "axe": [],
-   "tekstow": 102,
+   "tekstow": 94,
    "kontrast": [
     {
      "tekst": "Odznaka:",
@@ -278,7 +278,7 @@
   {
    "nazwa": "sklep-390-jasny",
    "axe": [],
-   "tekstow": 102,
+   "tekstow": 94,
    "kontrast": [
     {
      "tekst": "200",
@@ -451,7 +451,7 @@
   {
    "nazwa": "sklep-390-ciemny",
    "axe": [],
-   "tekstow": 102,
+   "tekstow": 94,
    "kontrast": [
     {
      "tekst": "Odznaka:",
@@ -553,7 +553,7 @@
   {
    "nazwa": "sklep-1280-jasny",
    "axe": [],
-   "tekstow": 111,
+   "tekstow": 103,
    "kontrast": [
     {
      "tekst": "200",
@@ -714,7 +714,7 @@
   {
    "nazwa": "sklep-1280-ciemny",
    "axe": [],
-   "tekstow": 111,
+   "tekstow": 103,
    "kontrast": [
     {
      "tekst": "Odznaka:",
@@ -771,7 +771,7 @@
   {
    "nazwa": "sklep-390-en",
    "axe": [],
-   "tekstow": 102,
+   "tekstow": 94,
    "kontrast": [
     {
      "tekst": "200",
@@ -967,7 +967,7 @@
    "n": "zwykle",
    "#layer .modal": "h-sheet 0.35s",
    "#layer .lvup-burst": "none 0s",
-   ".lp-confetti i": "brak"
+   ".lp-confetti i": "lp-fall 2.2s"
   },
   {
    "n": "reduced-motion",
