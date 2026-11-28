@@ -21044,8 +21044,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const p = prefOf(), f = startFokus(p);
     return [
       h("section", { class: "greet" }, h("h1", { text: greeting() }), h("p", { class: "sub", text: weekLine() }), startHud()),
-      startPlanCard(f),
       startPrefCard(p),
+      startPlanCard(f),
       startMore(),
     ];
   }
