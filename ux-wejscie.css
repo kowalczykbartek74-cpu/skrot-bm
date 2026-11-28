@@ -272,3 +272,21 @@ html:not([data-theme]) .uxw-bonus .btn.primary.uxw-kup { justify-self: start; mi
 /* Spis lekcji jako zwykła lista (nie pigułki jak przyciski). */
 .uxw-spis li { background: none; box-shadow: none; border-radius: 0; padding: 6px 4px 6px 26px; color: var(--h-ink, #10231A); border-bottom: 1px solid var(--h-line, #E1E8DD); }
 .uxw-spis li::before { left: 4px; }
+
+/* ===== Przyjaźniej jak Kombinuj (28.11.2026): ekran wejścia – Baloo 2 w nagłówkach, kremowe tło ze słojami,
+   karty z grubszym dołem do wciśnięcia, okrągłe kolorowe ikony kierunków. Ciemny wariant ma własne kolory wyżej. ===== */
+html:not([data-theme]) #login { --lg-head: var(--f-head); }
+html:not([data-theme]) #login :is(.lk h2, #loginBox h2, .lg-intro h1, .lg-side h1, .lg-trial .lg-trial-t, .lk-lista b) { font-weight: 800; letter-spacing: 0; }
+html:not([data-theme]) #login :is(.lk-opt, .lg-demo-btn, .lk-card b) { font-family: var(--f-head); }
+html:not([data-theme]) #login .lk-ico { border-radius: 50%; }
+html:not([data-theme]):not([data-green="dark"]) #login { --lg-sh: 0 0 0 2px #EFE3C8, 0 5px 0 #E6D6B2; --lg-sh-up: 0 0 0 2px #D8C69E, 0 7px 0 #D8C69E; background: #FFF8EA; }
+html:not([data-theme]):not([data-green="dark"]).needlogin, html:not([data-theme]):not([data-green="dark"]).needlogin body { background: #FFF8EA; }
+html:not([data-theme]):not([data-green="dark"]) #login .lg-main { background: #FFF8EA repeating-radial-gradient(circle at 50% 130%, rgba(26, 127, 69, .022) 0 26px, transparent 26px 52px); }
+html:not([data-theme]):not([data-green="dark"]) #login .lk-ico { background: #A3DDF0; color: #10231A; }
+html:not([data-theme]):not([data-green="dark"]) #login .lk-card.gotowe .lk-ico { background: #FFD75E; color: #10231A; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
+html:not([data-theme]):not([data-green="dark"]) #login .lk-card:active { box-shadow: 0 0 0 2px #D8C69E, 0 1px 0 #D8C69E; }
+@media (min-width: 900px) {
+  html:not([data-theme]):not([data-green="dark"]) #login .lg-form-in { box-shadow: 0 0 0 2px #EFE3C8, 0 24px 48px -28px rgba(60, 45, 10, .45); }
+  html:not([data-theme]):not([data-green="dark"]) #login .lg-form-in :is(.lk-card, .lk-opt:not([aria-pressed="true"]):not(:disabled)) { box-shadow: inset 0 0 0 2px #EFE3C8, 0 4px 0 #E6D6B2; }
+  html:not([data-theme]):not([data-green="dark"]) #login .lg-form-in .lk-card:hover { box-shadow: inset 0 0 0 2px #1A7F45, 0 6px 0 #0F5A2F; }
+}
