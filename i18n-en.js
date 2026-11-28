@@ -5487,6 +5487,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Szukaj „{0}” w materiałach i pojęciach →": "Search “{0}” in materials and terms →",
 "Nie ma takiej funkcji. Spróbuj innego słowa, np. „średnia”, „motyw”, „hasło”.": "No such feature. Try another word, e.g. “average”, “theme”, “password”.",
 "Szukaj funkcji, np. kalkulator średniej, ciemny motyw": "Search features, e.g. grade calculator, dark theme",
+"Szukaj": "Search",
 "Szukaj funkcji strony": "Search site features",
 "Wybierz przedmiot, a {0} znajdziesz na jego stronie.": "Choose a subject: you will find {0} on its page.",
 "ściągę": "the cheat sheet",

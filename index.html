@@ -5564,7 +5564,7 @@ html[data-green="dark"]:not([data-theme]) .st-streak.on { color: #FFB070; }
 html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
 </style>
-<link rel="stylesheet" href="wyglad-ux.css?v=20261128-czytelniej">
+<link rel="stylesheet" href="wyglad-ux.css?v=20261128-wiecej">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261128-czytelniej">
 
 <header class="bar"><div class="wrap">
@@ -15125,7 +15125,7 @@ Format JSON: {"title": "...", "sentences": [{"text": "...", "isWrong": false}, {
       body.hidden = !!r;
     };
     const items = () => [...res.querySelectorAll(".fn-hit")];
-    const input = h("input", { class: "input search", id: "more-q", type: "search", enterkeyhint: "go", placeholder: "Szukaj funkcji, np. kalkulator średniej, ciemny motyw", "aria-label": "Szukaj funkcji strony", "aria-controls": "fn-sr", autocomplete: "off", spellcheck: "false", value: S.moreQ || "",
+    const input = h("input", { class: "input search", id: "more-q", type: "search", enterkeyhint: "go", placeholder: "Szukaj", "aria-label": "Szukaj funkcji strony", "aria-controls": "fn-sr", autocomplete: "off", spellcheck: "false", value: S.moreQ || "",
       oninput: (e) => update(e.target.value),
       onkeydown: (e) => {
         if (e.key === "Enter") { const first = items()[0]; if (first) { e.preventDefault(); first.click(); } }

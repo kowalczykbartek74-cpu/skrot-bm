@@ -76,7 +76,7 @@ ok("darmowe: bez błędów w konsoli", g.errors.length === 0, g.errors);
 // ---- angielski
 const e = await page(b, { konto: "platne", lang: "en" });
 await open(e, "#/more");
-ok("EN: placeholder po angielsku", /Search features/.test(await e.locator("#more-q").getAttribute("placeholder")));
+ok("EN: placeholder po angielsku", /^Search$/.test(await e.locator("#more-q").getAttribute("placeholder")));
 t = await q(e, "average");
 ok("EN: „average” → Grade average calculator", t[0] === "Grade average calculator", t);
 t = await q(e, "calendar");
