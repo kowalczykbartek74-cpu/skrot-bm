@@ -86,7 +86,6 @@ html:not([data-theme]) .pz-est { white-space: normal !important; max-width: 100%
 .help-btn.ux4-help:active { transform: translateY(2px); border-bottom-width: 2px; }
 .help-btn.ux4-help:focus-visible { outline: 3px solid var(--h-acc, var(--accent)); outline-offset: 2px; }
 html[data-green="dark"]:not([data-theme]) .help-btn.ux4-help { color: var(--h-ink); }
-.lead-1 { margin: 0; }
 
 /* ---------- W2. Pole trafienia ≥ 44×44 px bez zmiany wyglądu (::after poszerza pole wokół małych przycisków) ---------- */
 :is(.th-help, .th-more, .tl-prep, .pm-sq, .back, .step, .qhelp > summary, .tl-tick) { position: relative; }
@@ -256,21 +255,21 @@ html:not([data-theme]) main[data-view="home"] .greet :is(.xp-chip.nw-streak.stre
 /* Przedmioty na telefonie: jedna lista z separatorami (kolejność wg terminu), kwadrat z inicjałami w kolorze przedmiotu. */
 .nb-top .nb-ini { display: none; }
 @media (max-width: 760px) {
-  html:not([data-theme]) #main #subj-grid { grid-template-columns: 1fr; gap: 0; background: var(--h-card); border: 2px solid var(--h-line); border-radius: var(--r-l); overflow: hidden; }
-  html:not([data-theme]) #main #subj-grid > .nb { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ico t" "ico p" "ico when"; column-gap: 14px; row-gap: 6px; align-items: center; min-height: 0; padding: 14px 16px; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; text-align: left; transform: none; }
-  html:not([data-theme]) #main #subj-grid > .nb + .nb { border-top: 2px solid var(--h-line); }
-  html:not([data-theme]) #main #subj-grid > .nb:hover { background: var(--h-paper); }
-  html:not([data-theme]) #main #subj-grid > .nb > .nb-top { grid-area: ico; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: var(--r-m); background: var(--c, var(--accent)); color: #fff; }
-  html:not([data-theme]) #main #subj-grid > .nb > .nb-top .nb-ini { display: block; font-weight: 800; font-size: var(--fs-s); letter-spacing: .02em; }
-  html:not([data-theme]) #main #subj-grid > .nb > .nb-top .nb-badge { position: static; transform: none; background: transparent; color: #fff; box-shadow: none; font-size: var(--fs-xl); }
-  html:not([data-theme]) #main #subj-grid > .nb > h3 { grid-area: t; margin: 0; font-size: var(--fs-m); line-height: 1.25; overflow-wrap: normal; word-break: normal; }
-  html:not([data-theme]) #main #subj-grid > .nb > .nb-prog { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  html:not([data-theme]) #main #subj-grid > .nb > .nb-prog .nb-bar { flex: 1 1 120px; }
-  html:not([data-theme]) #main #subj-grid > .nb > .en { display: none; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) { grid-template-columns: 1fr; gap: 0; background: var(--h-card); border: 2px solid var(--h-line); border-radius: var(--r-l); overflow: hidden; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "ico t" "ico p" "ico when"; column-gap: 14px; row-gap: 6px; align-items: center; min-height: 0; padding: 14px 16px; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; text-align: left; transform: none; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb + .nb { border-top: 2px solid var(--h-line); }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb:hover { background: var(--h-paper); }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { grid-area: ico; display: grid; place-items: center; width: 44px; height: 44px; margin: 0; border: 0; border-radius: var(--r-m); background: var(--c, var(--accent)); color: #fff; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .nb-top .nb-ini { display: block; font-weight: 800; font-size: var(--fs-s); letter-spacing: .02em; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .nb-top .nb-badge { position: static; transform: none; background: transparent; color: #fff; box-shadow: none; font-size: var(--fs-xl); }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > h3 { grid-area: t; margin: 0; font-size: var(--fs-m); line-height: 1.25; overflow-wrap: normal; word-break: normal; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .nb-prog { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .nb-prog .nb-bar { flex: 1 1 120px; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .en { display: none; }
   html:not([data-theme]) #main #subj-grid > .nb > :is(.nb-prog, .meta) { grid-area: p; margin: 0; }
-  html:not([data-theme]) #main #subj-grid > .nb > .foot { grid-area: when; justify-self: start; margin: 0; }
-  html:not([data-theme]) #main #subj-grid > .nb > .foot:empty { display: none; }
-  html:not([data-theme]) #main #subj-grid > .nb > .foot .nb-approx { display: none; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .foot { grid-area: when; justify-self: start; margin: 0; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .foot:empty { display: none; }
+  html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .foot .nb-approx { display: none; }
 }
 /* Terminy i kalendarz: kolor przedmiotu w obrysie karty, bez paska z lewej (zasada 5). */
 html:not([data-theme]) :is(.th-hero, .tl, .tl:focus-within) { box-shadow: none; border-color: color-mix(in srgb, var(--tc, var(--accent)) 38%, var(--h-line)); padding-left: 16px; }
@@ -316,13 +315,13 @@ html:not([data-theme]) :is(.btn, .chip, .navbtn .lbl, .opt) { font-family: var(-
 html:not([data-theme]) :is(.panel, .list, .empty, .zh-card) { box-shadow: 0 14px 30px -22px rgba(60, 45, 10, .45); }
 /* Kolor przedmiotu: pastel nadany w kodzie (--pc z subjPc) – ten sam na kaflu, w wyborze przedmiotów, na Dziś i na okładce.
    Ciemny tekst na pastelu ma kontrast > 9:1. Kafel bez przedmiotu („Moje materiały”) jest fioletowy. */
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *) { --pc: #D2C0FF; }
+html:not([data-theme]) :is(#subj-grid > .nb, .folders-nb > .nb, .st-list > *) { --pc: #D2C0FF; }
 html:not([data-theme]) :is(.st-opt, .st-mem) .st-av { border-radius: 50%; background: var(--pc, #D2C0FF); color: #10231A; text-shadow: none; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
 html:not([data-theme]) .st-mem.hard .st-av { box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14), 0 0 0 3px var(--surface), 0 0 0 5px var(--st-boss); }
-html:not([data-theme]):not([data-green="dark"]) body #main #subj-grid > .nb > .nb-top { background: var(--pc); background-image: none; color: #10231A; border-bottom: 0; }
-html:not([data-theme]):not([data-green="dark"]) #main #subj-grid > .nb { border-bottom-color: color-mix(in srgb, var(--pc) 55%, var(--h-edge)); }
-html[data-green="dark"]:not([data-theme]) body #main #subj-grid > .nb > .nb-top { background: color-mix(in srgb, var(--pc) 60%, var(--h-card)); background-image: none; color: #10231A; border-bottom: 0; }
-@media (max-width: 760px) { html[data-green="dark"]:not([data-theme]) body #main #subj-grid > .nb > .nb-top { background: var(--pc); } }
+html:not([data-theme]):not([data-green="dark"]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { background: var(--pc); background-image: none; color: #10231A; border-bottom: 0; }
+html:not([data-theme]):not([data-green="dark"]) #main :is(#subj-grid, .folders-nb) > .nb { border-bottom-color: color-mix(in srgb, var(--pc) 55%, var(--h-edge)); }
+html[data-green="dark"]:not([data-theme]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { background: color-mix(in srgb, var(--pc) 60%, var(--h-card)); background-image: none; color: #10231A; border-bottom: 0; }
+@media (max-width: 760px) { html[data-green="dark"]:not([data-theme]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { background: var(--pc); } }
 html:not([data-theme]) .cover > .pat { background: var(--pc, var(--h-acc-soft)); background-image: none; border-bottom: 0; }
 html[data-green="dark"]:not([data-theme]) .cover > .pat { background: color-mix(in srgb, var(--pc, var(--h-acc)) 60%, var(--h-card)); }
 
@@ -432,3 +431,24 @@ html:not([data-theme]) .gry-ic .pro-ico svg { width: 20px; height: 20px; }
    a angielska nazwa pod polską zostaje w Onest (Baloo nie ma kursywy). */
 html:not([data-theme]) .st-node.st-lock .st-nt > b { font-weight: 500; }
 html:not([data-theme]) .list .item .t .en { font-family: var(--f-body); }
+
+/* ---------- Motyw, poprawki (2.12.2026): Profil bez karty w karcie ----------
+   W zielonej karcie „Twój poziom” ranga i następna nagroda leżą płasko (wcześniej biała karta i przerywana ramka w karcie),
+   odznaki to kółko z podpisem bez własnej ramki (wcześniej ramka w białej karcie). Zdobyta odznaka = pełne kółko i mocniejszy podpis. */
+html:not([data-theme]) .sk-profile .rk { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html:not([data-theme]) .sk-profile .lv-reward { padding: 14px 0 0; border: 0; border-top: 2px solid var(--green-200); border-radius: 0; background: none; }
+html:not([data-theme]) .ux5-odznaki .ux5-odz { grid-template-rows: auto 1fr auto; padding-inline: 0; border: 0; background: none; }
+/* bez ramki i odstępu nazwa ma całą szerokość kafla, więc „Przygotowany” już nie wystaje; łamanie to tylko zabezpieczenie na dłuższe nazwy */
+html:not([data-theme]) .ux5-odznaki .ux5-odz-n { align-self: center; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+html:not([data-theme]) .ux5-odznaki .ux5-odz.off .ux5-odz-n { font-weight: 500; }
+/* ostatnie wersaliki (tylko komputer): nagłówek tabeli zasad i skróty dni w kalendarzu jak reszta etykiet */
+html:not([data-theme]) :is(.zal-row.head span, .cal .dow) { font-family: var(--f-head); text-transform: none; letter-spacing: 0; }
+html:not([data-theme]) .zal-row.head span { font-size: var(--fs-s); }
+/* okno pomocy („?” przy tytule): lista punktów tej samej wielkości co pojedynczy akapit */
+.modal.tsheet > .zal-list:has(+ .ux4-okno-zamknij) { gap: 8px; font-size: inherit; }
+/* Moje materiały: kafle sekcji mają style kafli przedmiotów (:is(#subj-grid, .folders-nb) wyżej). Sekcja ma i licznik, i pasek,
+   więc na telefonie pasek idzie do trzeciego wiersza (u przedmiotu jest zawsze tylko jedno z nich). */
+@media (max-width: 760px) { html:not([data-theme]) #main .folders-nb > .nb > .meta { grid-area: p; margin: 0; } html:not([data-theme]) #main .folders-nb > .nb > .nb-prog { grid-area: when; margin: 0; } }
+/* Motywy ze sklepu: ozdobne podkreślenie tytułu (.ptitle) zostaje pod samym napisem także w wierszu z „?” (tytuł nie rozciąga się na cały wiersz). */
+html[data-theme] .th-row > h1.ptitle { flex: 0 1 auto; }
+html[data-theme] .th-row > .help-btn { margin-left: auto; }

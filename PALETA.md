@@ -93,7 +93,7 @@ Tytuł ekranu 28, nagłówek sekcji 18, tytuł karty 16; na Dziś powitanie 20, 
 - Karty: białe, obrys 2 px `--h-line`, promień `--r-l`, jeden miękki cień; kafle do wciśnięcia mają dolną krawędź 3D (4–5 px).
 - Przyciski: 3D z dolną krawędzią, wciśnięcie „w krawędź”; główny zielony, na Dziś limonkowy.
 - **Pigułki (999 px) dla chipów, filtrów i plakietek**; pole dotyku każdego przycisku ≥ 44×44 px (małe przyciski poszerzone przez `::after`).
-- Pomoc „?”: jeden komponent `.help-btn` (32 px, pole 44 px) w wierszu tytułu po prawej, otwiera okno „Jak działa …”.
+- Pomoc „?”: jeden komponent `.help-btn` (32 px, pole 44 px) w wierszu tytułu po prawej, otwiera okno „Jak działa …” (`titleHelp` w kodzie). Jest na każdym ekranie, który ma objaśnienie; pod tytułem nie ma akapitu wstępu.
 - Toast: do 420 px szerokości, nad dolną nawigacją, czas zależny od długości, błąd jako `role=alert` z „Ponów”.
 
 ## Ikony
@@ -107,7 +107,7 @@ Każdy przedmiot ma własny odcień z rodziny zieleni i morskiego (`PALETTE` w k
 `#1A7F45 #2E9E8F #6B9E2E #0F6E6E #4CAF72 #3D7A5C #8AAE3A #1F8FA3 #5C8C46 #2C6B4F #7FB59A #3B9C6E`
 
 Oprócz tego każdy przedmiot ma **pastel** (`subjPc(id)` w kodzie, zmienna `--pc`), ten sam na kaflu w Przedmiotach, w wyborze przedmiotów, na Dziś i na okładce przedmiotu:
-`#FFD75E #F7B1CF #A6E3B0 #A3DDF0 #D2C0FF #FFC6A1` (ciemny tekst `#10231A` ma na nich kontrast ≥ 9,5:1). Te same pastele mają kółka ikon na „Więcej”.
+`#FFD75E #F7B1CF #A6E3B0 #A3DDF0 #D2C0FF #FFC6A1 #C4DF5E #6FDFD0 #EE9BE3 #79B8F5` (ciemny tekst `#10231A` ma na nich kontrast ≥ 7,8:1). Dziesięć kolorów = dziesięć przedmiotów kierunku bez powtórek; przy większej liczbie przedmiotów paleta zaczyna się od początku, a przedmioty rozróżniają inicjały. Pierwsze sześć pasteli mają też kółka ikon na „Więcej”, a sekcje w „Moich materiałach” biorą pastele po kolei.
 
 ## Logo (pliki w `icons/`)
 
