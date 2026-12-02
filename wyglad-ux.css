@@ -437,6 +437,10 @@ html:not([data-theme]) .list .item .t .en { font-family: var(--f-body); }
    odznaki to kółko z podpisem bez własnej ramki (wcześniej ramka w białej karcie). Zdobyta odznaka = pełne kółko i mocniejszy podpis. */
 html:not([data-theme]) .sk-profile .rk { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 html:not([data-theme]) .sk-profile .lv-reward { padding: 14px 0 0; border: 0; border-top: 2px solid var(--green-200); border-radius: 0; background: none; }
+/* płaski wiersz nadal jest przyciskiem: po najechaniu strzałka przesuwa się i bierze kolor akcentu (fokus ma globalny obrys) */
+html:not([data-theme]) .sk-profile :is(.rk, .lv-reward) :is(.rk-chev, .chev) { transition: transform .15s ease-out, color .15s; }
+@media (hover: hover) { html:not([data-theme]) .sk-profile :is(.rk, .lv-reward):hover :is(.rk-chev, .chev) { color: var(--accent-text); transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { html:not([data-theme]) .sk-profile :is(.rk, .lv-reward) :is(.rk-chev, .chev) { transition: none; transform: none; } }
 html:not([data-theme]) .ux5-odznaki .ux5-odz { grid-template-rows: auto 1fr auto; padding-inline: 0; border: 0; background: none; }
 /* bez ramki i odstępu nazwa ma całą szerokość kafla, więc „Przygotowany” już nie wystaje; łamanie to tylko zabezpieczenie na dłuższe nazwy */
 html:not([data-theme]) .ux5-odznaki .ux5-odz-n { align-self: center; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
