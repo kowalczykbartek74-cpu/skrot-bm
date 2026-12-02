@@ -9,16 +9,17 @@ Przełącznik w Ustawieniach → Wygląd: `html[data-green="light"|"dark"]` (dom
 
 | Zmienna | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--h-paper` | `#F7F8F4` | własna ciemna | tło strony (z drobną kratką) |
+| `--h-paper` | `#FFF8EA` | własna ciemna | tło strony: gładki krem, bez kratki i wzorów |
 | `--h-card` | `#FFFFFF` | własna ciemna | karty, okna, toast |
-| `--h-line` | `#E1E8DD` | — | obrysy kart |
-| `--h-edge` | `#BFCBBA` | — | dolna krawędź 3D przycisków i kart |
+| `--h-line` | `#D9C7A0` | — | obrysy kart i wszystkie linie (`--line` ma w jasnym tę samą wartość) |
+| `--h-edge` | `#A8905A` | — | dolna krawędź 3D przycisków i kafli |
+| `--h-field` | `#9A8250` | — | ramka pól tekstowych i list wyboru (3,7:1 na bieli) |
 | `--h-ink` | `#10231A` | jasny tusz | tekst główny |
-| `--h-muted` | `#3E5046` | jasny pomocniczy | tekst pomocniczy (≥ 4,5:1 na tle) |
+| `--h-muted` | `#26382E` | jasny pomocniczy | tekst pomocniczy (11,8:1 na kremie) |
 | `--h-acc` / `--h-acc-edge` | `#1A7F45` / `#0F5A2F` | jasny akcent | główny przycisk, aktywne elementy |
-| `--h-acc-soft` | `#DDF3D0` | — | miękkie tło akcentu |
+| `--h-acc-soft` | `#DDF3D0` | — | miękkie tło akcentu (`--green-100` i `--accent-soft` mają w jasnym tę samą wartość) |
 | `--h-lime` / `--h-lime-edge` | `#CDF25E` / `#8FB52A` | — | limonkowy główny przycisk na Dziś (`primary-hero`), liczby na ciemnym panelu |
-| `--h-orange` / `-soft` | `#B35400` / `#FFE8CC` | — | powtórki, ostrzeżenia |
+| `--h-orange` / `-soft` | `#A34D00` / `#FFE8CC` | — | powtórki, ostrzeżenia (tekst na miękkim tle 4,9:1) |
 | `--h-blue` / `-soft` | `#1C6FB8` / `#E3F0FD` | — | informacje, kafle |
 | `--h-red` / `-soft` | `#A3261E` / `#FDE4E1` | — | błędy, termin ≤ 3 dni, toast błędu |
 
@@ -26,6 +27,13 @@ Panel Stasia na Dziś: `#133B2A` / `#1D4A36` w obu wariantach (biały i jasnozie
 Moneta: `#FFC83D` / `#E0A20F` (ikona `coin`). Kontrast: każdy tekst ≥ 4,5:1 (duży ≥ 3:1), mierzony testami `docs/gry/test/*`.
 
 Zmienne bazowe sprzed H2 nadal są w `:root` (używają ich motywy ze sklepu i starsze reguły); testy `tests/tresci.test.js` pilnują, żeby te wartości zgadzały się z kodem i miały kontrast AA.
+
+### Jasny zielony: jedna ciepła paleta (1.12.2026)
+
+W jasnym zielonym motywie zmienne bazowe mają ciepłe wartości (blok „Motyw, spójność” w `wyglad-ux.css`), żeby starsze ekrany (gry, pola, listy, kalendarz) nie miały chłodnych, szarozielonych ramek obok kremowych:
+`--line` = `--h-line`, `--sunk` = #FBF1DC, `--green-50` = #FFFBF2, `--green-100` = `--h-acc-soft`, `--green-200` = #BAE0A3, `--mint-100` = #E7F6DC.
+Tor paska postępu to `--track` (połowa `--h-line` na bieli), widoczny i na bieli, i na kremie. Główny przycisk po najechaniu ciemnieje (jaśniejszy miał z białym tekstem 4,1:1).
+Nowe reguły nie wpisują szarozielonych kolorów na sztywno (`#EDF1EA`, `#DDE7D8`, `#BFCEC5`, `#F4F5F0`); ekran wejścia ma własne zmienne `--lg-paper`, `--lg-soft`, `--lg-track`. Pilnuje tego `docs/gry/test/motyw-spojnosc.mjs`.
 
 ## Zieleń marki (zmienne bazowe `:root`, pod spodem H2)
 
@@ -72,16 +80,17 @@ Wszystkie pary tekst/tło spełniają WCAG AA (kontrast ≥ 4,5:1).
 
 Pliki w `fonts/` (zmienne woff2, łaciński + łaciński rozszerzony), `@font-face` w `wyglad-ux.css`, preload tylko `onest-latin.woff2`.
 
-- **Onest 400–800** – cały tekst i nagłówki (`--f-display`, `--f-head` to ta sama czcionka). Zasady pisma: [DESIGN.md](DESIGN.md).
+- **Onest 400–800** – zdania: opisy, treść lekcji, tabele (`--f-display`, `--f-body`).
+- **Baloo 2 500/700/800** (`fonts/baloo2-*.woff2`, licencja OFL) – nazwy i liczby w zielonych motywach: nagłówki, tytuły kart, przyciski, zakładki, chipy, etykiety, duże liczby (`--f-head`). Zasady pisma: [DESIGN.md](DESIGN.md).
 - Czcionki zastępcze o dopasowanych wymiarach (`Onest-fallback`), żeby tekst nie przeskakiwał przy wczytaniu.
 - Motywy: Cormorant Garamond i Playfair Display, pobierane dopiero przy aktywnym motywie.
 
-Skala: **12 / 14 / 16 / 18 / 20 / 24 / 28 / 32 / 40 px** (`--fs-xs` … `--fs-5xl`, w rem), nic poniżej 12 px. Zaokrąglenia `--r-s` 10, `--r-m` 16, `--r-l` 22 px.
+Skala: **12 / 14 / 16 / 18 / 20 / 24 / 28 / 32 / 40 px** (`--fs-xs` … `--fs-5xl`, w rem), nic poniżej 12 px. Zaokrąglenia w zielonych motywach `--r-s` 12, `--r-m` 20, `--r-l` 28 px (motywy ze sklepu: 10 / 16 / 22).
 Tytuł ekranu 28, nagłówek sekcji 18, tytuł karty 16; na Dziś powitanie 20, tytuł lekcji 28.
 
 ## Kształty
 
-- Karty bez obrysów lub z cienkim obrysem i dolną krawędzią 3D (4–5 px), duże promienie (22–32 px).
+- Karty: białe, obrys 2 px `--h-line`, promień `--r-l`, jeden miękki cień; kafle do wciśnięcia mają dolną krawędź 3D (4–5 px).
 - Przyciski: 3D z dolną krawędzią, wciśnięcie „w krawędź”; główny zielony, na Dziś limonkowy.
 - **Pigułki (999 px) dla chipów, filtrów i plakietek**; pole dotyku każdego przycisku ≥ 44×44 px (małe przyciski poszerzone przez `::after`).
 - Pomoc „?”: jeden komponent `.help-btn` (32 px, pole 44 px) w wierszu tytułu po prawej, otwiera okno „Jak działa …”.
@@ -94,8 +103,11 @@ Bez emoji jako ikon interfejsu (emoji tylko w treściach pisanych przez ludzi). 
 
 ## Przedmioty
 
-Każdy przedmiot ma własny odcień z rodziny zieleni i morskiego (`PALETTE` w kodzie):
+Każdy przedmiot ma własny odcień z rodziny zieleni i morskiego (`PALETTE` w kodzie), używany w kropkach, planie i kalendarzu:
 `#1A7F45 #2E9E8F #6B9E2E #0F6E6E #4CAF72 #3D7A5C #8AAE3A #1F8FA3 #5C8C46 #2C6B4F #7FB59A #3B9C6E`
+
+Oprócz tego każdy przedmiot ma **pastel** (`subjPc(id)` w kodzie, zmienna `--pc`), ten sam na kaflu w Przedmiotach, w wyborze przedmiotów, na Dziś i na okładce przedmiotu:
+`#FFD75E #F7B1CF #A6E3B0 #A3DDF0 #D2C0FF #FFC6A1` (ciemny tekst `#10231A` ma na nich kontrast ≥ 9,5:1). Te same pastele mają kółka ikon na „Więcej”.
 
 ## Logo (pliki w `icons/`)
 

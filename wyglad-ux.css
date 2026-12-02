@@ -306,7 +306,7 @@ html:not([data-theme]) :is(.tour-card h2, .sk-gslide ~ h2, .g-hero h1)::after { 
 @font-face { font-family: "Baloo 2"; font-weight: 700; font-display: swap; src: url(fonts/baloo2-latin-ext-700.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Baloo 2"; font-weight: 800; font-display: swap; src: url(fonts/baloo2-latin-ext-800.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
 html:not([data-theme]) { --f-head: "Baloo 2", "Onest", "Onest-fallback", system-ui, sans-serif; --dz-head: var(--f-head); --r-s: 12px; --r-m: 20px; --r-l: 28px; --h-r: var(--r-l); }
-html:not([data-theme]):not([data-green="dark"]) { --h-paper: #FFF8EA; --h-line: #EFE3C8; --h-edge: #D8C69E; --sunk: #FBF1DC; }
+html:not([data-theme]):not([data-green="dark"]) { --h-paper: #FFF8EA; --sunk: #FBF1DC; } /* linie i krawędzie: blok „Czytelniej” niżej */
 html:not([data-theme]) :is(h1, h2, h3):not(#login *) { font-weight: 800; letter-spacing: 0; }
 html:not([data-theme]) :is(.btn, .chip, .navbtn .lbl, .opt) { font-family: var(--f-head); }
 :where(html:not([data-theme])) .btn { font-weight: 800; box-shadow: 0 5px 0 var(--h-edge); }
@@ -314,15 +314,17 @@ html:not([data-theme]) :is(.btn, .chip, .navbtn .lbl, .opt) { font-family: var(-
 :where(html:not([data-theme])) .btn:active:not(:disabled) { transform: translateY(5px); }
 :where(html:not([data-theme])) :is(.btn.ghost, .btn:disabled) { box-shadow: none; }
 html:not([data-theme]) :is(.panel, .list, .empty, .zh-card) { box-shadow: 0 14px 30px -22px rgba(60, 45, 10, .45); }
-/* Kolorowe kółka i paski przedmiotów (pastele jak cyfry wieku w Kombinuj), ciemny tekst = kontrast > 7:1. */
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *) { --pc: #FFD75E; }
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *):nth-child(6n+2) { --pc: #F7B1CF; }
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *):nth-child(6n+3) { --pc: #A6E3B0; }
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *):nth-child(6n+4) { --pc: #A3DDF0; }
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *):nth-child(6n+5) { --pc: #D2C0FF; }
-html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *):nth-child(6n+6) { --pc: #FFC6A1; }
-html:not([data-theme]) .st-opt .st-av { border-radius: 50%; background: var(--pc); color: #10231A; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
+/* Kolor przedmiotu: pastel nadany w kodzie (--pc z subjPc) – ten sam na kaflu, w wyborze przedmiotów, na Dziś i na okładce.
+   Ciemny tekst na pastelu ma kontrast > 9:1. Kafel bez przedmiotu („Moje materiały”) jest fioletowy. */
+html:not([data-theme]) :is(#subj-grid > .nb, .st-list > *) { --pc: #D2C0FF; }
+html:not([data-theme]) :is(.st-opt, .st-mem) .st-av { border-radius: 50%; background: var(--pc, #D2C0FF); color: #10231A; text-shadow: none; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
+html:not([data-theme]) .st-mem.hard .st-av { box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14), 0 0 0 3px var(--surface), 0 0 0 5px var(--st-boss); }
 html:not([data-theme]):not([data-green="dark"]) body #main #subj-grid > .nb > .nb-top { background: var(--pc); background-image: none; color: #10231A; border-bottom: 0; }
+html:not([data-theme]):not([data-green="dark"]) #main #subj-grid > .nb { border-bottom-color: color-mix(in srgb, var(--pc) 55%, var(--h-edge)); }
+html[data-green="dark"]:not([data-theme]) body #main #subj-grid > .nb > .nb-top { background: color-mix(in srgb, var(--pc) 60%, var(--h-card)); background-image: none; color: #10231A; border-bottom: 0; }
+@media (max-width: 760px) { html[data-green="dark"]:not([data-theme]) body #main #subj-grid > .nb > .nb-top { background: var(--pc); } }
+html:not([data-theme]) .cover > .pat { background: var(--pc, var(--h-acc-soft)); background-image: none; border-bottom: 0; }
+html[data-green="dark"]:not([data-theme]) .cover > .pat { background: color-mix(in srgb, var(--pc, var(--h-acc)) 60%, var(--h-card)); }
 
 /* ---------- Czytelniej (28.11.2026): mocniejszy kontrast w jasnym motywie (tekst pomocniczy prawie czarny, wyraźne ramki kart
    i krawędzie przycisków) i mniej tekstu na Dziś (zdanie „Plan do…” tylko dla czytników; link „Zmień na” zostaje). ---------- */
@@ -375,3 +377,58 @@ html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) { pad
 html:not([data-theme]) main[data-view="calendar"] .ag-day > .ag-empty { display: none; }
 html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head { min-height: 44px; }
 html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head b { font-weight: 600; color: var(--h-muted); }
+
+/* ---------- Motyw, spójność (1.12.2026): jedna ciepła paleta w jasnym zielonym. Stare zmienne bazowe (--line, --green-50/100/200,
+   --mint-100) dawały chłodne szarozielone ramki i tła obok nowych kremowych; tu dostają ciepłe wartości z palety H, więc starsze
+   ekrany (gry, pola, listy, kalendarz, panele) wyglądają jak nowe. Motywy ze sklepu i ciemny zielony zostają bez zmian. ---------- */
+html:not([data-theme]):not([data-green="dark"]) {
+  --line: var(--h-line);
+  --h-field: #9A8250;                  /* ramka pól: 3,7:1 na bieli, 3,5:1 na kremie */
+  --green-50: #FFFBF2;                 /* najechanie, ledwie widoczne tło */
+  --green-100: var(--h-acc-soft);      /* miękkie tło akcentu = jedna wartość w całej apce */
+  --green-200: #BAE0A3;                /* ramka zielonych elementów */
+  --mint-100: #E7F6DC;
+  --h-orange: #A34D00;                 /* tekst na --h-orange-soft: 4,9:1 (było 4,2:1) */
+  --track: color-mix(in srgb, var(--h-line) 50%, var(--h-card)); /* tor paska postępu: widoczny na bieli i na kremie */
+}
+html:not([data-theme]):not([data-green="dark"]) :is(.pts-seg, .nb-prog .nb-bar, .lp-lvbar, .rk-bar, .bs-bar, .nw-zad-bar, .lp-bar i) { background: var(--track); }
+/* Główny przycisk po najechaniu ciemnieje (jaśniejszy miał z białym tekstem 4,1:1). */
+:where(html:not([data-theme]):not([data-green="dark"])) .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--h-acc) 90%, #000); border-color: color-mix(in srgb, var(--h-acc) 90%, #000); }
+/* Baner u góry (np. „Ścieżka gotowa!”): w ciemnym zielonym tusz jest jasny, więc biały tekst znikał. */
+html:not([data-theme]) .lp-banner { background: var(--h-ink); color: var(--h-paper); }
+html:not([data-theme]):not([data-green="dark"]) .stas-face .sf-bg { fill: var(--h-acc-soft); }
+html:not([data-theme]) body.night { --track: color-mix(in srgb, var(--line) 50%, var(--surface)); }
+html:not([data-theme]) body.night .btn.ghost { color: var(--accent); }
+html:not([data-theme]):not([data-green="dark"]) .xp-chip.nw-streak.streak-done .nw-risk { color: var(--accent-text); }
+html:not([data-theme]):not([data-green="dark"]) .notice:not(.err) { background: var(--accent-soft); border-color: var(--green-200); }
+html[data-green="dark"]:not([data-theme]) .cal .day.has-exam .dn > .num { color: var(--h-orange); }
+
+/* ---------- Motyw, etykiety i tytuły (1.12.2026). Etykiety zwykłym pismem zamiast WERSALIKÓW z rozstrzeleniem (czytelniej
+   i zgodnie z DESIGN.md); Baloo 2 także na tytułach kart, zakładkach i dużych liczbach, żeby „nazwy i liczby” miały jeden krój,
+   a zdania zostały w Onest. Plakietki (rodzaj zaliczenia, „data szacowana”) też zwykłym pismem i w jednym wierszu. ---------- */
+html:not([data-theme]) :is(.eyebrow, .sk-kick, .lp-kick, .st-krok, .st-nd, .tour-kick, .sr-sec h3, .why .lbl, .spart .ex b.lbl, .spart .rem b.lbl) { font-family: var(--f-head); font-size: var(--fs-s); font-weight: 700; text-transform: none; letter-spacing: 0; }
+html:not([data-theme]) :is(.eyebrow, .sr-sec h3, .why .lbl) { color: var(--accent-text); }
+html:not([data-theme]) :is(.typechip, .est-badge, .cls .dz-badge, .zal-when b, .syl-facts small, .datebox small) { text-transform: none; letter-spacing: 0; }
+html:not([data-theme]) .typechip { font-family: var(--f-head); font-weight: 700; white-space: nowrap; }
+html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .st-more-s, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .gry-mini-b > b, .pm-name > span, .th-hero-title, .tl-head, .list .item .t, .rk-name, .more-prof-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
+html:not([data-theme]) :is(.st-count, .th-big, .sk-bignum, .g-ring, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
+html:not([data-theme]) #login .lg-pokaz-cta button { font-weight: 800; }
+:where(html:not([data-theme])) small { font-size: var(--fs-s); }
+
+/* ---------- Motyw, drobne elementy (1.12.2026) ---------- */
+/* Przełącznik, który łamie się na dwa wiersze (semestry, rodzaj wpisu), ma zaokrąglony prostokąt zamiast „bąbla”; w jednym wierszu dalej jest pastylką. */
+html:not([data-theme]) .seg { border-radius: 24px; }
+/* Zwinięta karta (<details>) bez pustego miejsca pod nagłówkiem. */
+html:not([data-theme]) details:is(.panel, .pmap-fold):not([open]) { row-gap: 0; }
+/* Pole szukania: jedna ramka (wewnętrzne pole dostawało drugą ramkę i drugi pierścień fokusu). */
+html:not([data-theme]) .searchbox { border: 2px solid var(--h-field, var(--line)); }
+html:not([data-theme]) .searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+html:not([data-theme]) .searchbox input.search, html:not([data-theme]) .searchbox input.search:focus { border: 0; box-shadow: none; }
+@media (min-width: 761px) { html:not([data-theme]) .sk-hero.sk-subj > .sk-start { width: auto; min-width: 320px; max-width: 560px; justify-self: start; } }
+html:not([data-theme]) .searchbox input.search:focus-visible { outline: none; }
+html:not([data-theme]) .gry-ic .pro-ico { color: currentColor; }
+html:not([data-theme]) .gry-ic .pro-ico svg { width: 20px; height: 20px; }
+/* Baloo 2 ma w repo grubości 500/700/800: dni „na później” na ścieżce zostają lżejsze (600 dawało 700, jak dzisiejsze lekcje),
+   a angielska nazwa pod polską zostaje w Onest (Baloo nie ma kursywy). */
+html:not([data-theme]) .st-node.st-lock .st-nt > b { font-weight: 500; }
+html:not([data-theme]) .list .item .t .en { font-family: var(--f-body); }

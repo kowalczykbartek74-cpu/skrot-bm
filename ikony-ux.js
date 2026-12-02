@@ -154,13 +154,19 @@
     grad: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
     leaf: '<path d="M5 19c0-8 5.5-14 15-14 0 9.5-6 15-14 15"/><path d="M5 19l8-8"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
-    snow: '<path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5L4.9 17.5"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>'
+    snow: '<path d="M12 2v20M4.9 6.5l14.2 11M19.1 6.5L4.9 17.5"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/>',
+    vol: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+    mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M22 9.5l-5 5M17 9.5l5 5"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    play: '<path d="M7 4l13 8-13 8z"/>',
+    phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'
   };
   const MAP = { "🔒": "lock", "⚡": "bolt", "📘": "book", "📖": "book", "💡": "bulb", "🧠": "bulb", "✅": "check", "⚠": "warn", "❓": "help",
     "🔁": "retry", "🎯": "target", "📅": "cal", "⚔": "swords", "🧮": "calc", "📍": "pin", "📌": "pin", "🔗": "link", "🧩": "puzzle", "👀": "eye",
     "🔢": "list", "🔤": "abc", "🗣": "msg", "🚀": "rocket", "💪": "dumbbell", "🎟": "ticket", "🏁": "flag", "📝": "pen", "✍": "pen", "🧭": "compass",
     "🚋": "tram", "🌙": "moon", "☀": "sun", "📷": "camera", "📣": "megaphone", "🤓": "glasses", "🔍": "search", "🛡": "shield", "🗂": "folder",
-    "📏": "ruler", "🎓": "grad", "🍃": "leaf", "🔔": "bell", "🧊": "snow" };
+    "📏": "ruler", "🎓": "grad", "🍃": "leaf", "🔔": "bell", "🧊": "snow",
+    "🔊": "vol", "🔈": "vol", "🔇": "mute", "⏸": "pause", "▶": "play", "📱": "phone" };
   const NAGRODY = /[🪙⭐🎉🏆🏅🔥🌟💎👑]/u;
   const LEAD = /^(\s*)(\p{Extended_Pictographic})️?\s*/u;
   const TAIL = /\s*(\p{Extended_Pictographic}️?)\s*$/u;
@@ -180,7 +186,7 @@
       else if (!NAGRODY.test(m[2]) && /^[\u{1F600}-\u{1F64F}\u{1F90C}-\u{1F9FF}]$/u.test(m[2])) n.nodeValue = t = t.slice(m[0].length);
     }
     const z = t.match(TAIL);
-    if (z && !NAGRODY.test(z[1]) && e.closest(KONIEC) && !n.nextSibling) n.nodeValue = t.slice(0, z.index);
+    if (z && !NAGRODY.test(z[1]) && e.closest(KONIEC) && !n.nextSibling && (t.slice(0, z.index).trim() || e.childElementCount)) n.nodeValue = t.slice(0, z.index);
   }
   const EMO = /\p{Extended_Pictographic}/u;
   function skanuj(root) {
