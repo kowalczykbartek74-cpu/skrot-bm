@@ -205,6 +205,45 @@ Cała teoria jednego tematu jako tekstowa mapa myśli dla tych, którzy wolą na
 - **Wgrywanie:** Panel AI → „Paczka teorii” (`{ format: "zdawalni-paczka-teorii", v: 1, rocznik, teoria: { <id>: dokument } }`), zapis do wczytanego rocznika, mapy z błędem formatu albo bez tematu są pomijane i wypisane. Usunięcie tematu kasuje też `~teoria`.
 - **Test UI:** `docs/gry/test/teoria.mjs`.
 
+## Przedmiot prościej (`przedmiot-prosto.js`, `przedmiot-prosto.css`, bez SQL)
+
+Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone przez Bartka 4.12.2026.
+
+**Ekran przedmiotu:**
+- karta „Teraz” z jednym przyciskiem;
+- zakładki Kurs · Ściąga · Ćwicz · Zaliczenie;
+- ścieżka bieżącego działu, inne działy zwinięte z nazwami tematów, materiały z prezentacji pod działami.
+
+**Lekcja:**
+- trzy etapy: Teoria → Trening → Bilet wyjścia;
+- rozgrzewka i zagadka są po teorii, na początku treningu.
+
+**Karty teorii:**
+- rytm „co to jest → po co → jak działa (wykres z suwakiem) → definicja → 2 przykłady → zapamiętaj → sprawdź się” w głównym zagadnieniu, krótszy w kolejnych;
+- dokument `materialSimple/<id lekcji>~karty`, format `zdawalni-karty-teorii` v1;
+- treść jest w prywatnym `zdawalni-tresci` (`karty-teorii/`, opis formatu w `ZASADY.md`), nigdy w tym repo.
+
+**Wykresy:**
+- SVG z trybami: sieczna → styczna, punkt ze styczną/wypukłością/przybliżeniem, ciąg, granica, asymptota, pole (prostokąty, całka niewłaściwa, pole między krzywymi), rodzina F + C, przekrój f(x, y);
+- wzory jako tekst czyta bezpieczny parser (`wzor`, bez eval);
+- `prefers-reduced-motion` i `html.calm`: animacje nie startują same.
+
+**Włączanie:**
+- przedmiot po przedmiocie, gdy jego lekcje mają `dzial` z paczki;
+- `?prosto=0` wyłącza (zapamiętane w `localStorage bm-prosto`), `?prosto=1` włącza bez paczki;
+- testy starego wyglądu dostają `bm-prosto = "0"` w `docs/gry/test/lib.mjs`.
+
+**Panel AI → „Paczka kart teorii”:**
+- format `zdawalni-paczka-kart` v1: `nazwy` (krótkie nazwy lekcji i działy → `materials.krotko`, `materials.dzial`) i `karty` (→ `materialSimple/<id>~karty`, `materials.karty`);
+- każdy dokument przechodzi `ZD_PROSTO.waliduj()`;
+- ten sam walidator z wiersza poleceń: `node scripts/karty-sprawdz.mjs <plik.karty.json> [<lekcja.json>]`.
+
+**Most:** `window.ZD_APP.pp` (nie `prz`: to nazwa zajęta przez przypomnienia).
+
+**Testy:**
+- `node --test tests/przedmiot-prosto.test.js` (parser i walidator);
+- `docs/gry/test/przedmiot-prosto.mjs` (ekrany, karty, Ściąga, EN, wyłącznik; 30 sprawdzeń).
+
 ## Rewanże (`rewanze.js`, bez SQL)
 Etap 2 specu „Systemy z Zdawalni w Skrócie”: zeszyt błędów z Zdawalni (`matura-app/lib/domain/mistakes.ts` + `rematch.ts`, wersja z FSRS) przeniesiony 1:1.
 - **Skąd**: zła albo zgadnięta („Zgaduję”) odpowiedź w quizie przedmiotu, grach, `check`/bilecie lekcji, zadaniu liczbowym lekcji i pytaniu zamkniętym próbnego testu. Pytania otwarte z oceną AI tu nie trafiają (zostają w „Co poprawić”), pytania z „Po zajęciach” też nie (nie ma ich w materiałach).

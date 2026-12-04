@@ -41,6 +41,8 @@ export async function page(browser, { konto = "platne", v13 = "1", lang = "pl", 
     localStorage.setItem("bm-ld-flag", "0");
     // Start 27.11.2026 (wybór przedmiotów + Dziś z preferencjami): stare testy Dziś mają stare Dziś; test start.mjs nadpisuje bm-start-flag.
     localStorage.setItem("bm-start-flag", "0");
+    // Przedmiot prościej (4.12.2026): stare testy ekranu przedmiotu i lekcji sprawdzają stary wygląd; test przedmiot-prosto.mjs nadpisuje bm-prosto = "1".
+    localStorage.setItem("bm-prosto", "0");
     for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
   }, [konto, v13, lang, ls]);
   const p = await ctx.newPage();

@@ -1,0 +1,116 @@
+// Przedmiot prościej (4.12.2026, przedmiot-prosto.js): nowy ekran przedmiotu BM (działy, „Teraz”, Ściąga), lekcja od teorii,
+// karty teorii z wykresem i suwakiem, pojęcie w oknie, rozgrzewka po teorii, wyłącznik ?prosto=0, konto bez dostępu, EN.
+// Dane sztuczne (bez płatnych treści). Uruchom: python3 -m http.server <port> w repo, BASE=http://127.0.0.1:<port>/ node docs/gry/test/przedmiot-prosto.mjs
+import { chromium, page, BASE } from "./lib.mjs";
+const UID = "00000000-0000-4000-8000-000000000001", A = "analiza-matematyczna";
+const tally = { ok: 0, no: 0 };
+const ok = (name, cond, extra) => { if (cond) tally.ok++; else tally.no++; console.log(`${cond ? "✓" : "✗"} ${name}${!cond && extra !== undefined ? " " + JSON.stringify(extra).slice(0, 300) : ""}`); };
+const T = (en, pl) => ({ en, pl });
+const sec = (h) => ({ h, intuition: "Intuition " + h, body: "Body of " + h + ". Second sentence.", simple: "Prościej o " + h, check: { q: "Check " + h + "?", options: ["Yes", "No", "Maybe"], correct: 0, why: "Because." } });
+const tresc = (n) => ({ v: 2, quiz: [], concepts: [{ term: "Slope", pl: "nachylenie", definition: "How steep a line is." }],
+  lesson: { v2: 2, sections: [sec("A" + n), sec("B" + n)], prereq: n > 1 ? [{ q: "Warm-up " + n + "?", options: ["1", "2", "3"], correct: 0, why: "x", link: "L1" }] : [], formulas: ["\\(m=\\frac{\\Delta y}{\\Delta x}\\)"],
+    exit: [{ q: "Exit?", options: ["a", "b", "c"], correct: 0, why: "y" }] } });
+const lekcja = (o, nr, pl) => ({ subjectId: A, kind: "lesson", order: o, title: "Lesson " + o, v: 2, quizCount: 0, createdAt: o, krotko: T("Short " + o, pl), dzial: { nr, pl: "Dział " + nr + " test", en: "Unit " + nr + " test" } });
+const G = { fn: "x^2", x: [0, 5], y: [0, 26], xt: [1, 2, 3, 4], yt: [10, 20], x0: 2, d: 4, opis: T("Parabola.", "Parabola.") };
+const mc = { q: T("Pick one.", "Wybierz."), options: ["\\(4\\)", "\\(2\\)", "\\(8\\)"], correct: 0, not: [null, T("Small.", "Mało."), T("Big.", "Dużo.")], why: T("Slope 4.", "Nachylenie 4.") };
+const ex = (g) => ({ k: "ex", t: T("Example", "Przykład"), kroki: [T("Step one.", "Krok jeden."), T("Step two.", "Krok dwa.")], wynik: T("Result.", "Wynik."), ...(g ? { g: { ...G, tryb: "kroki" }, hs: [1, 0] } : {}) });
+const karty = { format: "zdawalni-karty-teorii", v: 1, mid: "L2", zagadnienia: [
+  { id: "z1", zastepuje: [0], tytul: T("Main idea", "Główna myśl"), karty: [
+    { k: "co", ico: "bulb", t: T("What is it?", "Co to jest?"), p: T("It is a [[slope|Slope]].", "To [[nachylenie|Slope]]."), g: { ...G, tryb: "styczna", rysuj: true } },
+    { k: "poco", ico: "coin", t: T("Why?", "Po co?"), lista: [{ ico: "coin", ...T("Cost.", "Koszt.") }, { ico: "trend", ...T("Speed.", "Prędkość.") }], p: T("Change.", "Zmiana.") },
+    { k: "jak", ico: "trend", t: T("How?", "Jak?"), p: T("Move Q.", "Przesuwaj Q."), g: { ...G, tryb: "anim", h0: 2, tri: true } },
+    { k: "def", ico: "book", t: T("Definition", "Definicja"), wzor: "\\(f'(x)\\)", legenda: [{ kl: "rise", ...T("Rise.", "Wzrost.") }], dlaczego: T("Rise over run.", "Wzrost przez krok."), g: { ...G, tryb: "stoj", h: 1, tri: true } },
+    ex(true), ex(false),
+    { k: "zap", ico: "star", t: T("Remember", "Zapamiętaj"), lista: [T("One.", "Jeden."), T("Two.", "Dwa.")], blad: T("Mistake.", "Błąd.") }], sprawdz: mc },
+  { id: "z2", zastepuje: [1], tytul: T("Second idea", "Druga myśl"), karty: [
+    { k: "co", t: T("What?", "Co?"), p: T("Short.", "Krótko.") },
+    { k: "jak", t: T("Look", "Patrz"), p: T("Move the point.", "Przesuwaj punkt."), g: { ...G, tryb: "punkt", zakres: [0.5, 4.5], styczna: true, v: [0, 0.5] } },
+    ex(false)], sprawdz: mc }] };
+const docs = {
+  materials: { L1: lekcja(1, 1, "Funkcje test"), L2: { ...lekcja(2, 2, "Pochodna test"), karty: 1 }, L3: lekcja(3, 2, "Ekstrema test"), L4: lekcja(4, 3, "Całki test") },
+  materialContent: { L1: tresc(1), L2: tresc(2), L3: tresc(3), L4: tresc(4) },
+  materialSimple: { "L2~karty": karty },
+};
+const prog = { [UID]: { done: { L1: true }, lp: { L1: { stars: 2 } } } };
+const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify(prog), "bm-tk-lang": "en", "bm-prosto": "1" };
+const b = await chromium.launch();
+const open = async (o = {}) => {
+  const p = await page(b, { konto: o.konto || "platne", w: o.w || 390, h: 844, lang: o.lang || "pl", ls: { ...LS, ...(o.ls || {}) }, ctx: o.ctx || {} });
+  await p.goto(BASE + "index.html" + (o.q || "") + "#" + (o.hash || "/subject/" + A)); await p.waitForTimeout(o.wait || 2500); return p;
+};
+const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
+
+// 1. Ekran przedmiotu: „Teraz”, działy, bieżący otwarty, inne zwinięte z nazwami tematów
+{
+  const p = await open();
+  ok("nowy ekran przedmiotu (ścieżka działów)", await p.locator(".pp-kurs").count() === 1);
+  ok("karta „Teraz”: następna lekcja L2 i „Zacznij od teorii”", /Short 2|Pochodna test/.test(await p.locator(".pp-now h2").textContent()) && /Zacznij od teorii/.test(await p.locator(".pp-now .pp-cta").textContent()));
+  ok("trzy działy z nazwami z danych", (await p.locator(".pp-dz:not(.pp-mat) .pp-dz-t > b").allTextContents()).join("|") === "Dział 1 test|Dział 2 test|Dział 3 test");
+  const otw = await p.locator(".pp-dz").evaluateAll((d) => d.map((x) => x.open));
+  ok("otwarty tylko bieżący dział (2)", otw[1] === true && otw[0] === false && otw[2] === false, otw);
+  ok("zwinięty dział pokazuje tematy w jednej linijce", /Ekstrema test|Short 3/.test(await p.locator(".pp-dz").nth(1).textContent()) && /Całki test/.test(await p.locator(".pp-dz").nth(2).locator(".pp-dz-lista").textContent()));
+  ok("bieżąca lekcja ma dymek „Start”", await p.locator(".pp-node.pp-teraz .pp-bubble").count() === 1);
+  ok("jeden przycisk na wiersz ścieżki", await p.locator(".pp-dz[open] .pp-node").count() === await p.locator(".pp-dz[open] .pp-node .pp-wiersz").count());
+  ok("bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
+  // Ściąga: szukanie po polsku znajduje pojęcie
+  await p.locator(".pp-tabs .tab").nth(1).click(); await p.waitForTimeout(1500);
+  await p.locator(".pp-sc input").fill("nachylenie"); await p.waitForTimeout(700);
+  ok("Ściąga: „nachylenie” znajduje Slope", /Slope/.test(await p.locator(".pp-sc-wynik").textContent()));
+  ok("Ściąga: bez powtórzonych pojęć", await p.locator(".pp-sc-wynik .pp-poj").count() === 1, await p.locator(".pp-sc-wynik .pp-poj").count());
+  ok("ekran przedmiotu bez błędów w konsoli", !p.errors.length, p.errors);
+  await p.context().close();
+}
+// 2. Lekcja: etapy, teoria najpierw, „Przyda się…”, karty teorii, suwak, pojęcie w oknie, rozgrzewka po teorii
+{
+  const p = await open({ hash: "/material/L2" });
+  await p.waitForSelector(".pp-lnode", { timeout: 10000 }).catch(() => {});
+  ok("lekcja w nowym wyglądzie", await p.locator(".pp-lpath").count() === 1);
+  ok("ścieżka lekcji w trzech etapach", (await p.locator(".pp-etap").allTextContents()).map((t) => t.replace(/^\d/, "")).join("|").startsWith("Teoria"));
+  ok("„Przyda się z wcześniejszych lekcji” z lekcją 1", /Short 1|Funkcje test/.test(await p.locator(".pp-pre").textContent()));
+  ok("przycisk „Zacznij od teorii”", /Zacznij od teorii/.test(await p.locator(".pp-cta").textContent()));
+  await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+  ok("pierwsza karta to „What is it?” z wykresem", (await p.locator(".lp-card h2").textContent()) === "What is it?" && await p.locator(".lp-card .pp-wyk").count() === 1);
+  await p.locator(".pp-term").first().click(); await p.waitForTimeout(600);
+  ok("pojęcie otwiera definicję w oknie", /How steep a line is/.test(await p.locator("#layer").textContent()));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await p.locator(".pp-lang button", { hasText: "PL" }).click(); await p.waitForTimeout(400);
+  ok("przełącznik PL zmienia kartę", (await p.locator(".lp-card h2").textContent()) === "Co to jest?");
+  await p.locator(".pp-lang button", { hasText: "EN" }).click(); await p.waitForTimeout(300);
+  for (let i = 0; i < 2; i++) { await p.locator(".lp-cta").click(); await p.waitForTimeout(800); }
+  await p.waitForTimeout(3400);
+  ok("„How?”: animacja kończy na stycznej (nachylenie 4)", /tangent: slope 4/.test(await p.locator(".pp-odczyt").textContent()), await p.locator(".pp-odczyt").textContent());
+  await p.locator(".pp-suwak").fill("50"); await p.waitForTimeout(200);
+  ok("suwak: h = 1 → nachylenie siecznej 5", /h = 1\.00 → secant slope 5\.00/.test(await p.locator(".pp-odczyt").textContent()), await p.locator(".pp-odczyt").textContent());
+  ok("„Nie łapię” na karcie teorii (prostsze wyjaśnienie)", !(await p.locator(".lp-help").isHidden()));
+  ok("lekcja bez błędów w konsoli", !p.errors.length, p.errors);
+  // rozgrzewka po teorii: w talii przed treningiem, nie na początku
+  const kol = await p.evaluate(() => { const Z = window.ZD_APP, m = Z.S.materials.find((x) => x.id === "L2"); const d = window.ZD_PROSTO.talia(m, Z.S.content.L2); return d.bites.map((x) => x.kind + ":" + x.cards.filter((c) => /^w-/.test(c.id)).length); });
+  ok("rozgrzewka nie przed teorią, tylko w treningu", kol[0].startsWith("sec:0") && kol.some((x) => /^practice:[1-9]/.test(x)), kol);
+  await p.context().close();
+}
+// 3. Wyłącznik, konto bez dostępu, angielski interfejs, komputer
+{
+  const p = await open({ q: "?prosto=0" });
+  ok("?prosto=0: stary ekran przedmiotu", await p.locator(".pp-kurs").count() === 0 && await p.locator(".subj-tabs").count() === 1);
+  await p.context().close();
+  const bezNaz = JSON.parse(JSON.stringify(docs)); for (const m of Object.values(bezNaz.materials)) delete m.dzial;
+  const s1 = await open({ ls: { "bm-prosto": "" } });
+  ok("bez wyłącznika: lekcje z działami z paczki → nowy wygląd", await s1.locator(".pp-kurs").count() === 1);
+  await s1.context().close();
+  const s2 = await open({ ls: { "bm-prosto": "", "mock-docs": JSON.stringify(bezNaz) } });
+  ok("przed wgraniem paczki (lekcje bez działów) → stary wygląd", await s2.locator(".pp-kurs").count() === 0 && await s2.locator(".subj-tabs").count() === 1);
+  await s2.context().close();
+  const d = await open({ konto: "darmowe" });
+  ok("konto bez dostępu: „Lekcje są w pełnym dostępie”, nie „wszystko przerobione”", /pełnym dostępie/.test(await d.locator(".pp-now").textContent()));
+  await d.context().close();
+  const e = await open({ lang: "en" });
+  ok("EN: zakładki po angielsku", /Course/.test(await e.locator(".pp-tabs").textContent()) && /Cheat sheet/.test(await e.locator(".pp-tabs").textContent()));
+  ok("EN: „Start with theory”", /Start with theory/.test(await e.locator(".pp-now .pp-cta").textContent()));
+  await e.context().close();
+  const w = await open({ w: 1280 });
+  ok("komputer 1280 px: bez poziomego przewijania", await szer(w) <= 1280);
+  await w.context().close();
+}
+await b.close();
+console.log(`== przedmiot-prosto | ${tally.ok}/${tally.ok + tally.no} ✓${tally.ok} ✗${tally.no}`);
+process.exit(tally.no ? 1 : 0);
