@@ -223,7 +223,7 @@
     const na = (c, x, y) => { c.setAttribute("cx", sx(x)); c.setAttribute("cy", sy(y)); };
     const B = (t, cls) => h("b", { class: cls || null, text: t });
     // Nazwa funkcji i zmiennej w odczycie z podpisu osi y („C(q), zł” → C(q) i q); bez niej f(x) i x.
-    const fz = String(L(g.yl) || "").match(/^(\p{L}{1,3})\((\p{L})\)/u), fN = fz ? fz[0] : "f(x)", xN = fz ? fz[2] : "x";
+    const fz = String(L(g.yl) || "").match(/^(\p{L}{1,3})\((\p{L}{1,3})\)/u), fN = fz ? fz[0] : "f(x)", xN = fz ? fz[2] : "x";
     const styczna = (el, P1, f, x, dl = (X1 - X0) * 0.16) => { const y = f(x), m = pochodna(f, x); na(P1, x, y); prosta(el, x, y, m, x - dl, x + dl); return m; };
     let set = () => [], ruch = RUCH[g.tryb] ? g.v || RUCH[g.tryb] : null; // g.v: [start, koniec] animacji (0–1), np. zatrzymanie na szczycie
     if (SIECZNA.has(g.tryb)) {
