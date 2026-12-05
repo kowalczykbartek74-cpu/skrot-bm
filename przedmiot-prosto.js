@@ -212,7 +212,9 @@
     for (const dd of g.dodatkowe || []) linie.append(sv("path", { d: sciezka(wzor(dd.fn)), class: "pp-dod pp-dod-" + (dd.styl || "przerywana") }));
     for (const p of g.punkty || []) {
       znaki.append(sv("circle", { cx: sx(p.x), cy: sy(p.y), r: 5.5, class: "pp-znak" + (p.pusty ? " pusty" : "") }));
-      if (p.tekst) znaki.append(tx({ x: sx(p.x) + 8, y: sy(p.y) - 8, class: "pp-lab" }, L(p.tekst)));
+      // p.poz: "l" podpis po lewej, "d" pod punktem (gdy dwa punkty są blisko siebie)
+      const pl = /l/.test(p.poz || ""), pd = /d/.test(p.poz || "");
+      if (p.tekst) znaki.append(tx({ x: sx(p.x) + (pl ? -8 : 8), y: sy(p.y) + (pd ? 18 : -8), class: "pp-lab", "text-anchor": pl ? "end" : null }, L(p.tekst)));
     }
     const prosta = (el, x0, y0, m, a = X0, b = X1) => { el.setAttribute("x1", sx(a)); el.setAttribute("y1", sy(y0 + m * (a - x0))); el.setAttribute("x2", sx(b)); el.setAttribute("y2", sy(y0 + m * (b - x0))); };
     const odc = (el, a, b, c, e) => { el.setAttribute("x1", sx(a)); el.setAttribute("y1", sy(b)); el.setAttribute("x2", sx(c)); el.setAttribute("y2", sy(e)); };
