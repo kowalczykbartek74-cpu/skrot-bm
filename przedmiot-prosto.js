@@ -380,7 +380,7 @@
     let set = () => [];
     if (g.tryb === "proces") {
       const K = g.kroki, n = K.length, pir = g.uklad === "piramida";
-      const li = K.map((k, i) => h("li", { class: "pp-krok" + (k.kl ? " pp-k-" + k.kl : ""), style: pir ? `--w:${100 - (i * 46) / Math.max(1, n - 1)}%` : null },
+      const li = K.map((k, i) => h("li", { class: "pp-krok" + (k.kl ? " pp-k-" + k.kl : ""), style: pir ? `--w:${92 - (i * 42) / Math.max(1, n - 1)}%` : null },
         h("span", { class: "pp-nr", text: k.kiedy ? L(k.kiedy) : String(i + 1) }),
         h("span", { class: "pp-kt" }, h("b", { text: L(k.t) }), k.w ? h("span", { class: "pp-kw", text: L(k.w) }) : null)));
       el.append(...(chip ? [chip] : []), h("ol", { class: "pp-kroki" }, pir ? [...li].reverse() : li));
