@@ -63,3 +63,33 @@ test("walidator: rytm, części lekcji, pojęcia, nachylenie, płeć, odpowiedzi
   const e = waliduj(d, lekcja).join("\n");
   for (const rx of [/rytmie co, jak, ex/, /część 0 jest już/, /część lekcji 1 nie ma/, /pojęcia „Curve”/, /d = 5/, /zależna od płci/, /pozycji 0/]) assert.match(e, rx);
 });
+
+// Schematy dla przedmiotów bez wzorów (5.12.2026): proces, porównanie, drzewo, macierz 2×2 i definicja słowna.
+const schematy = () => {
+  const d = wzorDoc(), z = d.zagadnienia;
+  z[0].karty[0].g = { tryb: "proces", kroki: [{ kl: "run", t: T("Who"), w: T("a driver") }, { t: T("What"), d: T("Do this.") }], przypadek: T("A case"), opis: T("Steps.") };
+  z[0].karty[2].g = { tryb: "porownanie", kolumny: [T("A"), T("B")], wiersze: [{ t: T("Row"), w: [T("a"), T("b")] }, { t: T("Row 2"), w: [T("c"), T("d")] }], przypadek: T("Case"), cel: 1, opis: T("Compare.") };
+  z[0].karty[3] = { k: "def", t: T("Definition"), regula: [{ kl: "run", ...T("If this,") }, { kl: "rise", ...T("then that.") }], legenda: [T("Part.")], dlaczego: T("Because.") };
+  z[0].karty[4].g = { tryb: "drzewo", pytania: [{ q: T("First?"), wyjscie: "tak", wynik: T("Leaf A") }, { q: T("Second?"), wyjscie: "tak", wynik: T("Leaf B") }], koniec: T("Leaf C"), przypadek: T("Case"), odpowiedzi: ["nie", "tak"], opis: T("Tree.") };
+  z[0].karty[4].hs = [0.5, 1];
+  z[1].karty[1].g = { tryb: "macierz", osie: { x: T("Interest"), y: T("Power") }, cwiartki: [T("a"), T("b"), T("c"), T("d")].map((t) => ({ t })), droga: [[0.2, 0.2], [0.9, 0.9]], opis: T("Grid.") };
+  return d;
+};
+test("schematy: poprawne przechodzą, także na „Jak to działa?” i w przykładzie", () => {
+  assert.deepEqual([...waliduj(schematy(), lekcja)], []);
+});
+test("schematy: złe pola są zgłaszane", () => {
+  const d = schematy(), z = d.zagadnienia;
+  z[0].karty[2].g.wiersze[0].w.pop();             // porównanie: za mało komórek
+  z[0].karty[2].g.cel = 5;                          // przypadek do nieistniejącej kolumny
+  z[0].karty[4].g.odpowiedzi = ["tak", "nie"];      // drzewo: odpowiedź po wyjściu
+  z[1].karty[1].g.droga = [[0.2, 1.4]];             // macierz: poza 0–1 i za krótka
+  z[0].karty[0].g.kroki = [z[0].karty[0].g.kroki[0]];// proces: jeden krok
+  z[0].karty[3].regula[0].kl = "zielony";
+  const e = waliduj(d, lekcja).join("\n");
+  for (const rx of [/w musi mieć tyle pól/, /cel \(numer kolumny/, /odpowiedzi muszą prowadzić/, /droga to co najmniej/, /kroki musi mieć 2–6/, /kl to rise, run albo lim/]) assert.match(e, rx);
+});
+test("definicja bez wzoru i bez reguły → błąd", () => {
+  const d = schematy(); delete d.zagadnienia[0].karty[3].regula;
+  assert.match(waliduj(d, lekcja).join("\n"), /brak wzoru .* albo reguły słownej/);
+});

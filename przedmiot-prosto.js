@@ -995,6 +995,6 @@
   // ---------- rejestracja karty „tk” w odtwarzaczu ----------
   function rejestruj() { const R = P().LPR; if (R && !R.tk) R.tk = tk; return !!R; }
   if (!rejestruj() && typeof addEventListener === "function") addEventListener("DOMContentLoaded", rejestruj);
-  window.ZD_PROSTO = { on, przedmiot, lekcja, otworz, talia, wzor, waliduj, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
+  window.ZD_PROSTO = { on, przedmiot, lekcja, otworz, talia, wzor, waliduj, schemat, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
   try { const Z = window.ZD_APP; if (Z?.render && on(Z.S?.route?.sid || Z.S?.route?.id)) Z.render(); } catch {}
 })();

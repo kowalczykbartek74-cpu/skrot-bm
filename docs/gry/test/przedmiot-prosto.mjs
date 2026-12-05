@@ -26,10 +26,28 @@ const karty = { format: "zdawalni-karty-teorii", v: 1, mid: "L2", zagadnienia: [
     { k: "co", t: T("What?", "Co?"), p: T("Short.", "Krótko.") },
     { k: "jak", t: T("Look", "Patrz"), p: T("Move the point.", "Przesuwaj punkt."), g: { ...G, tryb: "punkt", zakres: [0.5, 4.5], styczna: true, v: [0, 0.5] } },
     ex(false)], sprawdz: mc }] };
+// Schematy (5.12.2026): lekcja L3 bez wzorów – proces, porównanie, definicja słowna, drzewo, macierz.
+const S = {
+  proces: { tryb: "proces", przypadek: T("A driver", "Kierowca"), kroki: [{ kl: "run", t: T("Hypothesis", "Hipoteza"), w: T("a driver", "kierowca") }, { kl: "rise", t: T("Disposition", "Dyspozycja"), w: T("max 50", "max 50") }, { kl: "lim", t: T("Sanction", "Sankcja"), w: T("a fine", "mandat") }], opis: T("Norm.", "Norma.") },
+  por: { tryb: "porownanie", kolumny: [T("Mandatory", "Bezwzględna"), T("Dispositive", "Względna")], wiersze: [{ t: T("Change?", "Zmiana?"), w: [T("no", "nie"), T("yes", "tak")] }, { t: T("Example", "Przykład"), w: [T("notary", "notariusz"), T("place of payment", "miejsce zapłaty")] }], przypadek: T("Delivery clause", "Klauzula o dostawie"), cel: 1, opis: T("Compare.", "Porównanie.") },
+  drzewo: { tryb: "drzewo", przypadek: T("Carriage claim", "Roszczenie z przewozu"), pytania: [{ q: T("Different rank?", "Różna ranga?"), wyjscie: "tak", wynik: T("lex superior", "lex superior") }, { q: T("Special rule?", "Przepis szczególny?"), wyjscie: "tak", wynik: T("lex specialis", "lex specialis") }], koniec: T("lex posterior", "lex posterior"), odpowiedzi: ["nie", "tak"], opis: T("Tree.", "Drzewo.") },
+  mac: { tryb: "macierz", przypadek: T("Residents", "Mieszkańcy"), osie: { x: T("Interest", "Zainteresowanie"), y: T("Power", "Wpływ") }, cwiartki: [T("Monitor", "Obserwuj"), T("Keep informed", "Informuj"), T("Keep satisfied", "Dbaj"), T("Manage closely", "Zarządzaj blisko")].map((t) => ({ t })), droga: [[0.7, 0.15], [0.9, 0.9]], opis: T("Grid.", "Siatka.") },
+};
+const exS = (g) => ({ k: "ex", t: T("Example", "Przykład"), kroki: [T("Step one.", "Krok jeden."), T("Step two.", "Krok dwa.")], wynik: T("Result.", "Wynik."), g, hs: [0.5, 1] });
+const kartyS = { format: "zdawalni-karty-teorii", v: 1, mid: "L3", zagadnienia: [
+  { id: "z1", zastepuje: [0], tytul: T("Norm", "Norma"), karty: [
+    { k: "co", ico: "bulb", t: T("What is a norm?", "Co to jest norma?"), p: T("A rule.", "Reguła."), g: { ...S.proces, rysuj: true } },
+    { k: "poco", ico: "coin", t: T("Why?", "Po co?"), lista: [T("Contracts.", "Umowy."), T("Risk.", "Ryzyko.")], p: T("Rules.", "Reguły.") },
+    { k: "jak", ico: "play", t: T("How?", "Jak?"), p: T("Compare.", "Porównaj."), g: S.por },
+    { k: "def", ico: "book", t: T("Definition", "Definicja"), regula: [{ kl: "run", ...T("If this,", "Jeżeli to,") }, { kl: "rise", ...T("then that.", "to tamto.") }], legenda: [{ kl: "run", ...T("Hypothesis.", "Hipoteza.") }], dlaczego: T("Because.", "Bo tak.") },
+    exS(S.drzewo), exS(S.mac),
+    { k: "zap", ico: "star", t: T("Remember", "Zapamiętaj"), lista: [T("One.", "Jeden."), T("Two.", "Dwa.")], blad: T("Mistake.", "Błąd.") }], sprawdz: mc },
+  { id: "z2", zastepuje: [1], tytul: T("Tree", "Drzewo"), karty: [
+    { k: "co", t: T("What?", "Co?"), p: T("Short.", "Krótko.") }, { k: "jak", t: T("Look", "Patrz"), p: T("Walk down.", "Idź w dół."), g: S.drzewo }, exS(S.mac)], sprawdz: mc }] };
 const docs = {
-  materials: { L1: lekcja(1, 1, "Funkcje test"), L2: { ...lekcja(2, 2, "Pochodna test"), karty: 1 }, L3: lekcja(3, 2, "Ekstrema test"), L4: lekcja(4, 3, "Całki test") },
+  materials: { L1: lekcja(1, 1, "Funkcje test"), L2: { ...lekcja(2, 2, "Pochodna test"), karty: 1 }, L3: { ...lekcja(3, 2, "Ekstrema test"), karty: 1 }, L4: lekcja(4, 3, "Całki test") },
   materialContent: { L1: tresc(1), L2: tresc(2), L3: tresc(3), L4: tresc(4) },
-  materialSimple: { "L2~karty": karty },
+  materialSimple: { "L2~karty": karty, "L3~karty": kartyS },
 };
 const prog = { [UID]: { done: { L1: true }, lp: { L1: { stars: 2 } } } };
 const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify(prog), "bm-tk-lang": "en", "bm-prosto": "1" };
@@ -86,6 +104,34 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   // rozgrzewka po teorii: w talii przed treningiem, nie na początku
   const kol = await p.evaluate(() => { const Z = window.ZD_APP, m = Z.S.materials.find((x) => x.id === "L2"); const d = window.ZD_PROSTO.talia(m, Z.S.content.L2); return d.bites.map((x) => x.kind + ":" + x.cards.filter((c) => /^w-/.test(c.id)).length); });
   ok("rozgrzewka nie przed teorią, tylko w treningu", kol[0].startsWith("sec:0") && kol.some((x) => /^practice:[1-9]/.test(x)), kol);
+  await p.context().close();
+}
+// 2b. Schematy: walidator bez uwag, „Co to jest?” w stanie końcowym, „Jak to działa?” prowadzi przypadek, suwak cofa
+{
+  const p = await open({ hash: "/material/L3", ls: { "bm-tk-lang": "pl" } });
+  ok("schematy: karty L3 bez uwag walidatora", (await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS)).length === 0, await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS));
+  await p.waitForSelector(".pp-cta", { timeout: 10000 }).catch(() => {});
+  await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+  ok("proces na „Co to jest?”: wszystkie kroki zapalone, kolory kroków", await p.locator(".lp-card .pp-krok.on").count() === 3 && await p.locator(".lp-card .pp-k-rise").count() === 1);
+  for (let i = 0; i < 2; i++) { await p.locator(".lp-cta").click(); await p.waitForTimeout(800); }
+  await p.waitForTimeout(3400);
+  ok("porównanie: przypadek trafia do kolumny „Względna”", /→ Względna/.test(await p.locator(".pp-celk").textContent()) && await p.locator(".pp-traf").count() === 3);
+  await p.locator(".pp-suwak").fill("0"); await p.waitForTimeout(200);
+  ok("porównanie: suwak na 0 chowa wiersze i przypadek", await p.locator(".pp-por-r.on").count() === 0 && (await p.locator(".pp-celk").textContent()) === "");
+  await p.locator(".lp-cta").click(); await p.waitForTimeout(800);
+  ok("definicja słowna: dwie części w kolorach", await p.locator(".pp-regula .pp-r-run").count() === 1 && await p.locator(".pp-regula .pp-r-rise").count() === 1);
+  ok("schematy bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
+  const r = await p.evaluate((S) => {
+    const out = {}, Z = window.ZD_PROSTO;
+    const d = Z.schemat(S.drzewo); document.body.append(d.el); out.drzewo = [d.set(1).map((x) => x.textContent ?? x).join(""), d.el.querySelectorAll(".pp-pyt.on").length, d.el.querySelector(".pp-traf .pp-q")?.textContent];
+    d.set(0.34); out.drzewo1 = d.el.querySelector(".pp-odp").textContent;
+    const m = Z.schemat(S.mac); document.body.append(m.el); out.mac0 = m.set(0).map((x) => x.textContent ?? x).join(""); out.mac1 = m.set(1).map((x) => x.textContent ?? x).join("");
+    return out;
+  }, S);
+  ok("drzewo: przypadek dochodzi do lex specialis przez 2 pytania", /lex specialis/.test(r.drzewo[0]) && r.drzewo[1] === 2 && r.drzewo[2] === "Przepis szczególny?", r);
+  ok("drzewo: po pierwszym kroku odpowiedź „nie”", r.drzewo1 === "nie", r);
+  ok("macierz: start w „Informuj”, koniec w „Zarządzaj blisko”", /Informuj/.test(r.mac0) && /Zarządzaj blisko/.test(r.mac1), r);
+  ok("schematy bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
 // 3. Wyłącznik, konto bez dostępu, angielski interfejs, komputer
