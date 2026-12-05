@@ -158,6 +158,9 @@
   // Tryby wykresu: sieczna → styczna (pochodna) i osiem trybów z suwakiem do całej Analizy. RUCH = [start, koniec] animacji (0–1).
   const SIECZNA = new Set(["styczna", "stoj", "kroki", "anim"]);
   const RUCH = { anim: [1, 0], punkt: [0, 1], ciag: [0, 1], granica: [1, 0], asymptota: [0, 1], pole: [0, 1], rodzina: [0, 1], przekroj: [0, 1] };
+  // Schematy dla przedmiotów bez wzorów (prawo, zarządzanie, OWI, ZZL…): suwak 0–1 prowadzi przypadek przez schemat.
+  const SCHEMATY = { proces: [0, 1], porownanie: [0, 1], drzewo: [0, 1], macierz: [0, 1] };
+  Object.assign(RUCH, SCHEMATY);
   const TRYBY = new Set([...SIECZNA, ...Object.keys(RUCH), "statyczny"]);
   const zmienne = (g) => (g.tryb === "przekroj" ? "xy" : g.tryb === "ciag" ? "n" : "x");
   const fnOf = (g) => g._f || (g._f = wzor(g.fn, zmienne(g)));
@@ -173,6 +176,7 @@
   const sv = (tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) if (v != null) e.setAttribute(k, v); return e; };
   const tx = (at, t) => { const e = sv("text", at); e.textContent = t; return e; };
   function wykres(g, opt = {}) {
+    if (SCHEMATY[g.tryb]) return schemat(g);
     const F = fnOf(g), zm = zmienne(g), f1 = zm === "x" ? (x) => F(x) : null;
     const W = 340, H = opt.niski ? 172 : 214, pl = 38, pr = 10, pt = 10, pb = 30;
     const [X0, X1] = g.x, [Y0, Y1] = g.y, span = Y1 - Y0;
@@ -359,6 +363,72 @@
     return { el: svg, set, ruch };
   }
 
+  // ---------- schematy (ten sam interfejs co wykres(): { el, set(v 0–1) → odczyt, ruch }) ----------
+  // proces: kroki po kolei (uklad: pion | os | piramida), przypadek dostaje wartość w każdym kroku;
+  // porownanie: wiersz po wierszu, na końcu przypadek trafia do kolumny `cel`;
+  // drzewo: pytania tak/nie, przypadek odpowiada (`odpowiedzi`) i dochodzi do wyniku;
+  // macierz: 2×2, przypadek idzie `droga` ([x, y] 0–1), świeci ćwiartka, w której jest.
+  const TN = { tak: { en: "yes", pl: "tak" }, nie: { en: "no", pl: "nie" } };
+  const krok = (v, n) => Math.max(0, Math.min(n, Math.round(v * n)));
+  // Gdzie kończy się ścieżka przypadku w drzewie: indeks pytania z wyjściem albo pytania.length (koniec).
+  const drzewoKoniec = (g) => { const i = g.pytania.findIndex((q, k) => g.odpowiedzi[k] === q.wyjscie); return i < 0 ? g.pytania.length : i; };
+  function schemat(g) {
+    const el = h("div", { class: "pp-sch pp-s-" + g.tryb + (g.uklad ? " pp-u-" + g.uklad : ""), role: "img", "aria-label": L(g.opis) });
+    const chip = g.przypadek ? h("span", { class: "pp-tok" }, ico("search"), h("span", { text: L(g.przypadek) })) : null;
+    let set = () => [];
+    if (g.tryb === "proces") {
+      const K = g.kroki, n = K.length, pir = g.uklad === "piramida";
+      const li = K.map((k, i) => h("li", { class: "pp-krok" + (k.kl ? " pp-k-" + k.kl : ""), style: pir ? `--w:${100 - (i * 46) / Math.max(1, n - 1)}%` : null },
+        h("span", { class: "pp-nr", text: k.kiedy ? L(k.kiedy) : String(i + 1) }),
+        h("span", { class: "pp-kt" }, h("b", { text: L(k.t) }), k.w ? h("span", { class: "pp-kw", text: L(k.w) }) : null)));
+      el.append(...(chip ? [chip] : []), h("ol", { class: "pp-kroki" }, pir ? [...li].reverse() : li));
+      set = (v) => {
+        const k = krok(v, n);
+        li.forEach((x, i) => { x.classList.toggle("on", i < k); x.classList.toggle("teraz", i === k - 1); });
+        return k ? [h("span", { class: "pp-h", text: `${k}/${n} ` }), L(K[k - 1].d || K[k - 1].t)] : [h("span", { class: "pp-h", text: `0/${n}` })];
+      };
+    } else if (g.tryb === "porownanie") {
+      // Siatka zamiast tabeli: nazwa wiersza nad komórkami, więc kolumny mają całą szerokość telefonu.
+      const C = g.kolumny, R = g.wiersze, n = R.length + (chip ? 1 : 0), kol = `repeat(${C.length}, minmax(0, 1fr))`;
+      const wiersz = (cls, kom) => h("div", { class: cls, style: `grid-template-columns:${kol}` }, kom);
+      const rz = R.map((r) => h("div", { class: "pp-por-r", role: "row" }, h("span", { class: "pp-por-t", role: "rowheader", text: L(r.t) }), wiersz("pp-por-c", r.w.map((c, j) => h("span", { role: "cell", "data-k": j, text: L(c) })))));
+      el.append(h("div", { class: "pp-por", role: "table" }, wiersz("pp-por-h", C.map((c, j) => h("b", { role: "columnheader", "data-k": j, text: L(c) }))), rz),
+        ...(chip ? [h("div", { class: "pp-cel" }, chip, h("span", { class: "pp-celk" }))] : []));
+      set = (v) => {
+        const k = krok(v, n), traf = chip && k === n;
+        rz.forEach((x, i) => x.classList.toggle("on", i < k));
+        el.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("pp-traf", traf && Number(x.dataset.k) === g.cel));
+        if (chip) el.querySelector(".pp-celk").textContent = traf ? "→ " + L(C[g.cel]) : "";
+        return traf ? [h("b", { text: L(C[g.cel]) }), g.dlaczego ? " · " + L(g.dlaczego) : ""] : k ? [h("b", { text: L(R[k - 1].t) })] : [];
+      };
+    } else if (g.tryb === "drzewo") {
+      const Q = g.pytania, m = drzewoKoniec(g), n = Math.min(m + 1, Q.length) + 1;
+      const wezly = Q.map((q, i) => h("li", { class: "pp-pyt" }, h("span", { class: "pp-q", text: L(q.q) }),
+        h("span", { class: "pp-odp" }), h("span", { class: "pp-wyj" }, h("i", { text: L(TN[q.wyjscie]) + " →" }), " " + L(q.wynik))));
+      const koniec = h("li", { class: "pp-pyt pp-kon" }, h("span", { class: "pp-wyj" }, h("i", { text: L(TN[Q[Q.length - 1].wyjscie === "tak" ? "nie" : "tak"]) + " →" }), " " + L(g.koniec)));
+      el.append(...(chip ? [chip] : []), h("ol", { class: "pp-drzewo" }, wezly, koniec));
+      set = (v) => {
+        const k = krok(v, n), doszedl = k === n;
+        wezly.forEach((x, i) => { const byl = i < k && i <= m && i < Q.length; x.classList.toggle("on", byl); x.querySelector(".pp-odp").textContent = byl ? L(TN[g.odpowiedzi[i]]) : ""; x.classList.toggle("pp-traf", doszedl && i === m); });
+        koniec.classList.toggle("pp-traf", doszedl && m === Q.length);
+        if (doszedl) return [h("b", { text: "→ " + L(m === Q.length ? g.koniec : Q[m].wynik) })];
+        return k ? [L(Q[k - 1].q) + " ", h("b", { text: L(TN[g.odpowiedzi[k - 1]]) })] : [];
+      };
+    } else if (g.tryb === "macierz") {
+      const C = g.cwiartki, D = g.droga, kom = [2, 3, 0, 1].map((q) => h("div", { class: "pp-cw", "data-q": q }, h("b", { text: L(C[q].t) })));
+      const tok = h("span", { class: "pp-mtok", "aria-hidden": "true" }), siatka = h("div", { class: "pp-mac" }, kom, tok);
+      el.append(...(chip ? [chip] : []), h("div", { class: "pp-macw" }, h("span", { class: "pp-osy", text: L(g.osie.y) + " →" }), siatka, h("span", { class: "pp-osx", text: L(g.osie.x) + " →" })));
+      set = (v) => {
+        const t = Math.max(0, Math.min(1, v)) * (D.length - 1), i = Math.min(D.length - 2, Math.floor(t)), f = t - i;
+        const x = D[i][0] + (D[i + 1][0] - D[i][0]) * f, y = D[i][1] + (D[i + 1][1] - D[i][1]) * f, q = (y >= 0.5 ? 2 : 0) + (x >= 0.5 ? 1 : 0);
+        tok.style.left = x * 100 + "%"; tok.style.top = (1 - y) * 100 + "%";
+        kom.forEach((c) => c.classList.toggle("on", Number(c.dataset.q) === q));
+        return [h("b", { text: L(C[q].t) }), C[q].d ? " · " + L(C[q].d) : ""];
+      };
+    }
+    return { el, set, ruch: g.v || [0, 1] };
+  }
+
   // ---------- walidator formatu „zdawalni-karty-teorii” v1 (Panel AI → „Paczka kart teorii” i scripts/karty-sprawdz.mjs) ----------
   // Rytm (decyzja D4, 4.12.2026): pierwsze zagadnienie lekcji pełne, kolejne krótkie; każda część lekcji w dokładnie jednym zagadnieniu.
   const RYTM = { glowny: ["co", "poco", "jak", "def", "ex", "ex", "zap"], krotki: ["co", "jak", "ex"] };
@@ -385,6 +455,7 @@
     };
     const wykresOk = (g, gdzie, rodzaj, hs) => {
       if (!TRYBY.has(g?.tryb)) { e.push(`${gdzie}: nieznany tryb „${g?.tryb}”`); return; }
+      if (SCHEMATY[g.tryb]) { schematOk(g, gdzie, rodzaj, hs); return; }
       let F; try { F = wzor(g.fn, zmienne(g)); } catch (x) { e.push(`${gdzie}: ${x.message}`); return; }
       if (!Array.isArray(g.x) || g.x.length !== 2 || !(g.x[0] < g.x[1]) || !Array.isArray(g.y) || g.y.length !== 2 || !(g.y[0] < g.y[1])) { e.push(`${gdzie}: x i y muszą być [od, do]`); return; }
       if (!g.opis?.en || !g.opis?.pl) e.push(`${gdzie}: brak opisu wykresu en/pl (dla czytników ekranu)`);
@@ -419,6 +490,35 @@
         if (SIECZNA.has(g.tryb) && g.tryb !== "kroki") e.push(`${gdzie}: w przykładzie sieczna ma tryb „kroki”`);
       }
     };
+    // Schematy: krótkie napisy (mieszczą się na telefonie), przypadek prowadzony do końca, w przykładzie hs 0–1.
+    const schematOk = (g, gdzie, rodzaj, hs) => {
+      if (!g.opis?.en || !g.opis?.pl) e.push(`${gdzie}: brak opisu schematu en/pl (dla czytników ekranu)`);
+      if (g.przypadek) dwa(g.przypadek, `${gdzie}.przypadek`, 12);
+      const lista = (a, od, doo, co) => { if (!Array.isArray(a) || a.length < od || a.length > doo) { e.push(`${gdzie}: ${co} musi mieć ${od}–${doo} pozycji`); return false; } return true; };
+      if (g.tryb === "proces" && lista(g.kroki, 2, 6, "kroki")) {
+        if (g.uklad && !["pion", "os", "piramida"].includes(g.uklad)) e.push(`${gdzie}: uklad to pion, os albo piramida`);
+        g.kroki.forEach((k, i) => { if (k.kl && !["rise", "run", "lim"].includes(k.kl)) e.push(`${gdzie}.krok ${i + 1}: kl to rise, run albo lim`); dwa(k.t, `${gdzie}.krok ${i + 1}.t`, 6); if (k.w) dwa(k.w, `${gdzie}.krok ${i + 1}.w`, 10); if (k.d) dwa(k.d, `${gdzie}.krok ${i + 1}.d`, 16); if (k.kiedy) dwa(k.kiedy, `${gdzie}.krok ${i + 1}.kiedy`, 2); if (g.uklad === "os" && !k.kiedy) e.push(`${gdzie}.krok ${i + 1}: oś czasu wymaga kiedy`); });
+      }
+      if (g.tryb === "porownanie" && lista(g.kolumny, 2, 3, "kolumny") && lista(g.wiersze, 2, 5, "wiersze")) {
+        g.kolumny.forEach((c, j) => dwa(c, `${gdzie}.kolumna ${j + 1}`, 4));
+        g.wiersze.forEach((r, i) => { dwa(r.t, `${gdzie}.wiersz ${i + 1}.t`, 4); if (!Array.isArray(r.w) || r.w.length !== g.kolumny.length) e.push(`${gdzie}.wiersz ${i + 1}: w musi mieć tyle pól, ile kolumn`); else r.w.forEach((c, j) => dwa(c, `${gdzie}.wiersz ${i + 1}.w ${j + 1}`, 8)); });
+        if (g.przypadek && !(Number.isInteger(g.cel) && g.cel >= 0 && g.cel < g.kolumny.length)) e.push(`${gdzie}: przypadek wymaga cel (numer kolumny od 0)`);
+        if (g.dlaczego) dwa(g.dlaczego, `${gdzie}.dlaczego`, 14);
+      }
+      if (g.tryb === "drzewo" && lista(g.pytania, 1, 4, "pytania")) {
+        g.pytania.forEach((q, i) => { dwa(q.q, `${gdzie}.pytanie ${i + 1}.q`, 10); dwa(q.wynik, `${gdzie}.pytanie ${i + 1}.wynik`, 6); if (!TN[q.wyjscie]) e.push(`${gdzie}.pytanie ${i + 1}: wyjscie to "tak" albo "nie"`); });
+        dwa(g.koniec, `${gdzie}.koniec`, 6);
+        if (!g.przypadek || !Array.isArray(g.odpowiedzi) || g.odpowiedzi.some((o) => !TN[o])) e.push(`${gdzie}: drzewo wymaga przypadek i odpowiedzi ("tak"/"nie")`);
+        else if (g.odpowiedzi.length !== Math.min(drzewoKoniec(g) + 1, g.pytania.length)) e.push(`${gdzie}: odpowiedzi muszą prowadzić dokładnie do wyniku (bez nadmiarowych)`);
+      }
+      if (g.tryb === "macierz") {
+        if (!g.osie?.x || !g.osie?.y) e.push(`${gdzie}: brak osie {x, y}`); else { dwa(g.osie.x, `${gdzie}.osie.x`, 4); dwa(g.osie.y, `${gdzie}.osie.y`, 4); }
+        if (lista(g.cwiartki, 4, 4, "cwiartki")) g.cwiartki.forEach((c, i) => { dwa(c.t, `${gdzie}.cwiartka ${i + 1}.t`, 4); if (c.d) dwa(c.d, `${gdzie}.cwiartka ${i + 1}.d`, 10); });
+        if (!Array.isArray(g.droga) || g.droga.length < 2 || g.droga.some((p) => !Array.isArray(p) || p.length !== 2 || p.some((x) => !(x >= 0 && x <= 1)))) e.push(`${gdzie}: droga to co najmniej 2 punkty [x, y] z liczbami 0–1`);
+      }
+      if (g.v != null && !(Array.isArray(g.v) && g.v.length === 2 && g.v.every((x) => x >= 0 && x <= 1))) e.push(`${gdzie}: v musi być [start, koniec] z liczbami od 0 do 1`);
+      if (rodzaj === "ex" && (!Array.isArray(hs) || hs.some((v) => !(v >= 0 && v <= 1)))) e.push(`${gdzie}: przykład ze schematem musi mieć hs (liczby 0–1 na każdy krok)`);
+    };
     // Znak sterujący w tekście = zepsuty wzór: w JSON pojedynczy „\\f”, „\\t”, „\\n”, „\\b”, „\\r” (\\frac, \\times, \\neq, \\beta, \\right) staje się znakiem.
     const sterujace = (v, gdzie) => { if (typeof v === "string") { if (/[\u0000-\u001f]/.test(v)) e.push(`${gdzie}: znak sterujący w tekście (zepsuty \\frac, \\times, \\neq, \\right…?)`); } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) sterujace(x, gdzie + "." + k); };
     sterujace(doc.zagadnienia, "zagadnienia");
@@ -450,7 +550,8 @@
         }
         if (k.k === "zap") { if (k.blad) dwa(k.blad, `${gk}.blad`, 40); else e.push(`${gk}: brak typowego błędu (blad)`); }
         if (k.k === "def") {
-          if (!/\\\(/.test(k.wzor || "")) e.push(`${gk}: brak wzoru \\( \\)`);
+          if (Array.isArray(k.regula)) { if (!k.regula.length) e.push(`${gk}: pusta regula`); k.regula.forEach((r, i) => { dwa(r, `${gk}.regula ${i + 1}`, 20); if (r?.kl && !["rise", "run", "lim"].includes(r.kl)) e.push(`${gk}.regula ${i + 1}: kl to rise, run albo lim`); }); }
+          else if (!/\\\(/.test(k.wzor || "")) e.push(`${gk}: brak wzoru \\( \\) albo reguły słownej (regula)`);
           if (!Array.isArray(k.legenda) || !k.legenda.length || k.legenda.length > 4) e.push(`${gk}: legenda musi mieć 1–4 pozycje`);
           (k.legenda || []).forEach((it, i) => dwa(it, `${gk}.legenda ${i + 1}`, 30));
           dwa(k.dlaczego, `${gk}.dlaczego`, 60);
@@ -496,7 +597,8 @@
   }
   const ETYK = { anim: { en: "Move point Q", pl: "Przesuwaj punkt Q" }, punkt: { en: "Move the point", pl: "Przesuwaj punkt" }, ciag: { en: "Number of terms n", pl: "Liczba wyrazów n" },
     granica: { en: "Bring x closer to x₀", pl: "Zbliżaj x do x₀" }, asymptota: { en: "Move the point", pl: "Przesuwaj punkt" }, pole: { en: "Number of rectangles", pl: "Liczba prostokątów" },
-    poleDo: { en: "Upper limit", pl: "Górna granica" }, rodzina: { en: "Constant C", pl: "Stała C" }, przekroj: { en: "Value of y", pl: "Wartość y" } };
+    poleDo: { en: "Upper limit", pl: "Górna granica" }, rodzina: { en: "Constant C", pl: "Stała C" }, przekroj: { en: "Value of y", pl: "Wartość y" },
+    proces: { en: "Step by step", pl: "Krok po kroku" }, porownanie: { en: "Row by row", pl: "Wiersz po wierszu" }, drzewo: { en: "Question by question", pl: "Pytanie po pytaniu" }, macierz: { en: "Move the case", pl: "Przesuwaj przypadek" } };
   const etykieta = (g) => (g.tryb === "przekroj" && g.ynazwa ? { en: "Value of " + g.ynazwa, pl: "Wartość " + g.ynazwa } : g.tryb === "pole" && g.doNieskon ? ETYK.poleDo : ETYK[g.tryb]);
   const parametr = (g, v) => (SIECZNA.has(g.tryb) ? (g.h0 || 2) * v : v);
   // Karta „Jak to działa?”: wykres z suwakiem i przyciskiem „Odtwórz”; sam rusza raz po wejściu (bez ruchu przy ograniczonych animacjach).
@@ -556,7 +658,7 @@
     if (d.k === "ex") { const x = kartaEx(card, ctx); return { el: [head, ...x.el], cta: x.cta }; }
     if (d.k === "poco") return { el: [head, h("ul", { class: "pp-uzycia" }, d.lista.map((it) => h("li", {}, h("span", { class: "pp-uico" }, ico(it.ico)), h("span", {}, ...txt(L(it), ctx))))), h("p", { class: "pp-p" }, ...txt(L(d.p), ctx))] };
     if (d.k === "def") {
-      return { el: [head, h("div", { class: "pp-wzor" }, d.wzor), ...(d.g ? wykresStaly(d.g, ctx) : []),
+      return { el: [head, d.regula ? h("p", { class: "pp-regula" }, d.regula.map((r) => h("span", { class: r.kl ? "pp-r-" + r.kl : null, text: L(r) + " " }))) : h("div", { class: "pp-wzor" }, d.wzor), ...(d.g ? wykresStaly(d.g, ctx) : []),
         h("ul", { class: "pp-leg" }, d.legenda.map((it) => h("li", { class: "pp-leg-" + it.kl }, h("i", { "aria-hidden": "true" }), h("span", {}, ...txt(L(it), ctx))))),
         h("h3", { class: "pp-why", text: L({ en: "Why like this?", pl: "Dlaczego tak?" }) }), h("p", { class: "pp-p" }, ...txt(L(d.dlaczego), ctx))] };
     }

@@ -262,3 +262,74 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-znakm.zero { color: var(--pp-run); }
 .pp-odczyt sub { font-size: .7em; }
 .pp-wzor .pp-acc, mjx-container .pp-acc { color: var(--pp-acc); fill: var(--pp-acc); }
+
+/* ---------- schematy dla przedmiotów bez wzorów (proces, porównanie, drzewo, macierz) ---------- */
+.pp-sch { display: grid; gap: 10px; padding: 8px 6px 6px; font-family: var(--pp-head); color: var(--pp-ink); }
+.pp-tok { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 8px; border-radius: 999px; background: var(--pp-card);
+  border: 2px solid var(--pp-rise); color: var(--pp-ink); font: 700 var(--fs-s)/1.25 var(--pp-head); }
+.pp-tok .pp-ico { width: 16px; height: 16px; color: var(--pp-rise); }
+/* proces: kroki jak przystanki; zapalony = przypadek już tu był, bieżący wyróżniony */
+.pp-kroki { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pp-krok { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px;
+  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .55; transition: opacity .3s, border-color .3s, transform .3s; }
+.pp-krok + .pp-krok::before { content: ""; position: absolute; left: 26px; top: -16px; width: 3px; height: 14px; border-radius: 2px; background: var(--pp-line); }
+.pp-nr { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); font: 800 var(--fs-s)/1 var(--pp-head); }
+.pp-kt { display: grid; gap: 2px; min-width: 0; }
+.pp-kt b { font-size: var(--fs-s); line-height: 1.25; }
+.pp-kw { font-size: var(--fs-s); line-height: 1.25; color: var(--pp-rise); font-weight: 700; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .35s, opacity .35s; }
+.pp-krok.on { opacity: 1; }
+.pp-krok.on .pp-kw { max-height: 5em; opacity: 1; }
+.pp-krok.on + .pp-krok.on::before { background: var(--pp-acc); }
+.pp-krok.teraz { border-color: var(--pp-acc); transform: translateX(4px); }
+.pp-k-rise .pp-nr { border-color: var(--pp-rise); color: var(--pp-rise); }
+.pp-k-run .pp-nr { border-color: var(--pp-run); color: var(--pp-run); }
+.pp-k-lim .pp-nr { border-color: var(--pp-acc); color: var(--pp-acc); }
+.pp-krok.teraz .pp-nr { background: var(--pp-acc); border-color: var(--pp-acc); color: #fff; }
+.pp-u-os .pp-krok { grid-template-columns: 58px minmax(0, 1fr); }
+.pp-u-os .pp-nr { width: 54px; height: 30px; border-radius: 10px; font-size: var(--fs-xs); }
+.pp-u-os .pp-krok + .pp-krok::before { left: 36px; }
+.pp-u-piramida .pp-kroki { gap: 6px; justify-items: center; }
+.pp-u-piramida .pp-krok { width: var(--w); grid-template-columns: minmax(0, 1fr); text-align: center; }
+.pp-u-piramida .pp-nr, .pp-u-piramida .pp-krok + .pp-krok::before { display: none; }
+.pp-u-piramida .pp-krok.teraz { transform: scale(1.03); }
+/* porównanie: wiersz po wierszu, na końcu przypadek trafia do kolumny */
+.pp-por { display: grid; gap: 6px; font-size: var(--fs-s); line-height: 1.25; }
+.pp-por-h, .pp-por-c { display: grid; gap: 4px; }
+.pp-por-h b { padding: 6px 8px; border-radius: 10px; background: var(--pp-card); border: 2px solid var(--pp-line); font-weight: 800; transition: border-color .3s, background .3s; }
+.pp-por-r { display: grid; gap: 3px; opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.pp-por-r.on { opacity: 1; transform: none; }
+.pp-por-t { padding-left: 4px; color: var(--pp-muted); font: 800 var(--fs-xs)/1.2 var(--pp-head); }
+.pp-por-c span { padding: 6px 8px; border-radius: 10px; background: var(--pp-card); overflow-wrap: break-word; hyphens: auto; transition: background .3s; }
+.pp-por .pp-traf { background: var(--pp-acc-soft); border-color: var(--pp-acc); }
+.pp-cel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; }
+.pp-celk { font: 800 var(--fs-s)/1.2 var(--pp-head); color: var(--pp-acc); }
+/* drzewo: pytania tak/nie; przypadek schodzi w dół i wychodzi w bok do wyniku */
+.pp-drzewo { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pp-pyt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 8px 10px; border-radius: 14px;
+  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .6; transition: opacity .3s, border-color .3s; }
+.pp-pyt + .pp-pyt::before { content: ""; position: absolute; left: 22px; top: -14px; width: 3px; height: 12px; border-radius: 2px; background: var(--pp-line); }
+.pp-q { font: 700 var(--fs-s)/1.25 var(--pp-head); }
+.pp-odp { min-width: 2.6em; text-align: center; padding: 2px 8px; border-radius: 999px; font: 800 var(--fs-xs)/1.4 var(--pp-head); text-transform: uppercase; }
+.pp-odp:not(:empty) { background: var(--pp-rise); color: #fff; }
+.pp-wyj { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--pp-muted); font-weight: 700; }
+.pp-wyj i { font-style: normal; text-transform: uppercase; }
+.pp-pyt.on { opacity: 1; }
+.pp-pyt.pp-traf { opacity: 1; border-color: var(--pp-acc); background: var(--pp-acc-soft); }
+.pp-pyt.pp-traf .pp-wyj { color: var(--pp-ink); font-size: var(--fs-s); }
+.pp-kon { grid-template-columns: minmax(0, 1fr); }
+/* macierz 2×2: przypadek przesuwa się, świeci ćwiartka, w której jest */
+.pp-macw { display: grid; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px; }
+.pp-osy { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; font: 700 var(--fs-xs)/1 var(--pp-head); color: var(--pp-muted); }
+.pp-osx { grid-column: 2; font: 700 var(--fs-xs)/1 var(--pp-head); color: var(--pp-muted); text-align: right; }
+.pp-mac { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; aspect-ratio: 1.35; }
+.pp-cw { display: grid; place-items: center; padding: 6px; border-radius: 12px; background: var(--pp-card); border: 2px solid var(--pp-line); text-align: center;
+  font-size: var(--fs-s); line-height: 1.2; color: var(--pp-muted); transition: background .3s, border-color .3s, color .3s; }
+.pp-cw.on { background: var(--pp-acc-soft); border-color: var(--pp-acc); color: var(--pp-ink); }
+.pp-mtok { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--pp-rise); border: 3px solid var(--pp-card);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .18); pointer-events: none; }
+/* definicja słowna (prawo, zarządzanie): części reguły w kolorach legendy */
+.pp-regula { margin: 4px 0; padding: 12px 14px; border-radius: 14px; background: var(--pp-sunk); font: 700 var(--fs-m)/1.45 var(--pp-head); color: var(--pp-ink); }
+.pp-r-rise { color: var(--pp-rise); }
+.pp-r-run { color: var(--pp-run); }
+.pp-r-lim { color: var(--pp-acc); }
+@media (prefers-reduced-motion: reduce) { .pp-krok, .pp-kw, .pp-por-r, .pp-pyt, .pp-cw { transition: none; } }
