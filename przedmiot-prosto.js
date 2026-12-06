@@ -38,6 +38,7 @@
   const setLang = (l) => { try { localStorage.setItem(LANG_K, l); } catch {} };
   const L = (x) => (x == null ? "" : typeof x === "string" ? x : x[lang()] ?? x.en ?? x.pl ?? "");
   const num = (v, d = 2) => { const s = (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d); return lang() === "pl" ? s.replace(".", ",") : s; }; // bez „−0,00”
+  const numO = (v) => num(v, Math.abs(v) >= 100 ? 0 : 2); // odczyt: duże liczby (zł, sztuki) bez „,00”
 
   // ---------- ikony: kreska 2 px, zaokrąglone końce (jak ikony-ux.js) ----------
   const ICO = {
@@ -261,7 +262,7 @@
       if (px != null) { const st = sv("line", { class: "pp-dod pp-dod-akcent" }); prosta(st, px, py, pm); linie.append(st); znaki.append(sv("circle", { cx: sx(px), cy: sy(py), r: 5, class: "pp-znak" })); }
       set = (v) => {
         const x = a + (b - a) * v, y = f1(x); na(P1, x, y);
-        const out = [`${xN} = ${num(x)} · ${fN} = `, B(num(y))];
+        const out = [`${xN} = ${numO(x)} · ${fN} = `, B(numO(y))];
         if (g.styczna) {
           const m = styczna(tan, P1, f1, x), k = Math.abs(m) < plasko ? "zero" : m > 0 ? "gora" : "dol";
           tan.setAttribute("class", "pp-ruch " + k);
@@ -307,7 +308,7 @@
       const skos = (g.linie || []).find((a) => a.pion == null), P1 = pkt(), lp = sv("line", { class: "pp-prow" }); nad.append(lp);
       set = (v) => {
         const x = od + (doo - od) * v, y = f1(x); na(P1, x, y);
-        const out = [`${xN} = ${num(x)} · ${fN} = `, B(num(y))];
+        const out = [`${xN} = ${numO(x)} · ${fN} = `, B(numO(y))];
         if (skos) { const ya = skos.a * x + skos.b; odc(lp, x, y, x, ya); out.push(" · " + L({ en: "gap to the asymptote", pl: "odstęp od asymptoty" }) + " ", B(fmtT(Math.abs(y - ya)))); }
         return out;
       };
