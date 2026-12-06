@@ -192,12 +192,13 @@
     if (Y0 < 0 && Y1 > 0) svg.append(sv("line", { x1: pl, x2: W - pr, y1: sy(0), y2: sy(0), class: "pp-zero" }));
     if (X0 < 0 && X1 > 0) svg.append(sv("line", { x1: sx(0), x2: sx(0), y1: pt, y2: H - pb, class: "pp-zero" }));
     svg.append(sv("path", { d: `M${pl} ${pt}V${H - pb}H${W - pr}`, class: "pp-os" }));
-    svg.append(tx({ x: W - pr, y: H - pb - 6, class: "pp-oslab", "text-anchor": "end" }, L(g.xl) || zm[0]), tx({ x: pl + 6, y: pt + 12, class: "pp-oslab" }, L(g.yl) || "y"));
     const warstwa = (cls, przytnij = true) => { const e = sv("g", { class: cls, "clip-path": przytnij ? `url(#${id})` : null }); svg.append(e); return e; };
     const tlo = warstwa("pp-w-tlo"), linie = warstwa("pp-w-lin");
     const glowna = sv("path", { class: "pp-krzywa", "clip-path": `url(#${id})` }); svg.append(glowna);
     const nad = warstwa("pp-w-nad"), znaki = warstwa("pp-w-znaki", false);
     const pkty = sv("g", { class: "pp-w-pkty", "clip-path": `url(#${id}p)` }); svg.append(pkty);
+    // podpisy osi nad krzywymi (z obwódką tła), żeby krzywa przy osi ich nie przecinała
+    svg.append(tx({ x: W - pr, y: H - pb - 6, class: "pp-oslab", "text-anchor": "end" }, L(g.xl) || zm[0]), tx({ x: pl + 6, y: pt + 12, class: "pp-oslab" }, L(g.yl) || "y"));
     // krzywa z przerwą przy asymptocie pionowej i daleko poza zakresem (bez pionowej kreski przez biegun)
     const sciezka = (f, a = X0, b = X1, n = 160) => {
       let d = "", pen = false;
