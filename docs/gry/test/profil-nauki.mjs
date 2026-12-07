@@ -20,7 +20,9 @@ await p.clock.install({ time: new Date("2026-11-03T18:00:00+01:00") });
 // ---- Powtórki: oceny liczy FSRS
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
 ok("learner.js wczytany", await p.evaluate(() => !!window.SkrotLearner?.memory?.reviewStoredCard), "");
-ok("mapa fiszek: zakresy dni, nie pudełka 1/3/7", /do jutra/.test(await p.locator(".rv-boxes").innerText()) && !/60 dni/.test(await p.locator(".rv-boxes").innerText()), await p.locator(".rv-boxes").innerText());
+// Przejrzyście (7.12.2026): zamiast mapy pudełek prognoza „Najbliższe 7 dni” (dni, nie pudełka 1/3/7).
+const wk = await p.locator(".rv-week").innerText({ timeout: 3000 }).catch(() => "");
+ok("prognoza fiszek: dni tygodnia, nie pudełka 1/3/7", /dziś/.test(wk) && /jutro/.test(wk) && !/pudeł|60 dni/i.test(wk), wk);
 await shot(p, "pn-powtorki");
 await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.waitForTimeout(800);
 await shot(p, "pn-player");

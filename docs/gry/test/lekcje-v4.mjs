@@ -105,7 +105,7 @@ ok("mapa kursu: 80% i ✓✓", /80%/.test(await P.locator(".sk-course").innerTex
 await shotX(P, "v4-mapa");
 // ten sam dzień drugi raz: nic się nie zmienia
 await P.evaluate(() => { location.hash = "#/review"; }); await P.waitForTimeout(800);
-ok("na dziś koniec", /Na dziś koniec/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
+ok("na dziś koniec", /Na dziś zrobione/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
 
 // 5. nowa lekcja: bilet zdany 2/3 → wszystko do powtórek od jutra, zła odpowiedź z biletu od razu w pudełku 1
 await P.evaluate(() => { location.hash = "#/material/L2"; }); await P.waitForTimeout(1500);
@@ -130,7 +130,7 @@ const l2q = [...lesson.sections.map((s) => s.check), mc("L2 exit 1", 0), mc("L2 
 const today = pr.srs[l2q[0]]?.[1] - 1;
 ok("bilet zdany: pytania i fiszki od jutra, zła z biletu w pudełku 1", pr.mastery?.L2?.ok && pr.srs[l2q[3]]?.[0] === 1 && pr.srs[l2q[3]][1] === today + 1 && [0, 1, 2, 4].every((i) => pr.srs[l2q[i]]?.[0] === 0 && pr.srs[l2q[i]][1] === today + 1) && fl.every((f) => pr.srs["L2:" + hashStr("L2 " + f.q)]?.[0] === 0), { m: pr.mastery?.L2, s: l2q.map((k) => pr.srs[k]) });
 await P.evaluate(() => { location.hash = "#/review"; }); await P.waitForTimeout(800);
-ok("nowe karty z lekcji nie czekają dziś", /Na dziś koniec/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
+ok("nowe karty z lekcji nie czekają dziś", /Na dziś zrobione/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
 
 // 6. etap B: L4 (nieparzysta) ma haczyk z biletu, rozgrzewkę z poprzedniej lekcji (L2), „Zgaduję” wysyła pytanie do pudełka 1,
 // a ekran końca porównuje haczyk z wynikiem biletu. L5 (parzysta, A/B) jest bez haczyka.
