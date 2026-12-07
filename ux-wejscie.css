@@ -320,8 +320,9 @@ html:not([data-theme]) #login :is(#loginBox .input, .lk-in):focus { border-color
 
 /* Telefon: pastylka „Sesja zimowa za N dni” w zielonym panelu, kreska pod „zdanych”, podgląd fiszki w przycisku lekcji. */
 @media (max-width: 899px) {
-  html:not([data-theme]) #login .lg-sesja { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 7px 14px 7px 10px; border-radius: 999px; background: #1D4A36; color: #CDF25E; font: 700 var(--fs-s)/1.2 var(--f-head); animation: lg-rise .5s cubic-bezier(.2, .8, .2, 1) .45s backwards; }
+  html:not([data-theme]) #login .lg-sesja { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; margin: 14px 0 0; box-sizing: border-box; min-height: 32px; padding: 7px 14px 7px 10px; border-radius: 999px; background: #1D4A36; color: #CDF25E; font: 700 var(--fs-s)/1.2 var(--f-head); animation: lg-rise .5s cubic-bezier(.2, .8, .2, 1) .45s backwards; }
   html:not([data-theme]) #login .lg-sesja .ico { display: inline-flex; }
+  html:not([data-theme]) #login .lg-sesja:empty { visibility: hidden; } /* miejsce zarezerwowane, zanim skrypt wpisze dni */
   html:not([data-theme]) #login .lg-sesja .ico svg { width: 18px; height: 18px; stroke-width: 2.2; }
   html:not([data-theme]) #login .lg-intro h1 em { position: relative; }
   html:not([data-theme]) #login .lg-intro h1 em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .02em; height: 3px; border-radius: 2px; background: #CDF25E; transform-origin: left center; animation: lg-fill .7s cubic-bezier(.2, .8, .2, 1) .6s backwards; }
