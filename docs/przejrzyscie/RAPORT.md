@@ -5,7 +5,11 @@ z dużym kontrastem i w nowym stylu (Baloo 2, krem, pastelowe kółka). Potem ek
 (strona główna dla gościa) ma bardziej zachęcać, np. animacjami. Decyzje podejmowałem sam.
 
 **Stan:** wszystko jest na gałęzi `wyglad/przejrzyscie` (folder `~/skrot-bm-przejrzyscie`, odgałęziona od main 63f2dc2).
-**Nic nie jest na zdawalni.pl.** Nie scalałem do main i nie wypychałem: czeka na Twoje „wdrażaj”.
+**WDROŻONE 7.12.2026** po Twoim „wdrażaj”: main przesunięty do przodu 63f2dc2 → fa4a5c8 (bez scalania z niczym innym,
+main nie miał nowych commitów), widać na zdawalni.pl.
+Sprawdzone na żywo jako gość (telefon i komputer): pastylka „Sesja zimowa za 57 dni”, dymek Stasia,
+odwrócona fiszka, nowe style. Jedyny błąd w konsoli to stary 404 funkcji bazy `nauka_rocznik_licznik`
+(z `supabase/skrot-v54-odzyskiwanie.sql`, licznik rocznika z 17.11) – nie dotyczy tej zmiany.
 Nie trzeba żadnego SQL ani nowych funkcji – to tylko wygląd (index.html, 2 pliki CSS, napisy EN).
 
 Zrzuty „przed (z lewej) / po (z prawej)” leżą obok tego pliku:
@@ -113,5 +117,5 @@ Test `ux4-cele` wymaga pakietu axe-core, którego nie ma na tym Macu – pomini�
 ## Co czeka na Ciebie
 
 1. Obejrzyj 5 zrzutów obok tego pliku.
-2. Napisz „wdrażaj” – wtedy scalę `wyglad/przejrzyscie` do main i wypchnę (zdawalni.pl). Bez SQL.
+2. ~~Napisz „wdrażaj”~~ – zrobione 7.12, bez SQL.
 3. Za rok (lato 2027): daty sesji 2027/28 do `SESJE_US`.
