@@ -38,7 +38,7 @@
   const setLang = (l) => { try { localStorage.setItem(LANG_K, l); } catch {} };
   const L = (x) => (x == null ? "" : typeof x === "string" ? x : x[lang()] ?? x.en ?? x.pl ?? "");
   const num = (v, d = 2) => { const s = (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d); return lang() === "pl" ? s.replace(".", ",") : s; }; // bez „−0,00”
-  const numO = (v) => num(v, Math.abs(v) >= 100 ? 0 : 2); // odczyt: duże liczby (zł, sztuki) bez „,00”
+  const numO = (v) => Math.abs(v) < 100 ? num(v) : num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1); // odczyt: duże liczby bez „,00”, ale 138,5 zostaje 138,5
 
   // ---------- ikony: kreska 2 px, zaokrąglone końce (jak ikony-ux.js) ----------
   const ICO = {
