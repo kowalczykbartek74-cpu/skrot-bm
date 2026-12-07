@@ -157,6 +157,67 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   ok("komputer 1280 px: bez poziomego przewijania", await szer(w) <= 1280);
   await w.context().close();
 }
+// 4. Przed wdrożeniem schematów (7.12.2026): telefony 360 i 375 px, karty i interfejs EN, cele dotyku, nazwy przycisków,
+// kontrast tekstu w jasnym i ciemnym motywie, ograniczony ruch. Karty pierwszego zagadnienia L3 po kolei.
+{
+  const zbadaj = (S0) => {
+    const karty = [...document.querySelectorAll(".lp-card")].filter((e) => e.getClientRects().length);
+    const suwSch = karty.filter((k) => k.querySelector(".pp-sch")).map((k) => k.querySelector(".pp-suwak")?.value).filter(Boolean);
+    // stan początkowy wszystkich schematów (pierwsza klatka animacji albo suwak cofnięty na początek)
+    if (S0 && karty[0]) for (const g of Object.values(S0)) { const s = window.ZD_PROSTO.schemat(g); s.set(0); karty[0].append(s.el); }
+    const kol = (s) => { const n = (s.match(/[\d.]+/g) || []).map(Number); if (/^color\(srgb/.test(s)) for (let i = 0; i < 3; i++) n[i] *= 255; return n.length >= 3 && /^(rgb|color\(srgb)/.test(s) ? [n[0], n[1], n[2], n[3] ?? 1] : null; };
+    const lum = (c) => c.slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0);
+    const nad = (a, b) => [0, 1, 2].map((i) => a[i] * a[3] + b[i] * (1 - a[3]));
+    const tlo = (el) => { const w = []; for (let e = el; e; e = e.parentElement) w.push(kol(getComputedStyle(e).backgroundColor) || [0, 0, 0, 0]); return w.reverse().reduce((c, x) => nad(x, c), [255, 255, 255]); };
+    const prz = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity); return o; };
+    const ia = karty.flatMap((k) => [...k.querySelectorAll("button, a[href], input, select, summary, [role=button]")]).filter((e) => e.getClientRects().length);
+    const nazwa = (e) => (e.getAttribute("aria-label") || e.getAttribute("title") || e.textContent || [...(e.labels || [])].map((l) => l.textContent).join(" ")).trim();
+    const kontrast = [];
+    for (const el of karty.flatMap((k) => [k, ...k.querySelectorAll("*")])) {
+      if (el.closest("svg, mjx-container") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !el.getClientRects().length) continue;
+      const s = getComputedStyle(el), c = kol(s.color); if (!c || s.visibility === "hidden") continue;
+      const bg = tlo(el), op = prz(el); if (op < 0.1) continue; // schowane (np. wiersze porównania przed startem)
+      const tx = nad([...c.slice(0, 3), c[3] * op], bg);
+      const [j, d] = [lum(tx), lum(bg)].sort((a, b) => b - a), r = (j + 0.05) / (d + 0.05), px = parseFloat(s.fontSize);
+      if (r < (px >= 24 || (px >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5)) kontrast.push(el.textContent.trim().slice(0, 30) + " " + r.toFixed(2));
+    }
+    return {
+      male: ia.filter((e) => getComputedStyle(e).display !== "inline").map((e) => { const r = e.getBoundingClientRect(); return `${e.className || e.tagName} ${Math.round(r.width)}×${Math.round(r.height)}`; }).filter((x) => x.split(" ").pop().split("×").some((v) => v < 44)),
+      bezNazwy: ia.filter((e) => !nazwa(e)).map((e) => e.outerHTML.slice(0, 120)),
+      kontrast,
+      suwSch,
+      tekst: karty.map((k) => k.innerText + " " + [...k.querySelectorAll("[aria-label]")].map((e) => e.getAttribute("aria-label")).join(" ")).join(" "),
+    };
+  };
+  const przejdz = async (o = {}) => {
+    const p = await open({ hash: "/material/L3", ...o, ls: { "bm-tk-lang": "pl", ...(o.ls || {}) } });
+    await p.waitForSelector(".pp-cta", { timeout: 10000 }).catch(() => {});
+    await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+    const w = [];
+    for (let i = 0; i < 7; i++) {
+      await p.waitForTimeout(3000); // koniec animacji na kartach „Jak to działa?”
+      w.push({ szer: await szer(p), ...(await p.evaluate(zbadaj)) });
+      if (i < 6) { await p.locator(".lp-cta").click(); await p.waitForTimeout(600); }
+    }
+    w.push({ szer: await szer(p), ...(await p.evaluate(zbadaj, S)) });
+    const errors = p.errors; await p.context().close();
+    return { szer: Math.max(...w.map((x) => x.szer)), male: [...new Set(w.flatMap((x) => x.male))], bezNazwy: w.flatMap((x) => x.bezNazwy), kontrast: [...new Set(w.flatMap((x) => x.kontrast))], tekst: w.map((x) => x.tekst).join(" "), suwSch: w.flatMap((x) => x.suwSch), errors };
+  };
+  for (const w of [360, 375]) {
+    const r = await przejdz({ w });
+    ok(`schematy ${w} px: bez poziomego przewijania na 7 kartach`, r.szer <= w, r.szer);
+    ok(`schematy ${w} px: cele dotyku co najmniej 44 px`, !r.male.length, r.male);
+    ok(`schematy ${w} px: każdy przycisk i suwak ma nazwę`, !r.bezNazwy.length, r.bezNazwy);
+    ok(`schematy ${w} px: kontrast tekstu co najmniej 4,5:1 (także w stanie początkowym)`, !r.kontrast.length, r.kontrast);
+    ok(`schematy ${w} px: bez błędów w konsoli`, !r.errors.length, r.errors);
+  }
+  const en = await przejdz({ lang: "en", ls: { "bm-tk-lang": "en" } }), pl = /\S*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]\S*|\b(tak|nie|Krok|Odtwórz|Przypadek)\b/g;
+  ok("EN: karty ze schematami bez polskich napisów", !en.tekst.match(pl), en.tekst.match(pl));
+  const ciemny = await przejdz({ ls: { "skrot-green": "dark" } });
+  ok("ciemny motyw: kontrast tekstu na schematach co najmniej 4,5:1 (także w stanie początkowym)", !ciemny.kontrast.length, ciemny.kontrast);
+  const spok = await przejdz({ ctx: { reducedMotion: "reduce" } });
+  ok("ograniczony ruch: schematy od razu w całości (suwak na końcu)", spok.suwSch.length > 0 && spok.suwSch.every((v) => v === "100"), spok.suwSch);
+}
 await b.close();
 console.log(`== przedmiot-prosto | ${tally.ok}/${tally.ok + tally.no} ✓${tally.ok} ✗${tally.no}`);
 process.exit(tally.no ? 1 : 0);

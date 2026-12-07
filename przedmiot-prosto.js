@@ -605,7 +605,7 @@
     proces: { en: "Step by step", pl: "Krok po kroku" }, porownanie: { en: "Row by row", pl: "Wiersz po wierszu" }, drzewo: { en: "Question by question", pl: "Pytanie po pytaniu" }, macierz: { en: "Move the case", pl: "Przesuwaj przypadek" } };
   const etykieta = (g) => (g.tryb === "przekroj" && g.ynazwa ? { en: "Value of " + g.ynazwa, pl: "Wartość " + g.ynazwa } : g.tryb === "pole" && g.doNieskon ? ETYK.poleDo : ETYK[g.tryb]);
   const parametr = (g, v) => (SIECZNA.has(g.tryb) ? (g.h0 || 2) * v : v);
-  // Karta „Jak to działa?”: wykres z suwakiem i przyciskiem „Odtwórz”; sam rusza raz po wejściu (bez ruchu przy ograniczonych animacjach).
+  // Karta „Jak to działa?”: wykres z suwakiem i przyciskiem „Odtwórz”; sam rusza raz po wejściu (przy ograniczonych animacjach bez ruchu, a schemat od razu w całości).
   function wykresSterowany(g, ctx) {
     const w = wykres(g), box = h("div", { class: "pp-wykbox" }, w.el), odczyt = h("p", { class: "pp-odczyt", "aria-live": "polite" });
     if (!w.ruch) { odczyt.replaceChildren(...w.set(SIECZNA.has(g.tryb) ? (g.tryb === "stoj" ? g.h : 0) : 1)); return [box, odczyt.childNodes.length ? odczyt : null]; }
@@ -622,7 +622,7 @@
       const klatka = (t) => { const p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 3); pokaz(od + (doo - od) * e); if (p < 1 && w.el.isConnected) raf = requestAnimationFrame(klatka); else raf = 0; };
       raf = requestAnimationFrame(klatka);
     };
-    pokaz(od);
+    pokaz(P().lpReduced?.() && SCHEMATY[g.tryb] ? doo : od);
     if (ctx.fresh && !P().lpReduced?.()) setTimeout(() => { if (w.el.isConnected) graj(); }, 450);
     return [box, odczyt, h("div", { class: "pp-ster" },
       h("button", { type: "button", class: "btn small pp-graj", onclick: graj }, ico("replay"), L({ en: "Play again", pl: "Odtwórz" })),

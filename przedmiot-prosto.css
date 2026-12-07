@@ -26,7 +26,7 @@ html body #main .pp-now h2 { margin: 6px 0 2px; font-size: clamp(26px, 7vw, 34px
 .pp-kroki3 li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 18px); width: calc(100% - 30px); height: 3px; border-radius: 2px; background: var(--pp-line); }
 .pp-kroki3 .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); color: var(--pp-ink); }
 .pp-kroki3 .pp-teraz { color: var(--pp-ink); }
-.pp-kroki3 .pp-teraz .n { background: var(--pp-acc); border-color: var(--pp-acc); color: #fff; }
+.pp-kroki3 .pp-teraz .n { background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); }
 .pp-cta { width: 100%; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--fs-l); }
 
 /* ---------- kurs: działy (zwinięte poza bieżącym) i ścieżka lekcji ---------- */
@@ -39,7 +39,7 @@ html body #main .pp-now h2 { margin: 6px 0 2px; font-size: clamp(26px, 7vw, 34px
 .pp-dz > summary:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 2px; }
 .pp-dz-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); font: 800 var(--fs-m)/1 var(--pp-head); color: var(--pp-ink); }
 .pp-dz.pp-dz-cur .pp-dz-ico { background: var(--pc, var(--pp-acc-soft)); border-color: color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 60%, var(--pp-edge)); color: #10231A; }
-.pp-dz.pp-dz-done .pp-dz-ico { background: var(--pp-acc); border-color: var(--pp-acc); color: #fff; }
+.pp-dz.pp-dz-done .pp-dz-ico { background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); }
 .pp-dz-t { display: grid; gap: 2px; min-width: 0; }
 .pp-dz-t > b { font: 800 var(--fs-m)/1.2 var(--pp-head); }
 .pp-dz-lista { font-size: var(--fs-xs); line-height: 1.35; color: var(--pp-muted); }
@@ -65,7 +65,7 @@ html body #main .pp-now h2 { margin: 6px 0 2px; font-size: clamp(26px, 7vw, 34px
 .pp-node:nth-child(4n+4) .pp-dot, .pp-lnode:nth-child(4n+4) .pp-dot { margin-left: 26px; }
 .pp-node.st-done .pp-dot, .pp-node.st-mastered .pp-dot, .pp-lnode.pp-done .pp-dot { background: var(--pc, var(--pp-acc-soft)); border-color: color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 55%, var(--pp-edge)); color: #10231A; box-shadow: 0 5px 0 color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 45%, var(--pp-edge)); }
 .pp-node.st-doing .pp-dot { border-color: var(--pp-acc); color: var(--pp-acc); }
-.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot { width: 72px; height: 72px; margin-left: 0; background: var(--pp-acc); border-color: var(--pp-acc); color: #fff; box-shadow: 0 6px 0 var(--pp-acc-edge); animation: ppPuls 2.4s ease-in-out infinite; }
+.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot { width: 72px; height: 72px; margin-left: 0; background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); box-shadow: 0 6px 0 var(--pp-acc-edge); animation: ppPuls 2.4s ease-in-out infinite; }
 .pp-node.pp-lock .pp-dot { background: var(--pp-sunk); }
 .pp-lnode.pp-opt .pp-dot { border-style: dashed; box-shadow: none; }
 .pp-ntxt, .pp-ltxt { display: grid; gap: 1px; align-content: center; padding: 4px 0; text-align: left; }
@@ -144,6 +144,7 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .pp-odczyt .pp-ok { color: var(--pp-acc); }
 .pp-ster { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
 .pp-graj { display: inline-flex; align-items: center; gap: 6px; }
+.pp-ster .btn.pp-graj { min-height: 44px; }
 .pp-graj .pp-ico { width: 18px; height: 18px; }
 .pp-suwlab { display: grid; gap: 2px; font-size: var(--fs-xs); color: var(--pp-muted); font-weight: 700; }
 .pp-suwak { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; }
@@ -271,7 +272,7 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 /* proces: kroki jak przystanki; zapalony = przypadek już tu był, bieżący wyróżniony */
 .pp-kroki { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .pp-krok { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px;
-  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .55; transition: opacity .3s, border-color .3s, transform .3s; }
+  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .8; transition: opacity .3s, border-color .3s, transform .3s; }
 .pp-krok + .pp-krok::before { content: ""; position: absolute; left: 26px; top: -16px; width: 3px; height: 14px; border-radius: 2px; background: var(--pp-line); }
 .pp-nr { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); font: 800 var(--fs-s)/1 var(--pp-head); }
 .pp-kt { display: grid; gap: 2px; min-width: 0; }
@@ -281,10 +282,11 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-krok.on .pp-kw { max-height: 5em; opacity: 1; }
 .pp-krok.on + .pp-krok.on::before { background: var(--pp-acc); }
 .pp-krok.teraz { border-color: var(--pp-acc); transform: translateX(4px); }
-.pp-k-rise .pp-nr { border-color: var(--pp-rise); color: var(--pp-rise); }
-.pp-k-run .pp-nr { border-color: var(--pp-run); color: var(--pp-run); }
-.pp-k-lim .pp-nr { border-color: var(--pp-acc); color: var(--pp-acc); }
-.pp-krok.teraz .pp-nr { background: var(--pp-acc); border-color: var(--pp-acc); color: #fff; }
+/* kolor numeru dopiero po zapaleniu kroku: przygaszony kolorowy numer nie miał kontrastu 4,5:1 */
+.pp-k-rise.on .pp-nr { border-color: var(--pp-rise); color: var(--pp-rise); }
+.pp-k-run.on .pp-nr { border-color: var(--pp-run); color: var(--pp-run); }
+.pp-k-lim.on .pp-nr { border-color: var(--pp-acc); color: var(--pp-acc); }
+.pp-krok.teraz .pp-nr { background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); }
 .pp-u-os .pp-krok { grid-template-columns: 58px minmax(0, 1fr); }
 .pp-u-os .pp-nr { width: 54px; height: 30px; border-radius: 10px; font-size: var(--fs-xs); }
 .pp-u-os .pp-krok + .pp-krok::before { left: 36px; }
@@ -302,15 +304,15 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-por-c span { padding: 6px 8px; border-radius: 10px; background: var(--pp-card); overflow-wrap: break-word; hyphens: auto; transition: background .3s; }
 .pp-por .pp-traf { background: var(--pp-acc-soft); border-color: var(--pp-acc); }
 .pp-cel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; }
-.pp-celk { font: 800 var(--fs-s)/1.2 var(--pp-head); color: var(--pp-acc); }
+.pp-celk { font: 800 var(--fs-s)/1.2 var(--pp-head); color: var(--accent-text, var(--pp-acc)); }
 /* drzewo: pytania tak/nie; przypadek schodzi w dół i wychodzi w bok do wyniku */
 .pp-drzewo { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .pp-pyt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding: 8px 10px; border-radius: 14px;
-  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .6; transition: opacity .3s, border-color .3s; }
+  background: var(--pp-card); border: 2px solid var(--pp-line); opacity: .8; transition: opacity .3s, border-color .3s; }
 .pp-pyt + .pp-pyt::before { content: ""; position: absolute; left: 22px; top: -14px; width: 3px; height: 12px; border-radius: 2px; background: var(--pp-line); }
 .pp-q { font: 700 var(--fs-s)/1.25 var(--pp-head); }
 .pp-odp { min-width: 2.6em; text-align: center; padding: 2px 8px; border-radius: 999px; font: 800 var(--fs-xs)/1.4 var(--pp-head); text-transform: uppercase; }
-.pp-odp:not(:empty) { background: var(--pp-rise); color: #fff; }
+.pp-odp:not(:empty) { background: var(--pp-rise); color: var(--pp-card); }
 .pp-wyj { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--pp-muted); font-weight: 700; }
 .pp-wyj i { font-style: normal; text-transform: uppercase; }
 .pp-pyt.on { opacity: 1; }
