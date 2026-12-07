@@ -93,3 +93,11 @@ test("definicja bez wzoru i bez reguły → błąd", () => {
   const d = schematy(); delete d.zagadnienia[0].karty[3].regula;
   assert.match(waliduj(d, lekcja).join("\n"), /brak wzoru .* albo reguły słownej/);
 });
+test("karty tylko PL (jezyk: \"pl\"): bez EN przechodzą, bez PL nie", () => {
+  const bezEn = (o) => JSON.parse(JSON.stringify(o, (k, v) => (v && typeof v === "object" && !Array.isArray(v) && "en" in v && "pl" in v ? { pl: v.pl } : v)));
+  const d = { ...bezEn(wzorDoc()), jezyk: "pl" };
+  assert.deepEqual([...waliduj(d, lekcja)], []);
+  assert.match(waliduj(bezEn(wzorDoc()), lekcja).join("\n"), /brak tekstu en albo pl/); // bez jezyk: "pl" EN dalej wymagane
+  d.zagadnienia[0].karty[0].p = { en: "Only English." };
+  assert.match(waliduj(d, lekcja).join("\n"), /brak tekstu pl/);
+});

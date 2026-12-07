@@ -14,8 +14,6 @@
   "use strict";
   const A = () => window.ZD_APP || {};
   const P = () => A().pp || {}; // most „Przedmiot prościej” (ZD_APP.prz zajęte przez przypomnienia)
-  // Na razie tylko kierunek BM (rocznik wefiz-bm-…), wszystkie jego przedmioty.
-  const BM = () => /^wefiz-bm-/.test(window.SKROT_ROCZNIK?.id || "");
   // bm-prosto: "0" wyłącza, "1" włącza na siłę (testy, podgląd przed wgraniem paczki), brak = według danych.
   const flag = () => {
     try {
@@ -27,14 +25,16 @@
   // Włącza się przedmiot po przedmiocie: gdy lekcje mają działy z „Paczki kart teorii” (wdrożenie kodu samo nic nie zmienia).
   // Przedmiot bez lekcji (same prezentacje) zostaje w starym wyglądzie.
   const on = (sid) => {
-    const f = flag(), ls = sid && BM() && f !== "0" ? P().lessonsOf?.(sid) || [] : [];
+    const f = flag(), ls = sid && f !== "0" ? P().lessonsOf?.(sid) || [] : [];
     return !!ls.length && (f === "1" || ls.some((l) => l.dzial?.nr != null));
   };
   const h = (...a) => A().h(...a);
 
   // ---------- język kart teorii: EN (jak egzamin) albo PL; wybór zapamiętany ----------
   const LANG_K = "bm-tk-lang";
-  const lang = () => { try { return localStorage.getItem(LANG_K) === "pl" ? "pl" : "en"; } catch { return "en"; } };
+  // Karty tylko po polsku (dokument z jezyk: "pl", kierunki polskojęzyczne): bez przełącznika, zawsze PL.
+  let tylkoPL = false;
+  const lang = () => { if (tylkoPL) return "pl"; try { return localStorage.getItem(LANG_K) === "pl" ? "pl" : "en"; } catch { return "en"; } };
   const setLang = (l) => { try { localStorage.setItem(LANG_K, l); } catch {} };
   const L = (x) => (x == null ? "" : typeof x === "string" ? x : x[lang()] ?? x.en ?? x.pl ?? "");
   const num = (v, d = 2) => { const s = (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d); return lang() === "pl" ? s.replace(".", ",") : s; }; // bez „−0,00”
@@ -443,26 +443,27 @@
   function waliduj(doc, lekcja) {
     const e = [];
     if (!doc || doc.format !== "zdawalni-karty-teorii" || doc.v !== 1) return ["format musi być „zdawalni-karty-teorii”, v 1"];
+    const JEZ = doc.jezyk === "pl" ? ["pl"] : ["en", "pl"]; // jezyk "pl": karty bez wersji EN
     if (!doc.mid) e.push("brak mid");
     const L0 = lekcja?.content || lekcja, sekcje = L0?.lesson?.sections?.length ?? null;
     const pojecia = new Set((L0?.concepts || []).map((k) => znorm(k.term)));
     const dwa = (x, gdzie, max) => {
-      if (!x || typeof x !== "object" || !String(x.en || "").trim() || !String(x.pl || "").trim()) { e.push(`${gdzie}: brak tekstu en albo pl`); return; }
-      for (const l of ["en", "pl"]) {
+      if (!x || typeof x !== "object" || JEZ.some((l) => !String(x[l] || "").trim())) { e.push(`${gdzie}: brak tekstu ${JEZ.join(" albo ")}`); return; }
+      for (const l of JEZ) {
         const t = String(x[l]);
         if ((t.match(/\\\(/g) || []).length !== (t.match(/\\\)/g) || []).length) e.push(`${gdzie}.${l}: niezamknięty wzór \\( \\)`);
         if (max && slowaN(t) > max) e.push(`${gdzie}.${l}: ponad ${max} słów (${slowaN(t)})`);
         for (const m of t.matchAll(TERM_RX)) if (pojecia.size && !pojecia.has(znorm(m[2]))) e.push(`${gdzie}.${l}: pojęcia „${m[2]}” nie ma w lekcji (concepts)`);
       }
       if (PLEC.test(String(x.pl).replace(/\\\([\s\S]*?\\\)/g, " "))) e.push(`${gdzie}.pl: forma zależna od płci`);
-      if (ZAKAZ.test(x.pl) || ZAKAZ.test(x.en)) e.push(`${gdzie}: zakazane słowo`);
+      if (ZAKAZ.test(x.pl) || ZAKAZ.test(x.en || "")) e.push(`${gdzie}: zakazane słowo`);
     };
     const wykresOk = (g, gdzie, rodzaj, hs) => {
       if (!TRYBY.has(g?.tryb)) { e.push(`${gdzie}: nieznany tryb „${g?.tryb}”`); return; }
       if (SCHEMATY[g.tryb]) { schematOk(g, gdzie, rodzaj, hs); return; }
       let F; try { F = wzor(g.fn, zmienne(g)); } catch (x) { e.push(`${gdzie}: ${x.message}`); return; }
       if (!Array.isArray(g.x) || g.x.length !== 2 || !(g.x[0] < g.x[1]) || !Array.isArray(g.y) || g.y.length !== 2 || !(g.y[0] < g.y[1])) { e.push(`${gdzie}: x i y muszą być [od, do]`); return; }
-      if (!g.opis?.en || !g.opis?.pl) e.push(`${gdzie}: brak opisu wykresu en/pl (dla czytników ekranu)`);
+      if (JEZ.some((l) => !g.opis?.[l])) e.push(`${gdzie}: brak opisu wykresu ${JEZ.join("/")} (dla czytników ekranu)`);
       for (const dd of g.dodatkowe || []) { try { wzor(dd.fn); } catch (x) { e.push(`${gdzie}.dodatkowe: ${x.message}`); } }
       const wOknie = (x, y) => x >= g.x[0] && x <= g.x[1] && y >= g.y[0] && y <= g.y[1];
       if (zmienne(g) === "x") {
@@ -496,7 +497,7 @@
     };
     // Schematy: krótkie napisy (mieszczą się na telefonie), przypadek prowadzony do końca, w przykładzie hs 0–1.
     const schematOk = (g, gdzie, rodzaj, hs) => {
-      if (!g.opis?.en || !g.opis?.pl) e.push(`${gdzie}: brak opisu schematu en/pl (dla czytników ekranu)`);
+      if (JEZ.some((l) => !g.opis?.[l])) e.push(`${gdzie}: brak opisu schematu ${JEZ.join("/")} (dla czytników ekranu)`);
       if (g.przypadek) dwa(g.przypadek, `${gdzie}.przypadek`, 12);
       const lista = (a, od, doo, co) => { if (!Array.isArray(a) || a.length < od || a.length > doo) { e.push(`${gdzie}: ${co} musi mieć ${od}–${doo} pozycji`); return false; } return true; };
       if (g.tryb === "proces" && lista(g.kroki, 2, 6, "kroki")) {
@@ -575,10 +576,10 @@
       if (!q) e.push(`${gz}: brak pytania „Sprawdź się”`);
       else {
         dwa(q.q, `${gz}.sprawdz.q`, 45);
-        if (!Array.isArray(q.options) || q.options.length !== 3 || q.options.some((o) => !(typeof o === "string" ? o.trim() : o?.en?.trim() && o?.pl?.trim()))) e.push(`${gz}.sprawdz: dokładnie 3 odpowiedzi (tekst albo { en, pl })`);
+        if (!Array.isArray(q.options) || q.options.length !== 3 || q.options.some((o) => !(typeof o === "string" ? o.trim() : JEZ.every((l) => o?.[l]?.trim())))) e.push(`${gz}.sprawdz: dokładnie 3 odpowiedzi (tekst albo { en, pl })`);
         if (q.correct !== 0) e.push(`${gz}.sprawdz: poprawna odpowiedź na pozycji 0`);
         // „dlug” (jak w narz/sprawdz.py): poprawna nie może wyróżniać się długością
-        else if (Array.isArray(q.options) && q.options.length === 3) for (const l of ["en", "pl"]) {
+        else if (Array.isArray(q.options) && q.options.length === 3) for (const l of JEZ) {
           const dl = q.options.map((o) => String(typeof o === "string" ? o : o?.[l] || "").replace(/\\\(|\\\)/g, "").length), mx = Math.max(dl[1], dl[2]);
           if (dl[0] >= 1.5 * mx && dl[0] - mx >= 15) e.push(`${gz}.sprawdz.${l}: poprawna odpowiedź wyraźnie dłuższa od złych (dlug)`);
         }
@@ -597,7 +598,7 @@
     return h("div", { class: "pp-lang", role: "group", "aria-label": "Język karty" }, b("en", "EN"), b("pl", "PL"));
   }
   function glowa(card, ctx) {
-    return h("div", { class: "pp-khead" }, h("span", { class: "pp-kico" }, ico(card.d.ico || "bulb")), h("h2", { lang: lang() }, L(card.d.t)), przelacznik(ctx));
+    return h("div", { class: "pp-khead" }, h("span", { class: "pp-kico" }, ico(card.d.ico || "bulb")), h("h2", { lang: lang() }, L(card.d.t)), tylkoPL ? null : przelacznik(ctx));
   }
   const ETYK = { anim: { en: "Move point Q", pl: "Przesuwaj punkt Q" }, punkt: { en: "Move the point", pl: "Przesuwaj punkt" }, ciag: { en: "Number of terms n", pl: "Liczba wyrazów n" },
     granica: { en: "Bring x closer to x₀", pl: "Zbliżaj x do x₀" }, asymptota: { en: "Move the point", pl: "Przesuwaj punkt" }, pole: { en: "Number of rectangles", pl: "Liczba prostokątów" },
@@ -676,6 +677,7 @@
   const STATE_K = (id) => "bm-lp-pp:" + id;
   function talia(m, c) {
     const base = P().lpBuildDeck(m, c.lesson, c), K = karty(m.id), zag = K?.zagadnienia || [], bites = [];
+    tylkoPL = K?.jezyk === "pl";
     const zast = new Set(zag.flatMap((z) => z.zastepuje || []));
     zag.forEach((z, zi) => {
       const q = z.sprawdz;
@@ -935,7 +937,8 @@
   // karty?: { <id lekcji>: dokument „zdawalni-karty-teorii” } }. Karty → materialSimple/<id>~karty, a przy lekcji: karty (czas wgrania),
   // krotko { pl, en } i dzial { nr, pl, en }. Każdy dokument przechodzi waliduj() na treści lekcji z bazy.
   const PK = { data: null, err: "", busy: false, done: "", bad: [] };
-  const krotkiTekst = (x, max) => x && typeof x === "object" && ["pl", "en"].every((l) => typeof x[l] === "string" && x[l].trim() && x[l].length <= max);
+  // en nieobowiązkowe (kierunki polskojęzyczne mają tylko nazwy PL)
+  const krotkiTekst = (x, max) => x && typeof x === "object" && typeof x.pl === "string" && x.pl.trim() && x.pl.length <= max && (x.en == null || (typeof x.en === "string" && x.en.length <= max));
   async function paczkaWybierz(files) {
     const S = A().S, prz = P(), rok = window.SKROT_ROCZNIK?.id;
     Object.assign(PK, { err: "", done: "", data: null, bad: [] });
@@ -948,7 +951,7 @@
       for (const [id, n] of Object.entries(d.nazwy || {})) {
         const m = S.materials.find((x) => x.id === id);
         const ok = m && krotkiTekst(n, 40) && (!n.dzial || (Number.isInteger(n.dzial.nr) && n.dzial.nr > 0 && krotkiTekst(n.dzial, 48)));
-        if (!ok) PK.bad.push(`${m ? m.title : id}: ${m ? "zła nazwa albo dział" : "nie ma takiej lekcji w tym roczniku"}`); else out.nazwy[id] = { krotko: { pl: n.pl.trim(), en: n.en.trim() }, ...(n.dzial ? { dzial: { nr: n.dzial.nr, pl: n.dzial.pl.trim(), en: n.dzial.en.trim() } } : {}) };
+        if (!ok) PK.bad.push(`${m ? m.title : id}: ${m ? "zła nazwa albo dział" : "nie ma takiej lekcji w tym roczniku"}`); else out.nazwy[id] = { krotko: { pl: n.pl.trim(), en: (n.en || "").trim() }, ...(n.dzial ? { dzial: { nr: n.dzial.nr, pl: n.dzial.pl.trim(), en: (n.dzial.en || "").trim() } } : {}) };
       }
       for (const [id, doc] of Object.entries(d.karty || {})) {
         const m = S.materials.find((x) => x.id === id);
