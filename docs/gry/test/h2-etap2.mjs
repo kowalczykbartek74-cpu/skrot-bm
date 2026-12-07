@@ -51,7 +51,7 @@ for (const dark of [false, true]) {
   }
   // Okno (modal): na telefonie arkusz od dołu ekranu.
   await p.evaluate(() => { location.hash = "#/terms"; }); await p.waitForTimeout(1500);
-  const add = p.locator("main").getByText("Zarządzanie zasobami ludzkimi", { exact: true }).first();
+  const add = p.locator("main").getByText("Egzamin: Zarządzanie zasobami ludzkimi", { exact: true }).first();
   if (await add.count()) {
     await add.click(); await p.waitForTimeout(600);
     const m = await p.locator(".modal").boundingBox();
@@ -73,7 +73,7 @@ for (const th of ["riwiera", "pink"]) {
 }
 const f = await open(b);
 await f.evaluate(() => { location.hash = "#/terms"; }); await f.waitForTimeout(1500);
-const add = f.locator("main").getByText("Zarządzanie zasobami ludzkimi", { exact: true }).first();
+const add = f.locator("main").getByText("Egzamin: Zarządzanie zasobami ludzkimi", { exact: true }).first();
 const v = await fps(f, async () => { if (await add.count()) await add.click(); await f.waitForTimeout(500); await f.keyboard.press("Escape"); await f.mouse.wheel(0, 800); });
 console.log("   fps przy CPU 4× (okno + przewijanie):", v);
 ok("płynność: ≥ 45 fps przy CPU 4×", v >= 45, v);
