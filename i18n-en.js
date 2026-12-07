@@ -6337,10 +6337,23 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "{0}, opanowanie {1}%, zrobione lekcje: {2} z {3}": "{0}, mastery {1}%, lessons done: {2} of {3}",
 ", jeszcze bez lekcji": ", no lessons yet",
 "Wszystkie lekcje, fiszki i quizy z wyjaśnieniami, do 11 lipca 2027.": "All lessons, flashcards and quizzes with explanations, until 11 July 2027.",
+// Przejrzyście (7.12.2026): Powtórki, Terminy, Kalendarz
+"{0} na dziś": "{0} for today",
+"Najpierw:": "First:",
+"Jak czytać prognozę": "How to read the forecast",
+"Słupek to liczba fiszek, które wrócą danego dnia. Każde „Pamiętam” odsuwa fiszkę dalej, więc słupki z czasem maleją. Dzisiejszy słupek to Twoja dzisiejsza sesja.": "Each bar is the number of flashcards coming back that day. Every “Remember” pushes a card further away, so the bars shrink over time. Today's bar is today's session.",
+"Każde „Pamiętam” odsuwa fiszkę dalej, „Nie pamiętam” sprowadza ją na jutro.": "Every “Remember” pushes a card further away, “Don't remember” brings it back tomorrow.",
+"Dalej niż za tydzień: {0}. Te umiesz już na dłużej.": "More than a week away: {0}. You know these for longer now.",
+"2 tygodnie": "2 weeks",
+"nic w planie": "nothing planned",
+"Najbliższe 2 tygodnie: dotknij dnia": "Next 2 weeks: tap a day",
+"Na dziś zrobione. Jutro wróci {0} {1}.": "Done for today. Tomorrow: {0} {1}.",
+"Na dziś zrobione. Nic nie czeka.": "Done for today. Nothing is waiting.",
 "__ux6": "__ux6"
 // koniec ux-6
 },
 "plural": {
+"termin lub wpis": ["deadline or entry", "deadlines or entries"],
 "trudniejsze zadanie": [
 "harder task",
 "harder tasks"

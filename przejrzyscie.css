@@ -1,0 +1,173 @@
+/* ===== Przejrzyście (7.12.2026): Powtórki, Terminy i Kalendarz – prościej i z dużym kontrastem. =====
+   Zasady: jedna karta = jedna decyzja, jeden główny przycisk na ekranie, liczby w Baloo, kolor zawsze z drugim sygnałem (słowo, ikona).
+   Układ nowych elementów działa we wszystkich motywach (zmienne bazowe), mocny kontrast tylko w zielonych (html:not([data-theme])). */
+
+/* ---------- Powtórki: prognoza „Najbliższe 7 dni” (wszystkie motywy) ---------- */
+.rv-week .panel-head { margin-bottom: 4px; }
+.rv-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
+.rv-bar { display: grid; grid-template-rows: auto 72px auto; justify-items: center; gap: 4px; min-width: 0; }
+.rv-bar b { font-family: var(--f-head, inherit); font-size: var(--fs-m); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rv-bar.zero b { color: var(--muted); font-weight: 500; }
+.rv-col { position: relative; width: 100%; max-width: 44px; height: 72px; display: flex; align-items: flex-end; border-bottom: 2px solid var(--line); }
+.rv-col i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: var(--muted); transform-origin: bottom; }
+.rv-bar.rv-today .rv-col i { background: var(--accent); }
+.rv-day { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); white-space: nowrap; }
+.rv-bar.rv-today .rv-day { color: var(--ink); }
+.rv-later { margin: 10px 0 0; font-size: var(--fs-s); color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-col i { animation: rv-grow .5s cubic-bezier(.2, .8, .2, 1) both; }
+  .rv-bar:nth-child(2) .rv-col i { animation-delay: .04s; } .rv-bar:nth-child(3) .rv-col i { animation-delay: .08s; }
+  .rv-bar:nth-child(4) .rv-col i { animation-delay: .12s; } .rv-bar:nth-child(5) .rv-col i { animation-delay: .16s; }
+  .rv-bar:nth-child(6) .rv-col i { animation-delay: .2s; } .rv-bar:nth-child(7) .rv-col i { animation-delay: .24s; }
+}
+@keyframes rv-grow { from { transform: scaleY(0); } }
+html.calm .rv-col i { animation: none; }
+.pm-av { display: none; }
+
+/* ---------- Powtórki w zielonych motywach: ciemna karta „na dziś” jak panel Stasia na Dziś (#133B2A), limonkowa liczba i przycisk ---------- */
+html:not([data-theme]) main[data-view="review"] .rv-hero.rv2:not(.calm) {
+  background: #133B2A; color: #FFFFFF; border: 0; border-radius: var(--r-l); padding: 22px 20px 18px; gap: 10px;
+  box-shadow: 0 2px 4px rgba(16, 35, 26, .12), 0 22px 44px -20px rgba(16, 35, 26, .6);
+}
+html[data-green="dark"]:not([data-theme]) main[data-view="review"] .rv-hero.rv2:not(.calm) { box-shadow: inset 0 0 0 1px #1D4A36, 0 22px 44px -20px rgba(0, 0, 0, .85); }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-bignum { color: #FFFFFF; align-items: baseline; gap: 2px 12px; font-family: var(--f-head); font-size: var(--fs-xl); }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-bignum b { color: #CDF25E; font-size: 3.5rem; line-height: .9; font-family: var(--f-head); }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv2-sub { margin: 0; color: #E3F1E8; font-size: var(--fs-m); }
+html:not([data-theme]) main[data-view="review"] .rv2 .rv2-first { margin: 0; padding: 10px 14px; border-radius: var(--r-m); background: #1D4A36; color: #E3F1E8; font-size: var(--fs-s); }
+html:not([data-theme]) main[data-view="review"] .rv2 .rv2-first b { color: #FFFFFF; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start { margin-top: 4px; width: 100%; min-height: 54px; font-size: var(--fs-l); background: #CDF25E; border-color: #CDF25E; color: #10231A; box-shadow: 0 5px 0 #8FB52A; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start:hover:not(:disabled) { background: #D9F77F; border-color: #D9F77F; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-meta { border-top: 2px solid #1D4A36; padding-top: 12px; color: #FFFFFF; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-meta :is(span, b) { color: #FFFFFF; }
+html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-classic { color: #CDF25E; text-decoration: underline; text-underline-offset: 3px; }
+/* nic na dziś: zwykła biała karta, jedno zdanie */
+/* spokojny stan (wszystko zrobione) zostaje w limonce z motywu: to nagroda (DESIGN: limonka tylko na start i nagrody) */
+html:not([data-theme]) main[data-view="review"] .rv2-done { margin: 0; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); line-height: 1.3; color: var(--h-ink); }
+/* prognoza: słupki w kolorze krawędzi (≥ 3:1 na bieli), dziś zielony */
+html:not([data-theme]) .rv-week .rv-col { border-bottom-color: var(--h-edge); }
+html:not([data-theme]) .rv-week .rv-col i { background: var(--h-edge); }
+html:not([data-theme]) .rv-week .rv-bar.rv-today .rv-col i { background: var(--h-acc); }
+html:not([data-theme]) .rv-week .rv-bar b { color: var(--h-ink); }
+/* gry: jeden rząd czterech małych kafli zamiast dwóch rzędów dużych */
+html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b { padding: 10px 4px 8px; gap: 4px; }
+html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b b { font-size: var(--fs-s); }
+html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b small { display: none; }
+@media (min-width: 720px) { html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b small { display: block; } }
+/* mapa: kółko z inicjałami przedmiotu (pastel), nazwa bez ucinania, licznik po prawej, kwadraty pod spodem */
+html:not([data-theme]) .rv-map .pm-name .dot { display: none; }
+html:not([data-theme]) .rv-map .pm-av { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--pc); color: #10231A; font: 800 var(--fs-xs)/1 var(--f-head); box-shadow: inset 0 -3px 0 rgba(16, 35, 26, .14); }
+html:not([data-theme]) .rv-map .pm-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 0; border-top: 2px solid var(--h-line); }
+html:not([data-theme]) .rv-map .pm-row:first-child { border-top: 0; }
+html:not([data-theme]) .rv-map .pm-name { gap: 10px; font-family: var(--f-head); font-size: var(--fs-m); color: var(--h-ink); }
+html:not([data-theme]) .rv-map .pm-name span { white-space: normal; overflow: visible; }
+html:not([data-theme]) .rv-map .pm-count { color: var(--h-muted); font-weight: 600; }
+html:not([data-theme]) .rv-map :is(.pm-row > .pm-grid, .pm-extra) { grid-column: 1 / -1; }
+html:not([data-theme]) .rv-map .pm-row > .pm-grid { padding-left: 44px; }
+html:not([data-theme]) .rv-map .pm-extra { padding-left: 44px; display: flex; align-items: center; gap: 10px; }
+html:not([data-theme]) .rv-map .pm-legend { color: var(--h-ink); } /* odstępy jak dotąd: legenda w jednym rzędzie od 375 px */
+
+/* ---------- Terminy (zielone motywy): płaskie wiersze z ramką 2 px, ikona rodzaju zamiast pustego miejsca, liczniki o jasnym znaczeniu ---------- */
+html:not([data-theme]) { --x-amber: #7A3E00; --x-red-ink: #FFFFFF; }
+html[data-green="dark"]:not([data-theme]) { --x-amber: #FFB066; --x-red-ink: #1A0B0A; }
+html:not([data-theme]) main[data-view="terms"] .tl { border: 2px solid var(--h-line); box-shadow: none; padding: 12px 14px; gap: 4px 12px; align-items: center; }
+html:not([data-theme]) main[data-view="terms"] .tl:hover { border-color: var(--h-edge); }
+html:not([data-theme]) main[data-view="terms"] .tl:focus-within { box-shadow: 0 0 0 3px var(--accent-soft); }
+html:not([data-theme]) main[data-view="terms"] .tl:has(> .tl-kind) { grid-template-columns: auto minmax(0, 1fr) auto; }
+html:not([data-theme]) main[data-view="terms"] .tl:has(> .tl-kind) > .tl-kind { display: grid; visibility: visible; place-items: center; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 50%; background: var(--tc); color: #FFFFFF; }
+.tl-kind .ico, .tl-kind svg { width: 18px; height: 18px; }
+html:not([data-theme]) main[data-view="terms"] .tl-tick { width: 32px; height: 32px; border-color: var(--h-field); }
+html:not([data-theme]) main[data-view="terms"] .tl-title { font-size: var(--fs-m); color: var(--h-ink); }
+html:not([data-theme]) main[data-view="terms"] .tl-meta { color: var(--h-muted); }
+/* licznik: po terminie = pełna czerwień, do 3 dni = czerwona ramka, do tygodnia = bursztynowa ramka, dalej = zwykły tekst */
+html:not([data-theme]) .tl-count { background: transparent; border: 2px solid transparent; color: var(--h-muted); font-family: var(--f-head); font-weight: 800; padding: 1px 10px; }
+html:not([data-theme]) .tl-count.u-late { background: var(--h-red); border-color: var(--h-red); color: var(--x-red-ink); }
+html:not([data-theme]) .tl-count.u-red { border-color: var(--h-red); color: var(--h-red); background: var(--h-card); }
+html:not([data-theme]) .tl-count.u-amber { border-color: var(--x-amber); color: var(--x-amber); background: var(--h-card); }
+html:not([data-theme]) main[data-view="terms"] .tl-prep { width: 36px; height: 36px; border: 2px solid var(--h-ink); color: var(--h-ink); background: var(--h-card); }
+html:not([data-theme]) main[data-view="terms"] .tl-prep:hover { background: var(--h-ink); color: var(--h-paper); }
+/* nagłówki sekcji: większe, „Po terminie” na czerwono */
+html:not([data-theme]) main[data-view="terms"] .tl-head { font-size: var(--fs-l); color: var(--h-ink); }
+html:not([data-theme]) main[data-view="terms"] .k-late > .tl-head { color: var(--h-red); }
+/* karta najbliższego terminu: ciemne kółko z limonkową liczbą (jak panel Stasia), tytuł w Baloo */
+html:not([data-theme]) main[data-view="terms"] .th-hero { box-shadow: 0 14px 30px -22px rgba(60, 45, 10, .45); padding-left: 16px; }
+html:not([data-theme]) main[data-view="terms"] .th-big { background: #133B2A; color: #FFFFFF; box-shadow: none; }
+html:not([data-theme]) main[data-view="terms"] .th-big b { color: #CDF25E; }
+html:not([data-theme]) main[data-view="terms"] .th-big span { color: #FFFFFF; }
+html:not([data-theme]) main[data-view="terms"] .th-hero-title { font-family: var(--f-head); font-size: var(--fs-xl); line-height: 1.15; color: var(--h-ink); }
+html:not([data-theme]) main[data-view="terms"] .th-hero-meta { color: var(--h-muted); }
+html:not([data-theme]) main[data-view="terms"] .th-month { color: var(--h-ink); border-top: 2px solid var(--h-line); }
+/* filtry: wybrany = ciemny; na telefonie jeden rząd przewijany w bok zamiast dwóch rzędów */
+html:not([data-theme]) .tchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-paper); }
+html:not([data-theme]) .tchip[aria-pressed="true"] :is(b, span) { color: inherit; }
+@media (max-width: 1023px) {
+  html:not([data-theme]) main[data-view="terms"] .tchips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  html:not([data-theme]) main[data-view="terms"] .tchips::-webkit-scrollbar { display: none; }
+  html:not([data-theme]) main[data-view="terms"] .tchip { flex: none; }
+}
+
+/* ---------- Kalendarz: pasek 2 tygodni i scalone puste dni (wszystkie motywy) ---------- */
+.ag-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px; }
+.ag-sd { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 64px; padding: 6px 0 7px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.ag-sd-dow { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
+.ag-sd b { font-size: var(--fs-l); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ag-sd-dots { display: flex; gap: 3px; height: 8px; }
+.ag-sd-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.ag-sd-dots i.x { background: var(--bad); }
+.ag-sd.is-off { background: var(--sunk); }
+.ag-sd.is-today { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.ag-sd.is-today .ag-sd-dow { color: inherit; }
+.ag-sd.is-today .ag-sd-dots i { box-shadow: 0 0 0 1.5px var(--surface); }
+.ag-gap { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; border: 1.5px dashed var(--line); border-radius: var(--r-m); background: none; font: inherit; font-size: var(--fs-s); color: var(--muted); text-align: left; cursor: pointer; }
+.ag-gap > span:first-child { font-weight: 700; color: var(--ink); }
+.ag-gap > span:first-child::first-letter { text-transform: uppercase; }
+:is(.ag-day, .ag-gap).flash { animation: tlFlash 1.4s ease-out; --tc: var(--accent); }
+
+/* ---------- Kalendarz w zielonych motywach ---------- */
+html:not([data-theme]) main[data-view="calendar"] .ag-sd { border: 2px solid var(--h-line); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-off { background: var(--sunk); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-today { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-paper); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.has-exam:not(.is-today) { border-color: var(--h-red); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i { background: var(--h-acc); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i.x { background: var(--h-red); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd-dow { color: inherit; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day { border: 2px solid var(--h-line); border-radius: var(--r-m); padding: 12px 14px; gap: 8px; }
+html:not([data-theme]) main[data-view="calendar"] .ag-day.today { border-color: var(--h-ink); }
+html:not([data-theme]) main[data-view="calendar"] .ag-head b { font-family: var(--f-head); font-size: var(--fs-m); font-weight: 800; color: var(--h-ink); }
+html:not([data-theme]) main[data-view="calendar"] .ag-go { color: var(--h-ink); }
+html:not([data-theme]) main[data-view="calendar"] .ag-row { grid-template-columns: 44px minmax(0, 1fr); color: var(--h-ink); }
+html:not([data-theme]) main[data-view="calendar"] .ag-t { color: var(--h-ink); font-weight: 700; }
+html:not([data-theme]) main[data-view="calendar"] .ag-row .muted { color: var(--h-muted); }
+/* terminy w liście: bez kolorowego paska z lewej; tło w kolorze rodzaju, pełny chip rodzaju */
+html:not([data-theme]) main[data-view="calendar"] :is(.ag-term, .ag-mine, .ag-plan) { border-left: 0; margin-left: 0; padding: 8px 10px; border-radius: var(--r-s); background: color-mix(in srgb, var(--t) 9%, var(--h-card)); }
+html:not([data-theme]) main[data-view="calendar"] .ag-mine { outline: 1.5px dashed color-mix(in srgb, var(--t) 70%, var(--h-card)); outline-offset: -1.5px; }
+html:not([data-theme]) main[data-view="calendar"] .ag-term.is-exam { background: color-mix(in srgb, var(--t) 13%, var(--h-card)); }
+html:not([data-theme]) main[data-view="calendar"] .ag-term .typechip { background: var(--t); border-color: var(--t); color: #FFFFFF; }
+html:not([data-theme]) main[data-view="calendar"] .ag-gap { border: 2px dashed var(--h-line); color: var(--h-muted); }
+html:not([data-theme]) main[data-view="calendar"] .ag-gap > span:first-child { color: var(--h-ink); }
+/* miesiąc: płaskie kratki (bez dołu 3D), dziś = ciemne kółko na numerze, wybrany dzień = zielona ramka, zaliczenie = pełny kolor */
+html:not([data-theme]) main[data-view="calendar"] .cal .day { border: 1.5px solid var(--h-line); border-radius: var(--r-s); box-shadow: none; transform: none; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.off { background: var(--sunk); }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.has-exam { border-color: var(--h-line); background: var(--h-card); box-shadow: none; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.today { border-color: var(--h-ink); border-width: 2px; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.today::after { content: none; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.today .dn .num { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: var(--h-ink); color: var(--h-paper); }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.sel { background: var(--h-acc-soft); border: 2px solid var(--h-acc); }
+html:not([data-theme]) main[data-view="calendar"] .cal .day .dn .num { color: var(--h-ink); font-weight: 800; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.out .dn .num { color: var(--h-muted); font-weight: 500; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day .ev { background: color-mix(in srgb, var(--t) 12%, var(--h-card)); color: var(--h-ink); border: 0; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day .ev.exam { background: var(--t); color: #FFFFFF; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day .ev.mine { background: var(--h-card); outline: 1.5px dashed var(--t); outline-offset: -1.5px; }
+html:not([data-theme]) main[data-view="calendar"] .cal .day .cnt { color: var(--h-muted); }
+html:not([data-theme]) main[data-view="calendar"] .cal-dsec { padding-top: 12px; border-top: 2px solid var(--h-line); }
+@media (min-width: 1000px) {
+  main[data-view="calendar"] .cal-month { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+  main[data-view="calendar"] .cal-month > .cal-dayp { position: sticky; top: 84px; }
+  main[data-view="calendar"] .cal-month > .foot-note { grid-column: 1 / -1; }
+  /* wąski panel dnia: godzina nad nazwą, typ zajęć w rogu, opis na całą szerokość */
+  main[data-view="calendar"] .cal-dayp .cls { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+  main[data-view="calendar"] .cal-dayp .cls > * { grid-column: 1; }
+  main[data-view="calendar"] .cal-dayp .cls > .kind { grid-column: 2; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.ag-day, .ag-gap).flash { animation: none; } }

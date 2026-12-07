@@ -18,14 +18,17 @@ for (const dark of [false, true]) for (const [w, hh] of [[375, 812], [1280, 900]
   ok(`${n}: wybrany filtr 3D i czytelny`, chip && chip.bb === "4px" && cr(chip.col, chip.bg) >= 4.5, chip);
   const meta = await p.locator(".tl-meta").first().evaluate((e) => [...e.children].map((c) => getComputedStyle(c, "::after").content)).catch(() => []);
   ok(`${n}: meta-linia terminu bez kropek-separatorów (nie wiszą przy zawijaniu)`, meta.every((c) => c === "none" || c === "normal"), meta);
-  const gap = await p.locator(".tl-list .tl").first().evaluate((e) => { const m = e.querySelector(".tl-main"), r = e.getBoundingClientRect(), t = m.getBoundingClientRect(); return Math.round(t.left - r.left); }).catch(() => 99);
-  ok(`${n}: wiersz terminu bez pustej kolumny przed tytułem (≤ 24 px)`, gap <= 24, gap);
+  // Przejrzyście (7.12.2026): kolumna przed tytułem nigdy nie jest pusta – kółko do odhaczenia albo ikona rodzaju (zaliczenie, zadanie…).
+  const col = await p.locator(".tl-list .tl").evaluateAll((es) => es.map((e) => { const m = e.querySelector(".tl-main"), k = e.querySelector(".tl-tick"), r = e.getBoundingClientRect();
+    return { gap: Math.round(m.getBoundingClientRect().left - r.left), mark: !!k && k.getBoundingClientRect().width >= 28 && (k.tagName === "BUTTON" || !!k.querySelector("svg")) }; })).catch(() => []);
+  ok(`${n}: wiersz terminu: przed tytułem kółko albo ikona rodzaju, tytuły w jednej linii (≤ 64 px)`, col.length > 0 && col.every((c) => c.mark && c.gap <= 64) && new Set(col.map((c) => c.gap)).size === 1, col.slice(0, 4));
   ok(`${n}: Terminy bez poziomego przewijania`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "");
   await p.evaluate(() => { location.hash = "#/calendar"; }); await p.waitForTimeout(1800);
   await p.screenshot({ path: `${OUT}/h2e7-${n}-kalendarz.png`, fullPage: true });
   const day = await p.locator(".cal .day").first().evaluate((e) => getComputedStyle(e).borderBottomWidth).catch(() => "brak");
   const today = await p.locator(".day.today").first().evaluate((e) => { const c = getComputedStyle(e), a = getComputedStyle(e, "::after"), d = e.querySelector(".dn") || e; return { anim: a.animationName, shadow: c.boxShadow, col: getComputedStyle(d).color, bg: c.backgroundColor }; }).catch(() => null);
-  ok(`${n}: dni kalendarza jako klawisze 3D (dół ${w < 421 ? 3 : 4} px)`, day === (w < 421 ? "3px" : "4px") || day === "brak", day);
+  // Przejrzyście (7.12.2026): płaskie dni miesiąca z cienkim brzegiem zamiast klawiszy 3D – mniej szumu w siatce.
+  ok(`${n}: dni kalendarza płaskie (brzeg ≤ 2 px)`, day === "brak" || parseFloat(day) <= 2, day);
   ok(`${n}: dziś wyróżnione (pulsuje kilka razy) i czytelne`, !today || (today.anim === "h-today" && cr(today.col, today.bg) >= 4.5), today);
   const ex = await p.locator(".exam-card").first().evaluate((e) => getComputedStyle(e).borderBottomWidth).catch(() => "brak");
   ok(`${n}: karty zaliczeń 3D`, ex === "5px" || ex === "brak", ex);

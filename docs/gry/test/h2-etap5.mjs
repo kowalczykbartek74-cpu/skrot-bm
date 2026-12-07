@@ -1,4 +1,4 @@
-// Wygląd H2, etap 5: Powtórki (karta „Dziś do powtórki”, fiszka 3D z obrotem, klawisze ocen, pudełka).
+// Wygląd H2, etap 5: Powtórki (karta „Dziś do powtórki”, fiszka 3D z obrotem, klawisze ocen, prognoza 7 dni – od 7.12.2026 zamiast pudełek).
 // BASE=http://127.0.0.1:8801/ node docs/gry/test/h2-etap5.mjs
 import { chromium, OUT, BASE, tester, fps } from "./h2-lib.mjs";
 import { page } from "./lib.mjs";
@@ -24,12 +24,13 @@ for (const dark of [false, true]) {
   const n = dark ? "ciemny" : "jasny";
   const p = await open(dark);
   await p.screenshot({ path: `${OUT}/h2e5-${n}-powtorki.png`, fullPage: true });
-  const hero = await p.locator(".rv-hero").evaluate((e) => { const c = getComputedStyle(e), b = e.querySelector(".sk-bignum b"), ey = e.querySelector(".eyebrow"); return { bb: c.borderBottomWidth, bg: c.backgroundColor, num: b && getComputedStyle(b).color, ey: ey && getComputedStyle(ey).color, n: b?.textContent }; });
-  ok(`${n}: karta „Dziś do powtórki” 3D w pomarańczowym, liczba i nadtytuł czytelne`, ["6px", "2px"].includes(hero.bb) && cr(hero.num, hero.bg) >= 4.5 && cr(hero.ey, hero.bg) >= 4.5, hero); /* Wygląd pro: płaska karta z brzegiem 2 px zamiast dołu 3D */
-  const cut = await p.locator(".rv-box span").evaluateAll((ss) => ss.filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent));
-  ok(`${n}: podpisy pudełek nie są ucięte`, cut.length === 0, cut);
-  const hy = await p.locator(".rv-box span").evaluateAll((ss) => ss.filter((s) => { const r = document.createRange(); r.selectNodeContents(s); return r.getClientRects().length > 1 && s.textContent.trim().split(/\s+/).length === 1; }).map((s) => s.textContent));
-  ok(`${n}: podpisy pudełek bez dzielenia wyrazów`, hy.length === 0, hy);
+  // Przejrzyście (7.12.2026): ciemna karta bez nadtytułu, limonkowa liczba i przycisk start; pudełka zastąpiła prognoza 7 dni.
+  const hero = await p.locator(".rv-hero").evaluate((e) => { const c = getComputedStyle(e), b = e.querySelector(".sk-bignum b"), ey = e.querySelector(".eyebrow"), st = e.querySelector(".sk-start"), sc = st && getComputedStyle(st); return { bg: c.backgroundColor, num: b && getComputedStyle(b).color, ey: !!ey, n: b?.textContent, btn: sc && [sc.color, sc.backgroundColor] }; });
+  ok(`${n}: karta „Dziś do powtórki” bez nadtytułu, liczba i przycisk czytelne`, !hero.ey && cr(hero.num, hero.bg) >= 4.5 && hero.btn && cr(hero.btn[0], hero.btn[1]) >= 4.5, hero);
+  const wk = await p.locator(".rv-week").evaluate((e) => { const bars = [...e.querySelectorAll(".rv-bar")], bg = getComputedStyle(e).backgroundColor;
+    return { bars: bars.length, cut: [...e.querySelectorAll(".rv-day")].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent), num: getComputedStyle(bars[0].querySelector("b")).color, bg, aria: bars[0].getAttribute("aria-label") }; }).catch(() => null);
+  ok(`${n}: prognoza: 7 słupków, podpisy dni nie są ucięte`, wk && wk.bars === 7 && wk.cut.length === 0, wk);
+  ok(`${n}: prognoza: liczby czytelne, słupek dziś opisany dla czytnika`, wk && cr(wk.num, wk.bg) >= 4.5 && /^dziś: /.test(wk.aria || ""), wk);
   const gm = await p.locator(".gry-mini-b").first().evaluate((e) => getComputedStyle(e).borderBottomWidth).catch(() => "brak");
   ok(`${n}: kafle „Powtarzaj grając” 3D`, gm === "5px" || gm === "brak", gm);
   await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.locator(".lp").waitFor({ timeout: 15000 }); await p.waitForTimeout(500);
