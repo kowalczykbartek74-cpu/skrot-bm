@@ -336,6 +336,37 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-r-lim { color: var(--pp-acc); }
 @media (prefers-reduced-motion: reduce) { .pp-krok, .pp-kw, .pp-por-r, .pp-pyt, .pp-cw { transition: none; } }
 
+/* ---------- komputer (8.12): ekran lekcji i karty teorii większe; wykres nie wyższy niż ~połowa okna ---------- */
+@media (min-width: 1024px) {
+  html body #main .pp-lhead h1 { font-size: 52px; }
+  .pp-lhead .pp-en { font-size: var(--fs-l); }
+  .pp-lhead .pp-meta { font-size: var(--fs-m); }
+  html body #main .pp-pre h2 { font-size: var(--fs-l); }
+  .pp-chip { min-height: 52px; padding: 10px 18px; font-size: var(--fs-l); }
+  .pp-chip span { font-size: var(--fs-s); }
+  .pp-lpath { gap: 10px; }
+  .pp-etap { margin-top: 20px; font-size: var(--fs-l); }
+  .pp-etap .n { width: 30px; height: 30px; font-size: var(--fs-s); }
+  .pp-lpath .pp-wiersz { grid-template-columns: 160px minmax(0, 1fr); min-height: 108px; }
+  .pp-lnode .pp-dot { width: 76px; height: 76px; font-size: 28px; }
+  .pp-lnode.pp-teraz .pp-dot { width: 88px; height: 88px; }
+  .pp-lnode .pp-dot .pp-ico { width: 34px; height: 34px; }
+  .pp-lnode:nth-child(4n+2) .pp-dot, .pp-lnode:nth-child(4n+4) .pp-dot { margin-left: 36px; }
+  .pp-lnode:nth-child(4n+3) .pp-dot { margin-left: 60px; }
+  .pp-lnode.pp-teraz .pp-dot { margin-left: 0; }
+  .pp-ltxt b { font-size: var(--fs-2xl); }
+  .pp-ltxt > span { font-size: var(--fs-m); }
+  .pp-lnode .pp-bubble { font-size: var(--fs-s); }
+  .pp-lhead ~ .pp-cta { min-height: 64px; font-size: var(--fs-xl); }
+  .pp-lhead ~ .pp-more { font-size: var(--fs-m); }
+  .pp-khead { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; }
+  .pp-khead h2 { font-size: var(--fs-3xl); }
+  .pp-kico { width: 52px; height: 52px; }
+  .pp-kico .pp-ico { width: 28px; height: 28px; }
+  .lp .pp-wyk { max-height: 46vh; }
+}
+@media (min-width: 1024px) and (max-height: 820px) { .lp .pp-wyk { max-height: 36vh; } }
+
 /* ---------- Ściąga: druk (8.12) – przycisk obok szukania, na papierze sama ściąga w dwóch kolumnach ---------- */
 .pp-sc-gora { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pp-sc-gora > .searchbox { flex: 1 1 240px; min-width: 0; }

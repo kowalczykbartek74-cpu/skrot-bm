@@ -2567,6 +2567,17 @@ html.calm .bs-art *, html.calm .bs-art { animation: none !important; }
 
 @media (max-width: 380px) { .sk-card, .lp-card { padding: 16px 14px; } .sk-text, .lp-text { font-size: var(--fs-m); } .sk-stats, .lp-stats { gap: 6px; } }
 @media (min-width: 900px) { .lp-stage { padding-top: 18px; } }
+/* Komputer (8.12): lekcja szersza i większa – skala tekstu przez zmienne --fs-* tylko w odtwarzaczu, telefon bez zmian. */
+@media (min-width: 1024px) {
+  .lp { --fs-xs: .875rem; --fs-s: 1rem; --fs-m: 1.15rem; --fs-l: 1.3rem; --fs-xl: 1.5rem; --fs-2xl: 1.75rem; --fs-3xl: 2.05rem; }
+  .lp-top, .lp-bottom, .lp-sheet { max-width: 1000px; }
+  .lp-top { padding-top: 16px; }
+  .lp-x { width: 46px; height: 46px; }
+  .lp-bar { height: 12px; }
+  .lp-card { max-width: 920px; padding: 30px 40px; gap: 18px; }
+  .lp-cta { min-height: 60px; }
+  .lp-sheet { padding: 24px 32px; }
+}
 /* Poziomy za XP i pasek postępu lekcji */
 .sk-level, .lp-level { display: grid; gap: 6px; width: 100%; text-align: left; }
 .sk-level .row, .lp-level .row { justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; font-size: var(--fs-s); }
@@ -5565,7 +5576,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 </style>
 <link rel="stylesheet" href="wyglad-ux.css?v=20261202-poprawki">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261207-zacheta">
-<link rel="stylesheet" href="przedmiot-prosto.css?v=20261208-d1"><link rel="stylesheet" href="przejrzyscie.css?v=20261207-p1">
+<link rel="stylesheet" href="przedmiot-prosto.css?v=20261208-k2"><link rel="stylesheet" href="przejrzyscie.css?v=20261207-p1">
 
 <header class="bar"><div class="wrap">
   <button class="morebtn" id="moreBtn" type="button" aria-label="Więcej"></button>
