@@ -1,7 +1,7 @@
 # Kalendarz krótszy i przejrzystszy (9.12.2026)
 
 Prośba Bartka: „zrób żeby kalendarz był krótszy i bardziej przejrzysty” (ekran Kalendarz w Skrót BM / zdawalni.pl).
-Gałąź `wyglad/kalendarz-krotszy` (folder `~/skrot-bm-kalendarz`), odgałęziona od main 4d8c6bd. **Niewdrożone.**
+Gałąź `wyglad/kalendarz-krotszy` (folder `~/skrot-bm-kalendarz`), odgałęziona od main 4d8c6bd. **WDROŻONE 9.12.2026** po „Wdrażaj” Bartka: main przesunięty fast-forward 4d8c6bd → 2072aed, pliki na zdawalni.pl zgodne z commitem.
 Bez SQL i bez nowych funkcji. Zmienione pliki: index.html, przejrzyscie.css, wyglad-ux.css (usunięte martwe style), i18n-en.js.
 
 ## Co zniknęło albo się skróciło
