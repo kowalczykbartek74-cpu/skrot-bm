@@ -7,6 +7,8 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Ściąga": "Cheat sheet",
 "Ściąga: pojęcia i wzory": "Cheat sheet: terms and formulas",
 "Ściąga · {0}": "Cheat sheet · {0}",
+"Drukuj ściągę": "Print the cheat sheet",
+"Ładuję ściągę…": "Loading the cheat sheet…",
 "Przyda się z wcześniejszych lekcji": "Useful from earlier lessons",
 "lekcja {0}": "lesson {0}",
 "· lekcja {0}": "· lesson {0}",

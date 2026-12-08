@@ -335,3 +335,33 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-r-run { color: var(--pp-run); }
 .pp-r-lim { color: var(--pp-acc); }
 @media (prefers-reduced-motion: reduce) { .pp-krok, .pp-kw, .pp-por-r, .pp-pyt, .pp-cw { transition: none; } }
+
+/* ---------- Ściąga: druk (8.12) – przycisk obok szukania, na papierze sama ściąga w dwóch kolumnach ---------- */
+.pp-sc-gora { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pp-sc-gora > .searchbox { flex: 1 1 240px; min-width: 0; }
+.pp-sc-druk { min-height: 44px; flex: none; }
+@media screen { .pp-druk-box { display: none; } }
+@media print {
+  html.pp-druk body > *:not(.pp-druk-box) { display: none !important; }
+  html.pp-druk body * { visibility: visible !important; } /* ogólna reguła druku ściągawki ukrywa wszystko poza .cheat-page */
+  .pp-druk-box, .pp-druk-box * { color: #111 !important; background: none !important; box-shadow: none !important; }
+  .pp-druk-box { font-size: 9pt; line-height: 1.35; }
+  .pp-druk-box h1 { margin: 0 0 4mm; font-size: 14pt; border-bottom: 2px solid #111; padding-bottom: 2mm; }
+  .pp-druk-box .pp-sc-wynik { columns: 2; column-gap: 7mm; }
+  .pp-druk-box .pp-sc-u { display: block; margin: 0 0 3mm; }
+  .pp-druk-box .pp-sc-u > summary { list-style: none; display: block; padding: 0; margin: 0 0 1.5mm; border: 0; break-after: avoid; }
+  .pp-druk-box .pp-sc-u > summary::-webkit-details-marker { display: none; }
+  .pp-druk-box .pp-sc-u > summary .pp-dz-t > b { font-size: 11pt; }
+  .pp-druk-box :is(.pp-dz-ico, .pp-dz-n, .pp-chev, .pp-sc-lh button) { display: none !important; }
+  .pp-druk-box .pp-sc-l { display: block; margin: 0 0 2mm; padding: 0; border: 0; }
+  .pp-druk-box .pp-sc-lh h4 { margin: 0 0 1mm; font-size: 9pt; color: #444 !important; break-after: avoid; }
+  .pp-druk-box .pp-dl { display: block; }
+  .pp-druk-box .pp-poj { padding: 0; margin: 0 0 1.5mm; border-radius: 0; break-inside: avoid; }
+  .pp-druk-box .pp-poj dt b { font-size: 9.5pt; }
+  .pp-druk-box .pp-poj-pl { color: #444 !important; font-size: 8.5pt; }
+  .pp-druk-box .pp-poj dd { margin: 0.5mm 0 0; font-size: 8.5pt; }
+  .pp-druk-box .pp-wzory { display: block; margin: 0 0 2mm; padding-left: 4mm; font-size: 8.5pt; }
+  .pp-druk-box .pp-wzory li { break-inside: avoid; }
+  .pp-druk-box mjx-container { max-width: none !important; overflow: visible !important; }
+  .pp-druk-stopka { margin: 3mm 0 0; font-size: 7.5pt; color: #666 !important; }
+}

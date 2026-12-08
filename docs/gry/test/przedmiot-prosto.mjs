@@ -75,6 +75,19 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   await p.locator(".pp-sc input").fill("nachylenie"); await p.waitForTimeout(700);
   ok("Ściąga: „nachylenie” znajduje Slope", /Slope/.test(await p.locator(".pp-sc-wynik").textContent()));
   ok("Ściąga: bez powtórzonych pojęć", await p.locator(".pp-sc-wynik .pp-poj").count() === 1, await p.locator(".pp-sc-wynik .pp-poj").count());
+  // Ściąga: druk (8.12) – wszystkie działy rozwinięte, na papierze tylko ściąga, po wydruku wszystko wraca
+  await p.locator(".pp-sc input").fill(""); await p.waitForTimeout(500);
+  const przed = await p.locator(".pp-sc-u").evaluateAll((d) => d.map((x) => x.open));
+  await p.evaluate(() => { window.__druk = null; window.print = () => { window.__druk = { kl: document.documentElement.classList.contains("pp-druk"), otw: [...document.querySelectorAll(".pp-druk-box details")].map((d) => d.open) }; }; });
+  await p.locator(".pp-sc-druk").click();
+  const dr = await p.evaluate(() => window.__druk);
+  ok("Ściąga: Drukuj rozwija wszystkie działy", dr?.kl && dr.otw.length === przed.length && dr.otw.every(Boolean), dr);
+  await p.emulateMedia({ media: "print" });
+  ok("Ściąga: na wydruku tylko ściąga", await p.evaluate(() => [...document.body.children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.className).join("|")) === "pp-druk-box");
+  if (process.env.PDF) await p.pdf({ path: process.env.PDF, format: "A4", margin: { top: "10mm", bottom: "10mm", left: "10mm", right: "10mm" } });
+  await p.emulateMedia({ media: "screen" });
+  await p.evaluate(() => dispatchEvent(new Event("afterprint")));
+  ok("Ściąga: po wydruku działy jak przedtem i ściąga na miejscu", JSON.stringify(await p.locator(".pp-sc .pp-sc-u").evaluateAll((d) => d.map((x) => x.open))) === JSON.stringify(przed) && !(await p.locator(".pp-druk-box").count()));
   ok("ekran przedmiotu bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }

@@ -929,7 +929,25 @@
     rysuj();
     const input = h("input", { type: "search", class: "input search", placeholder: "Szukaj: pochodna, granica, elasticity…", "aria-label": "Szukaj pojęcia albo wzoru w tym przedmiocie", value: SC.q, autocomplete: "off",
       oninput: (e) => { SC.q = e.target.value; rysuj(); } });
-    return h("div", { class: "stack pp-sc" }, h("label", { class: "searchbox" }, ico("search"), input), wynik);
+    const druk = h("button", { type: "button", class: "btn small pp-sc-druk", disabled: brak.length ? true : null, onclick: () => drukujSciage(s, wynik) },
+      brak.length ? "Ładuję ściągę…" : "Drukuj ściągę");
+    return h("div", { class: "stack pp-sc" }, h("div", { class: "pp-sc-gora" }, h("label", { class: "searchbox" }, ico("search"), input), druk), wynik);
+  }
+  // Druk: działy rozwinięte, a na papierze tylko ściąga. Element przenosimy (nie kopiujemy), żeby wzory MathJax zostały złożone;
+  // po wydruku wraca na swoje miejsce z tymi samymi działami otwartymi co przedtem.
+  function drukujSciage(s, el) {
+    const gdzie = [el.parentNode, el.nextSibling], det = [...el.querySelectorAll("details")].map((d) => [d, d.open]);
+    det.forEach(([d]) => { d.open = true; });
+    const box = h("div", { class: "pp-druk-box" }, h("h1", { text: "Ściąga · " + s.pl }), el,
+      h("p", { class: "pp-druk-stopka", text: `zdawalni.pl · ${new Date().toLocaleDateString("pl-PL")}` }));
+    document.body.append(box);
+    document.documentElement.classList.add("pp-druk");
+    addEventListener("afterprint", () => {
+      document.documentElement.classList.remove("pp-druk");
+      gdzie[0].insertBefore(el, gdzie[1]); box.remove();
+      det.forEach(([d, o]) => { d.open = o; });
+    }, { once: true });
+    window.print();
   }
 
   // ---------- Panel AI → „Paczka kart teorii” (tylko admin) ----------
