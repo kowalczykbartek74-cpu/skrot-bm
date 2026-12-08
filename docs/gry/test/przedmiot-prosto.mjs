@@ -78,10 +78,10 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   // Ściąga: druk (8.12) – wszystkie działy rozwinięte, na papierze tylko ściąga, po wydruku wszystko wraca
   await p.locator(".pp-sc input").fill(""); await p.waitForTimeout(500);
   const przed = await p.locator(".pp-sc-u").evaluateAll((d) => d.map((x) => x.open));
-  await p.evaluate(() => { window.__druk = null; window.print = () => { window.__druk = { kl: document.documentElement.classList.contains("pp-druk"), otw: [...document.querySelectorAll(".pp-druk-box details")].map((d) => d.open) }; }; });
+  await p.evaluate(() => { window.__druk = null; window.print = () => { window.__druk = { kl: document.documentElement.classList.contains("pp-druk"), otw: [...document.querySelectorAll(".pp-druk-box details.pp-sc-u")].map((d) => d.open), poj: [...document.querySelectorAll(".pp-druk-box details.pp-poj")].map((d) => d.open) }; }; });
   await p.locator(".pp-sc-druk").click();
   const dr = await p.evaluate(() => window.__druk);
-  ok("Ściąga: Drukuj rozwija wszystkie działy", dr?.kl && dr.otw.length === przed.length && dr.otw.every(Boolean), dr);
+  ok("Ściąga: Drukuj rozwija wszystkie działy i definicje pojęć", dr?.kl && dr.otw.length === przed.length && dr.otw.every(Boolean) && dr.poj.length > 0 && dr.poj.every(Boolean), dr);
   await p.emulateMedia({ media: "print" });
   ok("Ściąga: na wydruku tylko ściąga", await p.evaluate(() => [...document.body.children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.className).join("|")) === "pp-druk-box");
   if (process.env.PDF) await p.pdf({ path: process.env.PDF, format: "A4", margin: { top: "10mm", bottom: "10mm", left: "10mm", right: "10mm" } });

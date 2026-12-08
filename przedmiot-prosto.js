@@ -716,16 +716,19 @@
   }
 
   // ---------- Ściąga w lekcji (okno): ta lekcja + co trzeba pamiętać z wcześniejszych ----------
+  // Ściąga prościej (9.12.2026): pojęcie i szybkie tłumaczenie w jednym wierszu, definicja po dotknięciu (przy szukaniu od razu otwarta).
+  const pojWiersz = (k, open) => h("details", { class: "pp-poj", open: open ? true : null },
+    h("summary", {}, h("b", { lang: "en", text: k.term }), h("span", { class: "pp-poj-pl", text: k.pl || "" }), ico("chev", "pp-chev")),
+    h("div", { class: "pp-poj-def" }, ...P().inline(k.definition || "")));
   function pojeciaLista(c, q) {
     const nq = znorm(q || "");
-    return (c?.concepts || []).filter((k) => !nq || znorm(k.term + " " + (k.pl || "") + " " + (k.definition || "")).includes(nq))
-      .map((k) => h("div", { class: "pp-poj" }, h("dt", {}, h("b", { lang: "en", text: k.term }), k.pl ? h("span", { class: "pp-poj-pl", text: k.pl }) : null), h("dd", {}, ...P().inline(k.definition || ""))));
+    return (c?.concepts || []).filter((k) => !nq || znorm(k.term + " " + (k.pl || "") + " " + (k.definition || "")).includes(nq)).map((k) => pojWiersz(k, !!nq));
   }
   function sciagaLekcji(m, c) {
     const S = A().S, prz = P(), pre = (c.lesson?.prereq || []).map((x) => x.link).filter((id, i, a) => id && a.indexOf(id) === i).map((id) => prz.materialById(id)).filter(Boolean);
     pre.forEach((x) => { if (S.content[x.id] === undefined) prz.getContent(x.id).catch(() => {}); });
     A().modal((close) => {
-      const lista = h("dl", { class: "pp-dl" }, pojeciaLista(c));
+      const lista = h("div", { class: "pp-dl" }, pojeciaLista(c));
       const wzory = (c.lesson?.formulas || []).length ? h("ul", { class: "pp-wzory" }, c.lesson.formulas.map((f) => h("li", {}, ...prz.inline(f)))) : null;
       const szukaj = h("input", { type: "search", class: "input pp-szukaj", placeholder: "Szukaj w tej lekcji", "aria-label": "Szukaj pojęcia w tej lekcji",
         oninput: (e) => { lista.replaceChildren(...pojeciaLista(c, e.target.value)); prz.typeset(lista); } });
@@ -908,9 +911,10 @@
           if (!poj.length && !wz.length) return null;
           n += poj.length;
           return h("section", { class: "pp-sc-l" },
-            h("div", { class: "pp-sc-lh" }, h("h4", { text: krotko(l) }), h("button", { type: "button", class: "link", onclick: () => A().go({ view: "material", id: l.id }) }, `lekcja ${prz.lessonNo(l)} →`)),
-            poj.length ? h("dl", { class: "pp-dl" }, poj.map((k) => h("div", { class: "pp-poj" }, h("dt", {}, h("b", { lang: "en", text: k.term }), k.pl ? h("span", { class: "pp-poj-pl", text: k.pl }) : null), h("dd", {}, ...prz.inline(k.definition || ""))))) : null,
-            wz.length ? h("ul", { class: "pp-wzory" }, wz.map((f) => h("li", {}, ...prz.inline(f)))) : null);
+            h("div", { class: "pp-sc-lh" }, h("h4", {}, h("span", { class: "pp-sc-nr num", "aria-hidden": "true", text: String(prz.lessonNo(l)) }), h("span", { text: krotko(l) })),
+              h("button", { type: "button", class: "link", onclick: () => A().go({ view: "material", id: l.id }) }, `lekcja ${prz.lessonNo(l)} →`)),
+            poj.length ? h("div", { class: "pp-dl" }, poj.map((k) => pojWiersz(k, !!nq))) : null,
+            wz.length ? h("div", { class: "pp-wz" }, h("b", { text: "Wzory" }), h("ul", { class: "pp-wzory" }, wz.map((f) => h("li", {}, ...prz.inline(f))))) : null);
         }).filter(Boolean);
         // render() strony przywraca otwarte <details> według kolejności, więc bez szukania działy są zawsze wszystkie (stałe miejsca).
         const laduje = u.rows.some((r) => S.content[r.l.id] === undefined);

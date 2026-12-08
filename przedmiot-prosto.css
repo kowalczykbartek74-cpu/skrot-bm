@@ -192,12 +192,21 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .pp-sheet h3, .pp-sc h3 { margin: 14px 0 8px; font-size: var(--fs-m); }
 .pp-pl { margin: 0; color: var(--pp-muted); }
 .pp-defp { margin: 8px 0 14px; font-size: var(--fs-m); line-height: 1.5; }
-.pp-dl { margin: 0; display: grid; gap: 10px; }
-.pp-poj { padding: 10px 12px; border-radius: 14px; background: var(--pp-sunk); }
-.pp-poj dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
-.pp-poj dt b { font-family: var(--pp-head); font-size: var(--fs-m); }
-.pp-poj-pl { font-size: var(--fs-s); color: var(--pp-muted); }
-.pp-poj dd { margin: 4px 0 0; font-size: var(--fs-s); line-height: 1.45; }
+/* Ściąga prościej (9.12.2026): wiersz = pojęcie (EN) | szybkie tłumaczenie, kreska między wierszami, definicja po dotknięciu */
+.pp-dl { margin: 0; display: grid; border-top: 1.5px solid var(--pp-line); }
+.pp-poj { border-bottom: 1.5px solid var(--pp-line); }
+.pp-poj > summary { list-style: none; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 18px; gap: 10px; align-items: center; min-height: 44px; padding: 6px 2px; cursor: pointer; }
+.pp-poj > summary::-webkit-details-marker { display: none; }
+.pp-poj > summary:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 2px; border-radius: 8px; }
+.pp-poj > summary b { font: 700 var(--fs-m)/1.25 var(--pp-head); color: var(--pp-ink); }
+.pp-poj-pl { font-size: var(--fs-s); line-height: 1.3; color: var(--pp-muted); }
+.pp-poj .pp-chev { width: 18px; height: 18px; color: var(--pp-muted); transition: transform .2s; }
+.pp-dl .pp-poj:not([open]) .pp-chev { transform: none; } /* strzałka działu ([open]) nie obraca strzałek pojęć w środku */
+.pp-dl .pp-poj[open] .pp-chev { transform: rotate(180deg); }
+.pp-poj[open] > summary .pp-poj-pl { color: var(--pp-ink); font-weight: 600; }
+.pp-poj-def { margin: 0 0 10px; padding: 8px 12px; border-radius: 12px; background: var(--pp-acc-soft); font-size: var(--fs-s); line-height: 1.45; color: var(--pp-ink); }
+.pp-wz { display: grid; gap: 6px; margin-top: 4px; padding: 10px 12px; border-radius: 12px; background: var(--h-blue-soft, var(--pp-sunk)); }
+.pp-wz > b { font: 800 var(--fs-xs)/1.2 var(--pp-head); text-transform: uppercase; letter-spacing: .06em; color: var(--pp-run); }
 .pp-wzory { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: var(--fs-s); }
 .pp-ctx ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .pp-ctxbtn { all: unset; cursor: pointer; display: inline-block; min-height: 32px; font-family: var(--pp-head); color: var(--pp-acc); }
@@ -208,7 +217,8 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .pp-sc-u > h3 { margin: 10px 0 0; }
 .pp-sc-l { display: grid; gap: 8px; }
 .pp-sc-lh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.pp-sc-lh h4 { margin: 0; font: 800 var(--fs-m)/1.2 var(--pp-head); }
+.pp-sc-lh h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 800 var(--fs-m)/1.2 var(--pp-head); }
+.pp-sc-nr { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pp-ink); color: var(--pp-card); font-size: var(--fs-xs); }
 .pp-cw { gap: 8px; margin-bottom: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -233,9 +243,9 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 .pp-node.pp-slabo .pp-dot { border-color: var(--pp-rise); box-shadow: 0 5px 0 var(--pp-rise); }
 .pp-node.pp-slabo .pp-nst { color: var(--pp-rise); }
 .pp-sc-u > summary .pp-dz-t > b { font-size: var(--fs-m); }
-.pp-sc-u .pp-sc-l + .pp-sc-l { border-top: 1px solid var(--pp-line); padding-top: 10px; }
-.pp-sc-lh h4 { color: var(--pp-muted); font-size: var(--fs-s); }
-.pp-poj dd mjx-container { font-size: 112%; }
+.pp-sc-u .pp-sc-l + .pp-sc-l { margin-top: 10px; }
+.pp-sc-lh h4 { color: var(--pp-ink); font-size: var(--fs-m); }
+.pp-poj-def mjx-container { font-size: 112%; }
 
 /* ---------- tryby wykresów do całej Analizy (4.12): granice, ciągi, asymptoty, styczna jadąca po wykresie, pole, rodzina, przekrój ---------- */
 .pp-zero { stroke: var(--pp-muted); stroke-width: 1.2; opacity: .55; }
@@ -386,11 +396,15 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
   .pp-druk-box :is(.pp-dz-ico, .pp-dz-n, .pp-chev, .pp-sc-lh button) { display: none !important; }
   .pp-druk-box .pp-sc-l { display: block; margin: 0 0 2mm; padding: 0; border: 0 !important; }
   .pp-druk-box .pp-sc-lh h4 { margin: 0 0 1mm; font-size: 9pt; color: #444 !important; break-after: avoid; }
-  .pp-druk-box .pp-dl { display: block; }
-  .pp-druk-box .pp-poj { padding: 0; margin: 0 0 1.5mm; border-radius: 0; break-inside: avoid; }
-  .pp-druk-box .pp-poj dt b { font-size: 9.5pt; }
-  .pp-druk-box .pp-poj-pl { color: #444 !important; font-size: 8.5pt; }
-  .pp-druk-box .pp-poj dd { margin: 0.5mm 0 0; font-size: 8.5pt; }
+  .pp-druk-box .pp-dl { display: block; border: 0; }
+  .pp-druk-box .pp-poj { padding: 0; margin: 0 0 1.5mm; border: 0; border-radius: 0; break-inside: avoid; }
+  .pp-druk-box .pp-poj > summary { display: block; min-height: 0; padding: 0; }
+  .pp-druk-box .pp-poj > summary b { font-size: 9.5pt; }
+  .pp-druk-box .pp-poj-pl { color: #444 !important; font-size: 8.5pt; margin-left: 2mm; }
+  .pp-druk-box .pp-poj .pp-chev, .pp-druk-box .pp-sc-nr { display: none !important; }
+  .pp-druk-box .pp-poj-def { margin: 0.5mm 0 0; padding: 0; background: none !important; font-size: 8.5pt; }
+  .pp-druk-box .pp-wz { display: block; padding: 0; background: none !important; }
+  .pp-druk-box .pp-wz > b { display: none; }
   .pp-druk-box .pp-wzory { display: block; margin: 0 0 2mm; padding-left: 4mm; font-size: 8.5pt; }
   .pp-druk-box .pp-wzory li { break-inside: avoid; }
   .pp-druk-box mjx-container { max-width: none !important; overflow: visible !important; }
