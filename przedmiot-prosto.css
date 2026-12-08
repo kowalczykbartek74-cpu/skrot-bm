@@ -348,12 +348,12 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
   .pp-druk-box { font-size: 9pt; line-height: 1.35; }
   .pp-druk-box h1 { margin: 0 0 4mm; font-size: 14pt; border-bottom: 2px solid #111; padding-bottom: 2mm; }
   .pp-druk-box .pp-sc-wynik { columns: 2; column-gap: 7mm; }
-  .pp-druk-box .pp-sc-u { display: block; margin: 0 0 3mm; }
+  .pp-druk-box .pp-sc-u { display: block; margin: 0 0 3mm; padding: 0; border: 0 !important; border-radius: 0; }
   .pp-druk-box .pp-sc-u > summary { list-style: none; display: block; padding: 0; margin: 0 0 1.5mm; border: 0; break-after: avoid; }
   .pp-druk-box .pp-sc-u > summary::-webkit-details-marker { display: none; }
   .pp-druk-box .pp-sc-u > summary .pp-dz-t > b { font-size: 11pt; }
   .pp-druk-box :is(.pp-dz-ico, .pp-dz-n, .pp-chev, .pp-sc-lh button) { display: none !important; }
-  .pp-druk-box .pp-sc-l { display: block; margin: 0 0 2mm; padding: 0; border: 0; }
+  .pp-druk-box .pp-sc-l { display: block; margin: 0 0 2mm; padding: 0; border: 0 !important; }
   .pp-druk-box .pp-sc-lh h4 { margin: 0 0 1mm; font-size: 9pt; color: #444 !important; break-after: avoid; }
   .pp-druk-box .pp-dl { display: block; }
   .pp-druk-box .pp-poj { padding: 0; margin: 0 0 1.5mm; border-radius: 0; break-inside: avoid; }
