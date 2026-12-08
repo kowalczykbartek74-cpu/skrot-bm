@@ -6348,7 +6348,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Dalej niż za tydzień: {0}. Te umiesz już na dłużej.": "More than a week away: {0}. You know these for longer now.",
 "2 tygodnie": "2 weeks",
 "nic w planie": "nothing planned",
-"Najbliższe 2 tygodnie: dotknij dnia": "Next 2 weeks: tap a day",
+"Najbliższe 2 tygodnie: wybierz dzień": "Next 2 weeks: pick a day",
 "Na dziś zrobione. Jutro wróci {0} {1}.": "Done for today. Tomorrow: {0} {1}.",
 "Na dziś zrobione. Nic nie czeka.": "Done for today. Nothing is waiting.",
 // Zachęta na ekranie wejścia (7.12.2026): licznik sesji US i odpowiedź na fiszce

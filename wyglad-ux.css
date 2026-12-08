@@ -372,10 +372,6 @@ html:not([data-theme]) main[data-view="subject"] .src-switch > .qhelp[open] { fl
 .panel-head > .qh:not([open]) { margin-left: 4px; }
 html:not([data-theme]) .shop-card .shop-body > p.muted { display: none; }
 html:not([data-theme]) .gry-tile > p.muted:not(.gry-tile-meta) { display: none; }
-html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) { padding-block: 0; }
-html:not([data-theme]) main[data-view="calendar"] .ag-day > .ag-empty { display: none; }
-html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head { min-height: 44px; }
-html:not([data-theme]) main[data-view="calendar"] .ag-day:has(> .ag-empty) > .ag-head b { font-weight: 600; color: var(--h-muted); }
 
 /* ---------- Motyw, spójność (1.12.2026): jedna ciepła paleta w jasnym zielonym. Stare zmienne bazowe (--line, --green-50/100/200,
    --mint-100) dawały chłodne szarozielone ramki i tła obok nowych kremowych; tu dostają ciepłe wartości z palety H, więc starsze

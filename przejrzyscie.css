@@ -107,7 +107,7 @@ html:not([data-theme]) .tchip[aria-pressed="true"] :is(b, span) { color: inherit
   html:not([data-theme]) main[data-view="terms"] .tchip { flex: none; }
 }
 
-/* ---------- Kalendarz: pasek 2 tygodni i scalone puste dni (wszystkie motywy) ---------- */
+/* ---------- Kalendarz: pasek 2 tygodni = wybór dnia (wszystkie motywy) ---------- */
 .ag-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px; }
 .ag-sd { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 64px; padding: 6px 0 7px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
 .ag-sd-dow { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
@@ -119,16 +119,27 @@ html:not([data-theme]) .tchip[aria-pressed="true"] :is(b, span) { color: inherit
 .ag-sd.is-today { background: var(--ink); border-color: var(--ink); color: var(--surface); }
 .ag-sd.is-today .ag-sd-dow { color: inherit; }
 .ag-sd.is-today .ag-sd-dots i { box-shadow: 0 0 0 1.5px var(--surface); }
-.ag-gap { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 14px; border: 1.5px dashed var(--line); border-radius: var(--r-m); background: none; font: inherit; font-size: var(--fs-s); color: var(--muted); text-align: left; cursor: pointer; }
-.ag-gap > span:first-child { font-weight: 700; color: var(--ink); }
-.ag-gap > span:first-child::first-letter { text-transform: uppercase; }
-:is(.ag-day, .ag-gap).flash { animation: tlFlash 1.4s ease-out; --tc: var(--accent); }
+/* Krótszy kalendarz (9.12.2026): wybrany dzień paska (pod spodem jego karta); dziś zostaje ciemne */
+.ag-sd.is-sel:not(.is-today) { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.ag-sd.is-today.is-sel { box-shadow: 0 0 0 3px var(--accent-soft, transparent); }
+/* nagłówek: tytuł, przełącznik i przyciski w jednym zawijanym wierszu; na telefonie: tytuł + „Mój wpis”, niżej widok + „Do telefonu” */
+.cal-top { flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.cal-top-t { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 600px) {
+  .cal-top-add { order: 1; }
+  .cal-top .cal-mode { order: 2; align-self: center; margin-right: auto; }
+  .cal-top-tel { order: 3; }
+  /* kratki miesiąca na telefonie niższe (na wąskim ekranie i tak mają tylko kreski wpisów) */
+  .cal .day { min-height: 56px; }
+}
 
 /* ---------- Kalendarz w zielonych motywach ---------- */
 html:not([data-theme]) main[data-view="calendar"] .ag-sd { border: 2px solid var(--h-line); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-off { background: var(--sunk); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-today { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-paper); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd.has-exam:not(.is-today) { border-color: var(--h-red); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-sel:not(.is-today) { border-color: var(--h-acc); background: var(--h-acc-soft); box-shadow: none; }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-today.is-sel { box-shadow: 0 0 0 3px var(--h-acc-soft); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i { background: var(--h-acc); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i.x { background: var(--h-red); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd-dow { color: inherit; }
@@ -144,8 +155,6 @@ html:not([data-theme]) main[data-view="calendar"] :is(.ag-term, .ag-mine, .ag-pl
 html:not([data-theme]) main[data-view="calendar"] .ag-mine { outline: 1.5px dashed color-mix(in srgb, var(--t) 70%, var(--h-card)); outline-offset: -1.5px; }
 html:not([data-theme]) main[data-view="calendar"] .ag-term.is-exam { background: color-mix(in srgb, var(--t) 13%, var(--h-card)); }
 html:not([data-theme]) main[data-view="calendar"] .ag-term .typechip { background: var(--t); border-color: var(--t); color: #FFFFFF; }
-html:not([data-theme]) main[data-view="calendar"] .ag-gap { border: 2px dashed var(--h-line); color: var(--h-muted); }
-html:not([data-theme]) main[data-view="calendar"] .ag-gap > span:first-child { color: var(--h-ink); }
 /* miesiąc: płaskie kratki (bez dołu 3D), dziś = ciemne kółko na numerze, wybrany dzień = zielona ramka, zaliczenie = pełny kolor */
 html:not([data-theme]) main[data-view="calendar"] .cal .day { border: 1.5px solid var(--h-line); border-radius: var(--r-s); box-shadow: none; transform: none; }
 html:not([data-theme]) main[data-view="calendar"] .cal .day.off { background: var(--sunk); }
@@ -170,4 +179,3 @@ html:not([data-theme]) main[data-view="calendar"] .cal-dsec { padding-top: 12px;
   main[data-view="calendar"] .cal-dayp .cls > * { grid-column: 1; }
   main[data-view="calendar"] .cal-dayp .cls > .kind { grid-column: 2; grid-row: 1; }
 }
-@media (prefers-reduced-motion: reduce) { :is(.ag-day, .ag-gap).flash { animation: none; } }
