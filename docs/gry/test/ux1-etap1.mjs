@@ -113,7 +113,7 @@ for (const [w, h] of [[390, 844], [1280, 900]]) for (const dark of [false, true]
   ok(`K4 ${tag}: Staś (SVG) na ekranie logowania`, r.stas, r);
   ok(`K4 ${tag}: przycisk próby pastylka, karta ≥ 22 px (H2)`, r.ctaR >= 14 && r.cardR >= 22, r);
   ok(`K4 ${tag}: tło logowania ${dark ? "ciemne #0F1A14" : "jasne #F4F5F0"}`, dark ? r.bg === "rgb(15, 26, 20)" : r.bg === "rgb(244, 245, 240)", r);
-  ok(`K4 ${tag}: ikona SVG play w „Zobacz przykładową lekcję”, bez emoji`, r.play && !r.emoji, r);
+  ok(`K4 ${tag}: bez przykładowej lekcji (usunięta 9.12) i bez emoji`, !r.play && !r.emoji, r);
   await p.close();
 }
 

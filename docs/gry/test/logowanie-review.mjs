@@ -51,7 +51,7 @@ for (const lang of ["pl", "en"]) for (const [w, hh] of [[375, 812], [1280, 900]]
 }
 // Ruch: każda zamówiona animacja na 375 i 1280 (krok 1 i krok 3), normalnie / reduced-motion / Mniej animacji.
 const ANIM = { "karta kierunku (wejście)": "#lgKierunek .lk-card", "nagłówek kroku": "#lgKierunek h2", "pasek kroków (napełnianie)": "#login .lk-bar i.on", "Staś przy nagłówku (telefon)": "#login .lg-intro > .stas-face",
-  "Staś w panelu (komputer)": "#login .lg-stas .stas-face", "dymek Stasia": "#login .lg-stas-b", "karta z przykładem (unosi się)": "#login .lg-card", "lista zalet": "#login .lg-side li", "połysk przycisku 3 dni": "#login .lg-trial .btn.primary::after", "karta 3 dni (wejście)": "#login .lg-trial" };
+  "Staś w panelu (komputer)": "#login .lg-stas .stas-face", "dymek Stasia": "#login .lg-stas-b", "lista zalet": "#login .lg-side li", "połysk przycisku 3 dni": "#login .lg-trial .btn.primary::after", "karta 3 dni (wejście)": "#login .lg-trial" };
 for (const w of [375, 1280]) for (const [nazwa, o] of [["zwykle", {}], ["reduced-motion", { motion: "reduce" }], ["Mniej animacji", { ls: { "skrot-calm": "1" } }]]) {
   const p = await fresh({ w, h: 900, ...o });
   await p.goto(BASE + "index.html"); await p.waitForSelector("#lgKierunek .lk-card");
