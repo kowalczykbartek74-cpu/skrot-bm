@@ -76,7 +76,7 @@
 .tm-main { max-width: 72ch; display: grid; gap: 16px; min-width: 0; }
 .tm-main > * { margin: 0; }
 /* 9.12.2026: sekcje i ich części to elementy siatki (.panel) – bez min-width: 0 najszerszy wzór albo tabela rozpychały ramkę poza ekran telefonu */
-.tm-main > *, .tm-sec > *, .tm-b-head > div { min-width: 0; }
+.tm-main > *, .tm-sec > *, .tm-b-head > div, .tm-main .rich > *, .tm-main .rich li { min-width: 0; }
 .tm-main { overflow-wrap: break-word; }
 .tm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .tm-meta { font-size: var(--fs-s); color: var(--h-muted, var(--muted)); margin: 0; }
