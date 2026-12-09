@@ -6284,7 +6284,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
 
   // ---- rich text: paragraphs, "- " bullets, **bold**, *italic*; maths stays as text for MathJax
   // Kursywa: gwiazdka przy słowie z obu stron („*best*”), więc „2 * 3” i wzory zostają bez zmian.
-  const ITALIC_RX = /(^|[^\w*\\])\*(?=[^\s*])([^*\n]*?[^\s*\\])\*(?![\w*])/gu;
+  const ITALIC_RX = /(^|[^\w*\\^_])\*(?=[^\s*])([^*\n]*?[^\s*\\])\*(?![\w*])/gu; // „^*”/„_*” to wzór (f^* = wartość optymalna), nie kursywa
   const noItalic = (s) => String(s).replace(ITALIC_RX, "$1$2");
   function inline(s) {
     const out = []; const parts = String(s).split("**");
