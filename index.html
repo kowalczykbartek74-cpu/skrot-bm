@@ -6312,13 +6312,14 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
   // Wzory są rysowane wszędzie, także w grach, oknach i treściach podmienianych bez render(): pilnuje tego obserwator niżej.
   // AI czasem zapisuje LaTeX z podwójnym ukośnikiem („\\(\\frac{3}{2}\\)”) i wtedy MathJax pokazuje surowy tekst,
   // więc przed rysowaniem zamieniamy „\\” przed poleceniem albo nawiasem na jeden „\”.
+  // Tylko w tekście z podwójnym „\\(” / „\\[” – poprawny wzór z nowym wierszem („\\[6pt]” w array) zostaje jak jest.
   let mjPromise = null, mjQueue = Promise.resolve(), mjFrame = 0;
   const mjRoots = new Set();
-  const MJ_RX = /\\\(|\\\[/, MJ_DOUBLE = /\\\\(?=[A-Za-z()[\]{}])/g;
+  const MJ_RX = /\\\(|\\\[/, MJ_DOUBLE = /\\\\(?=[A-Za-z()[\]{}])/g, MJ_DOUBLED = /(^|[^\\])\\\\(\(|\[(?![\d.]+(pt|em|ex|mm|cm)\]))/;
   function texFix(root) {
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
-      if (!n.data.includes("\\\\") || n.parentElement?.closest("script, style, textarea, mjx-container")) continue;
+      if (!MJ_DOUBLED.test(n.data) || n.parentElement?.closest("script, style, textarea, mjx-container")) continue;
       const t = n.data.replace(MJ_DOUBLE, "\\");
       if (t !== n.data) n.data = t;
     }
@@ -6327,7 +6328,20 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
     mjFrame = 0;
     const roots = [...mjRoots].filter((r) => r.isConnected && MJ_RX.test(r.textContent)); mjRoots.clear();
     const top = roots.filter((r) => !roots.some((o) => o !== r && o.contains(r)));
-    if (top.length) mjQueue = mjQueue.then(() => mjPromise).then(() => window.MathJax.typesetPromise(top.filter((r) => r.isConnected))).catch(() => {});
+    if (top.length) mjQueue = mjQueue.then(() => mjPromise).then(() => window.MathJax.typesetPromise(top.filter((r) => r.isConnected))).then(() => mjFit(top)).catch(() => {});
+  }
+  // 9.12.2026: wzór trochę szerszy od ramki (do ~1/3) zmniejszamy, żeby mieścił się bez przewijania; szerszy przewija się jak dotąd.
+  // shortcut: liczone raz po narysowaniu – po obróceniu telefonu zostaje stary rozmiar, aż do następnego rysowania.
+  function mjFit(roots) {
+    for (const r of roots) for (const c of r.isConnected ? r.querySelectorAll("mjx-container") : []) {
+      const cw = c.clientWidth, sw = c.scrollWidth;
+      if (!cw || sw <= cw + 1 || !/auto|scroll|hidden/.test(getComputedStyle(c).overflowX)) continue;
+      const blok = c.getAttribute("display") === "true";
+      c.style.maxWidth = "none"; const wolny = c.clientWidth; c.style.maxWidth = "";
+      if (!blok && wolny <= cw + 1) { c.style.overflow = "visible"; continue; } // ramka nie ogranicza: to tylko indeks (np. „lim” z h→0) wystający z SVG
+      const k = cw / sw;
+      if (k >= 0.7) c.style.fontSize = (parseFloat(getComputedStyle(c).fontSize) * k * 0.98).toFixed(2) + "px";
+    }
   }
   function typeset(root) {
     if (!root || !MJ_RX.test(root.textContent)) return;
@@ -24062,7 +24076,7 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
 <script src="lekcja-ux.js?v=20261119-tokeny"></script>
 <script src="nagrody.js?v=20261119-tokeny"></script>
 <script src="ikony-ux.js?v=20261201-ikony4"></script>
-<script src="teoria.js?v=20261120-teoria"></script>
+<script src="teoria.js?v=20261209-ramka"></script>
 <script src="przedmiot-prosto.js?v=20261209-cz1"></script>
 
 </body></html>

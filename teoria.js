@@ -75,6 +75,9 @@
 @media (max-width: 999px) { .tm .tm-side { display: none; } }
 .tm-main { max-width: 72ch; display: grid; gap: 16px; min-width: 0; }
 .tm-main > * { margin: 0; }
+/* 9.12.2026: sekcje i ich części to elementy siatki (.panel) – bez min-width: 0 najszerszy wzór albo tabela rozpychały ramkę poza ekran telefonu */
+.tm-main > *, .tm-sec > *, .tm-b-head > div { min-width: 0; }
+.tm-main { overflow-wrap: break-word; }
 .tm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .tm-meta { font-size: var(--fs-s); color: var(--h-muted, var(--muted)); margin: 0; }
 .tm-core h1 { font-size: var(--fs-3xl); line-height: 1.2; margin: 4px 0 8px; }
@@ -117,6 +120,9 @@
 .tm-tag.exam { background: var(--h-red-soft, var(--bad-soft)); }
 .tm-f { margin: 6px 0 8px; padding: 10px 12px; border-radius: var(--r-s); background: var(--h-paper, var(--paper)); border: 2px solid var(--h-line, var(--line));
   font-weight: 700; overflow-x: auto; font-variant-numeric: tabular-nums; }
+.tm-fs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.tm-f1 { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.tm-main mjx-container:not([display="true"]) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 .tm-f small { display: block; font-weight: 400; color: var(--h-muted, var(--muted)); font-size: var(--fs-s); margin-top: 4px; }
 .tm-tw { overflow-x: auto; }
 .tm table { border-collapse: collapse; width: 100%; font-size: var(--fs-s); margin: 6px 0 8px; }
@@ -161,6 +167,24 @@
     try { hd.focus({ preventScroll: true }); } catch { hd.focus(); }
   }
 
+  // Długi wzór „\(A \qquad B,\quad C\)” → osobne wzory A, B, C, które na wąskim ekranie przechodzą do nowego wiersza zamiast
+  // przewijać się na kilka ekranów. Tnie tylko na najwyższym poziomie (poza { }, \left…\right i \begin…\end); inne teksty bez zmian.
+  function rozbijWzor(s) {
+    const m = /^\s*\\\(([\s\S]*)\\\)\s*$/.exec(String(s ?? ""));
+    if (!m || /\\\)|\\\(/.test(m[1])) return [String(s ?? "")];
+    const t = m[1], czesci = []; let gl = 0, od = 0;
+    for (const x of t.matchAll(/\\[{}]|\\(?:begin|left)\b|\\(?:end|right)\b|[{}]|(?:[,;]\s*)?\\q?quad\b/g)) {
+      const k = x[0];
+      if (k[0] === "\\" && (k[1] === "{" || k[1] === "}")) continue;
+      if (k === "{" || k === "\\begin" || k === "\\left") gl++;
+      else if (k === "}" || k === "\\end" || k === "\\right") gl--;
+      else if (gl === 0) { czesci.push(t.slice(od, x.index)); od = x.index + k.length; }
+    }
+    czesci.push(t.slice(od));
+    const ok = czesci.map((c) => c.trim()).filter(Boolean);
+    return ok.length > 1 ? ok.map((c) => "\\(" + c + "\\)") : [String(s)];
+  }
+
   function render(d, o = {}) {
     const { h, inline, rich } = A();
     if (!h) return [];
@@ -176,7 +200,7 @@
     const wezel = (n) => h("li", { class: "tm-node", id: "tm-" + n.id },
       h("h3", {}, tag(n.t), n.h ? h("span", {}, txt(n.h)) : null),
       n.md ? md(n.md) : null,
-      n.f ? h("div", { class: "tm-f" }, txt(n.f), n.legend ? h("small", {}, txt(n.legend)) : null) : null,
+      n.f ? h("div", { class: "tm-f" }, h("span", { class: "tm-fs" }, rozbijWzor(n.f).map((w) => h("span", { class: "tm-f1" }, txt(w)))), n.legend ? h("small", {}, txt(n.legend)) : null) : null,
       n.steps?.length ? h("ol", {}, n.steps.map((s) => h("li", {}, txt(s)))) : null,
       n.table ? h("div", { class: "tm-tw" }, h("table", {},
         n.table.head?.length ? h("thead", {}, h("tr", {}, n.table.head.map((c) => h("th", { scope: "col" }, txt(c))))) : null,
@@ -234,7 +258,7 @@
       h("div", { class: "tm-grid" }, h("aside", { class: "panel tm-side", "aria-label": "Mapa tematu" }, h("p", { class: "tm-meta", style: "margin-bottom:6px", text: "Mapa tematu" }), toc(true)), main))];
   }
 
-  window.ZD_TEORIA = { TYPY, waliduj, slowa, minuty, render, liczSlowa };
+  window.ZD_TEORIA = { TYPY, waliduj, slowa, minuty, render, liczSlowa, rozbijWzor };
   // Plik ładuje się po aplikacji: gdy ktoś wszedł prosto w #/teoria/…, dorysuj ekran.
   try { const Z = window.ZD_APP; if (Z?.render && Z.S?.route?.view === "teoria") Z.render(); } catch {}
 })();

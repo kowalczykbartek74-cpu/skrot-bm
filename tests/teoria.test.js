@@ -52,3 +52,13 @@ test("za krótka mapa jest odrzucana", () => {
   for (const b of d.branches) b.nodes = b.nodes.slice(0, 2).map((n) => ({ id: n.id, t: n.t, h: n.h, md: "Short." }));
   assert.match(T.waliduj(d).join(" | "), /słów \(dozwolone 900–2400\)/);
 });
+
+test("rozbijWzor: długi wzór tnie się na \\quad/\\qquad tylko na najwyższym poziomie", () => {
+  const R = (s) => [...T.rozbijWzor(s)];
+  assert.deepEqual(R("\\(f(x) = ax + b \\qquad C(x) = FC + v x, \\quad R(x) = p x\\)"), ["\\(f(x) = ax + b\\)", "\\(C(x) = FC + v x\\)", "\\(R(x) = p x\\)"]);
+  assert.deepEqual(R("\\(K_n = (1 + r)^n\\)"), ["\\(K_n = (1 + r)^n\\)"]);
+  assert.deepEqual(R("\\(\\text{a \\quad b} \\quad c\\)"), ["\\(\\text{a \\quad b}\\)", "\\(c\\)"]);
+  assert.deepEqual(R("\\(\\left\\{ a \\quad b \\right. \\qquad c\\)"), ["\\(\\left\\{ a \\quad b \\right.\\)", "\\(c\\)"]);
+  assert.deepEqual(R("\\(\\begin{cases} a \\quad b \\end{cases} \\quad c\\)"), ["\\(\\begin{cases} a \\quad b \\end{cases}\\)", "\\(c\\)"]);
+  assert.deepEqual(R("Tekst \\(a \\quad b\\) i \\(c\\)"), ["Tekst \\(a \\quad b\\) i \\(c\\)"]);
+});
