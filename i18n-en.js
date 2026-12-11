@@ -6370,7 +6370,12 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Które terminy pokazać": "Which deadlines to show",
 "Do oddania": "To hand in",
 "Zakładki u góry: Wszystko, Zaliczenia (kolokwia i egzaminy), Do oddania (zadania i projekty) i Zrobione.": "Tabs at the top: All, Exams & tests, To hand in (assignments and projects) and Done.",
-"Terminy są ułożone według czasu. Dalsze miesiące są zwinięte: dotknij nazwy miesiąca, żeby je rozwinąć.": "Deadlines are ordered by time. Later months are folded: tap a month name to open it.",
+": po terminie, ten tydzień, następny tydzień, dalej miesiącami. Zakładki u góry zawężają listę do zaliczeń albo rzeczy do oddania. Zrobione odhaczasz, a lista robi się krótsza.": ": overdue, this week, next week, then by month. The tabs at the top narrow the list to exams or things to hand in. You tick off what’s done, and the list gets shorter.",
+"Zakładki": "Tabs",
+"Wybierz zakładkę, żeby zobaczyć tylko zaliczenia, tylko rzeczy do oddania albo to, co już zrobione.": "Pick a tab to see only exams, only things to hand in, or what is already done.",
+"Kropki w dniach pokazują zaliczenia, zadania i ": "Dots on days show exams, assignments and ",
+": nauka, spotkanie, przypomnienie. Dotknij dnia, żeby zobaczyć, co w nim jest.": ": study, meeting, reminder. Tap a day to see what is in it.",
+"Terminy są ułożone według czasu. Miesiące dalsze niż 30 dni są zwinięte: dotknij nazwy miesiąca, żeby je rozwinąć.": "Deadlines are ordered by time. Months more than 30 days away are folded: tap a month name to open it.",
 "Kółkiem po prawej odhaczasz to, co masz zrobione. Odhaczone trafia do zakładki „Zrobione”.": "Tick the circle on the right when you’re done. Ticked items move to the “Done” tab.",
 // Zachęta na ekranie wejścia (7.12.2026): licznik sesji US i odpowiedź na fiszce
 "Sesja zimowa za {0} dni": "Winter exam session in {0} days",

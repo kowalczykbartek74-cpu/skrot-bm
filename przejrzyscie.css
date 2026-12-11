@@ -289,3 +289,4 @@ html:not([data-theme]) main[data-view="terms"] .tl-tick:not([aria-pressed="true"
   .th-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
   .th-tabs .tab { flex-direction: column; align-items: center; gap: 0; padding: 8px 2px; font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.2; }
 }
+html:not([data-theme]) main[data-view="calendar"] .cal .day.today:not(.sel) { background: var(--h-card); } /* dziś już nie jest domyślnie wybrane, więc potrzebuje własnego tła */

@@ -7508,7 +7508,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
       h("h2", { text: "Jak działają Terminy" }),
       h("ul", { class: "zal-list" },
         h("li", { text: "Zakładki u góry: Wszystko, Zaliczenia (kolokwia i egzaminy), Do oddania (zadania i projekty) i Zrobione." }),
-        h("li", { text: "Terminy są ułożone według czasu. Dalsze miesiące są zwinięte: dotknij nazwy miesiąca, żeby je rozwinąć." }),
+        h("li", { text: "Terminy są ułożone według czasu. Miesiące dalsze niż 30 dni są zwinięte: dotknij nazwy miesiąca, żeby je rozwinąć." }),
         h("li", { text: "Kółkiem po prawej odhaczasz to, co masz zrobione. Odhaczone trafia do zakładki „Zrobione”." }),
         h("li", { text: "Licznik po prawej: czerwony do 3 dni, pomarańczowy do tygodnia." }),
         h("li", { text: "Żółty znaczek „Data szacowana” oznacza, że prowadzący jeszcze nie podał daty. Takie terminy są w osobnej sekcji „Szacowane terminy”." }),
@@ -7582,8 +7582,8 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
     const cls = "tl-sec k-" + b.kind;
     const head = [h("span", { text: label }), h("span", { class: "vh", text: ", " }), h("span", { class: "tl-n num", text: b.items.length })]; // ux-4: przecinek dla czytnika („Styczeń 2027, 6”)
     const list = h("div", { class: "tl-list" }, b.items.map(tlRow));
-    // Krócej (11.12.2026): rozwinięte są tylko najbliższe tygodnie i pierwsza sekcja; dalsze miesiące i „bez daty” zwinięte, póki ktoś ich nie rozwinie.
-    if (b.kind === "nodate" || b.far || (b.kind === "mon" && i > 0)) {
+    // Krócej (11.12.2026): rozwinięte jest najbliższe 30 dni i zawsze pierwsza sekcja; dalsze miesiące i „bez daty” zwinięte, póki ktoś ich nie rozwinie.
+    if (b.kind === "nodate" || b.far || (b.kind === "mon" && i > 0 && b.items[0].n > 30)) {
       S.tlOpen ||= {};
       return h("details", { class: cls, open: S.tlOpen[b.id] ? true : null, ontoggle: (e) => { S.tlOpen[b.id] = e.currentTarget.open; } },
         h("summary", { class: "tl-head" }, ...head), list);
@@ -8325,6 +8325,7 @@ html.calm .st-path .st-node.st-now:not(.st-done) .st-dot { animation: none; }
             try {
               if (edit) await S.db.doc("deadlines/" + d.id).update(data);
               else await S.db.collection("deadlines").add({ ...data, createdAt: Date.now(), createdBy: S.uid || null });
+              (S.tlOpen ||= {})["m:" + data.date.slice(0, 7)] = true; // zapisany termin ma być widać, także gdy jego miesiąc jest zwinięty w Terminach
               toast(edit ? "Zapisano zmiany." : "Termin dodany. Widzi go cały rok."); close();
             } catch (x) { err.textContent = x?.code === "not_granted" ? "Nie masz uprawnień do dodawania terminów." : "Nie udało się zapisać. Spróbuj ponownie."; err.hidden = false; e.currentTarget.disabled = false; }
           } }, edit ? "Zapisz" : "Dodaj termin"),
@@ -19124,14 +19125,14 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       { go: subjRoute("zal"), sel: "#zal, .tabpanel .panel", title: "Kiedy i jak się zalicza", text: "Daty kolokwiów oraz zasady oceniania prosto z sylabusa." },
     ] },
     { id: "terminy", ic: "tasks", title: "Terminy i kalendarz w telefonie", gain: "Wiesz, co i na kiedy oddać, a terminy same pojawiają się w telefonie.", slides: [
-      { t: "Wszystko, co ma datę, w jednym miejscu", p: "Terminy są ułożone <b>według czasu</b>: po terminie, ten tydzień, następny tydzień, dalej miesiącami. Chipsy u góry zawężają listę do zaliczeń, zadań albo projektów. Zrobione odhaczasz, a lista robi się krótsza.", tip: "Terminy dla całego roku wpisuje starosta, a zadania z Teams dochodzą same. Żółty znaczek „Data szacowana” oznacza, że prowadzący jeszcze nie podał daty: takie terminy są w osobnej sekcji.", try: "Wybierz rodzaj i odhacz zadanie", demo: demoTerms },
+      { t: "Wszystko, co ma datę, w jednym miejscu", p: "Terminy są ułożone <b>według czasu</b>: po terminie, ten tydzień, następny tydzień, dalej miesiącami. Zakładki u góry zawężają listę do zaliczeń albo rzeczy do oddania. Zrobione odhaczasz, a lista robi się krótsza.", tip: "Terminy dla całego roku wpisuje starosta, a zadania z Teams dochodzą same. Żółty znaczek „Data szacowana” oznacza, że prowadzący jeszcze nie podał daty: takie terminy są w osobnej sekcji.", try: "Wybierz rodzaj i odhacz zadanie", demo: demoTerms },
       { t: "Terminy same w Twoim telefonie", p: "<b>Do kalendarza w telefonie</b> daje Twój prywatny link. Dodajesz go raz, a zajęcia, kolokwia i zadania pojawiają się same, z przypomnieniem dzień wcześniej.", tip: "To subskrypcja: zmiany w planie i nowe terminy też dojdą same.", try: "Wybierz swój kalendarz", demo: demoPhoneCal },
     ], tour: [
-      { go: { view: "terms" }, sel: ".tchips, .empty.locked", title: "Rodzaj terminu", text: "Kliknij chip, żeby zobaczyć tylko zaliczenia, tylko zadania itd." },
+      { go: { view: "terms" }, sel: ".th-tabs, .empty.locked", title: "Zakładki", text: "Wybierz zakładkę, żeby zobaczyć tylko zaliczenia, tylko rzeczy do oddania albo to, co już zrobione." },
       { go: { view: "terms" }, sel: '[data-tour="termmenu"]', title: "Do kalendarza w telefonie", text: "W menu ⋯ jest Twój link do Kalendarza Google, Apple albo Outlooka." },
     ] },
     { id: "kalendarz", ic: "calendar", title: "Kalendarz i Twoje wpisy", gain: "Widzisz cały miesiąc i dopisujesz własne plany nauki.", slides: [
-      { t: "Miesiąc na jednym ekranie", p: "Zajęcia, zaliczenia (z wykrzyknikiem <b>!</b>), terminy roku i <b>Twoje własne wpisy</b>: nauka, spotkanie, przypomnienie. Na górze odliczanie do najbliższych kolokwiów.", tip: "Swoje wpisy widzisz tylko Ty. Możesz je dodawać także bez pełnego dostępu.", try: "Dodaj swój wpis do dnia", demo: demoCalendar },
+      { t: "Miesiąc na jednym ekranie", p: "Kropki w dniach pokazują zaliczenia, zadania i <b>Twoje własne wpisy</b>: nauka, spotkanie, przypomnienie. Dotknij dnia, żeby zobaczyć, co w nim jest.", tip: "Swoje wpisy widzisz tylko Ty. Możesz je dodawać także bez pełnego dostępu.", try: "Dodaj swój wpis do dnia", demo: demoCalendar },
     ], tour: [
       { go: { view: "calendar" }, sel: '[data-tour="myev"]', title: "+ Mój wpis", text: "Dopisz naukę, spotkanie albo przypomnienie do wybranego dnia." },
       { go: { view: "calendar" }, sel: ".examstrip", title: "Najbliższe zaliczenia", text: "Odliczanie dni. Kliknij, żeby przeskoczyć do tego dnia." },
