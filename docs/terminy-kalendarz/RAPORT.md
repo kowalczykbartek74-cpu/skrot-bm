@@ -5,7 +5,7 @@ ma się mniej dziać na ekranie. W kalendarzu treść dnia dopiero po kliknięci
 W Terminach zakładki i ładniejsze grafiki.
 
 **Stan:** gałąź `wyglad/terminy-kalendarz` (od main 667a62b), folder `~/skrot-bm-przejrzyscie`.
-Nie wdrożone – czeka na „wdrażaj”. Bez SQL.
+**WDROŻONE 11.12.2026** po „Wdrażaj” (main 667a62b → 270d9ca, bez SQL). Pliki na zdawalni.pl są identyczne z main.
 
 Zrzuty „przed (z lewej) / po” obok tego pliku: `terminy-telefon-przed-po.jpg`, `terminy-komputer-przed-po.jpg`,
 `kalendarz-telefon-przed-po.jpg` (środek: start, prawa: po dotknięciu dnia), `kalendarz-komputer-przed-po.jpg`.
@@ -71,4 +71,4 @@ Każdy test puściłem na starej wersji (main) i na nowej, żeby odróżnić now
 
 ## Co czeka na Ciebie
 
-Obejrzyj 4 zrzuty i napisz „wdrażaj” albo co poprawić.
+Nic – wdrożone 11.12. Ekranów po zalogowaniu nie oglądałem na żywo (do tego potrzeba Twojego konta).
