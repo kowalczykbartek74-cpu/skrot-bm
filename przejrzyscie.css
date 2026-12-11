@@ -225,3 +225,67 @@ details.zal-note { padding-block: 2px 4px; }
 .zal-zw > summary::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s; }
 .zal-zw[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
 @media (prefers-reduced-motion: reduce) { .zal-zw > summary::after { transition: none; } }
+
+/* ===== Kalendarz spokojniej (11.12.2026): filtry (są też legendą kropek), w kratkach same kropki, karta dnia dopiero po dotknięciu dnia. ===== */
+.cal-f { display: flex; flex-wrap: wrap; gap: 8px; }
+.cal-fb { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 var(--fs-s)/1.2 var(--f-head, inherit); cursor: pointer; }
+.cal-fb i { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.cal-fb.f-zal i { background: var(--bad); }
+.cal-fb.f-moje i { background: transparent; border: 2.5px solid #1F6FA3; }
+.cal-fb.f-cls i { display: none; }
+.cal-fb[aria-pressed="false"] { background: transparent; border-style: dashed; color: var(--muted); text-decoration: line-through; }
+.cal-fb[aria-pressed="false"] i { opacity: .4; }
+.ag-sd-dots i.m { box-sizing: border-box; background: transparent !important; border: 2.5px solid #1F6FA3; }
+main[data-view="calendar"] .cal .day { min-height: 60px; justify-content: space-between; }
+main[data-view="calendar"] .cal .day .ag-sd-dots { height: 10px; }
+.cal-day { display: grid; gap: 8px; }
+.cal-day.is-empty { justify-items: center; gap: 6px; padding: 22px 16px; border: 2px dashed var(--line); border-radius: var(--r-m); background: transparent; color: var(--muted); text-align: center; }
+.cal-day.is-empty p { margin: 0; font-weight: 600; }
+.cal-day.is-empty .ico svg { width: 26px; height: 26px; }
+.cal-day-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-day-h .ag-head { margin: 0; min-height: 0; cursor: default; font-size: var(--fs-m); }
+.cal-day-x { display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin: -6px -8px -6px 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.cal-day-x:hover { background: var(--sunk); }
+.cal-day-x .ico svg { width: 18px; height: 18px; }
+.cal-day-sub { margin: -4px 0 0; font-size: var(--fs-s); }
+.cal-day-full { display: grid; gap: 12px; }
+.cal-day-f { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 10px; border-top: 1.5px solid var(--line); }
+@media (max-width: 600px) { main[data-view="calendar"] .cal .day { min-height: 52px; } }
+/* zielone motywy */
+html:not([data-theme]) main[data-view="calendar"] .cal-fb { border: 2px solid var(--h-line); background: var(--h-card); color: var(--h-ink); }
+html:not([data-theme]) main[data-view="calendar"] .cal-fb[aria-pressed="false"] { background: transparent; border-style: dashed; color: var(--h-muted); }
+html:not([data-theme]) main[data-view="calendar"] .cal-fb.f-zal i { background: var(--h-red); }
+html:not([data-theme]) main[data-view="calendar"] .cal-fb:not(.f-zal):not(.f-moje) i { background: var(--h-acc); }
+html:not([data-theme]) main[data-view="calendar"] .ag-sd.has-exam:not(.is-today):not(.is-sel) { border-color: var(--h-line); }
+html:not([data-theme]) main[data-view="calendar"] .cal-day.is-empty { border-color: var(--h-line); color: var(--h-muted); }
+html:not([data-theme]) main[data-view="calendar"] .cal-day-f { border-top: 2px solid var(--h-line); }
+html:not([data-theme]) main[data-view="calendar"] .cal-day.ag-day { background: var(--h-card); }
+@media (max-width: 600px) {
+  .cal-f { gap: 4px; } /* 390 px: cztery w jednym rzędzie; węższy ekran albo EN: zawija się do dwóch */
+  .cal-fb { justify-content: center; padding: 6px 9px; gap: 5px; font-size: var(--fs-xs); white-space: nowrap; }
+  /* „Do telefonu” na telefonie jako zwykły link: mniej przycisków nad kalendarzem */
+  main[data-view="calendar"] .cal-top-tel { min-height: 44px; padding: 0 4px; border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; color: var(--accent-text, inherit); text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* ===== Terminy prościej (11.12.2026): zakładki, ikona rodzaju w pastelowym kółku, sekcja = jedna karta z wierszami. ===== */
+.tl-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--tc) 16%, var(--surface)); color: var(--tc); }
+.tl-ico .ico, .tl-ico svg { width: 20px; height: 20px; }
+.tl { align-items: center; }
+.th-tabs .tab { display: inline-flex; align-items: baseline; gap: 6px; }
+.th-tabs .tab .c { margin: 0; }
+/* zielone motywy */
+html:not([data-theme]) main[data-view="terms"] .tl-ico { background: #D6F0DB; color: #0E5A30; }
+html:not([data-theme]) main[data-view="terms"] .tl-ico.k-zal { background: #FCE7B8; color: #6B4100; }
+html:not([data-theme]) main[data-view="terms"] .tl-ico.k-egz { background: #FBD5CF; color: #8F1D14; }
+html:not([data-theme]) main[data-view="terms"] .tl-ico.k-proj { background: #E2DAFA; color: #47378A; }
+html:not([data-theme]) main[data-view="terms"] .tl-ico.k-inne { background: #CFE8F5; color: #1B5676; }
+html:not([data-theme]) main[data-view="terms"] .tl.done .tl-ico { filter: grayscale(1); opacity: .7; }
+html:not([data-theme]) main[data-view="terms"] .tl-list { gap: 0; border: 2px solid var(--h-line); border-bottom-width: 4px; border-radius: var(--r-l); background: var(--h-card); overflow: hidden; }
+html:not([data-theme]) main[data-view="terms"] .tl-list > .tl { border: 0; border-radius: 0; background: transparent; }
+html:not([data-theme]) main[data-view="terms"] .tl-list > .tl + .tl { border-top: 2px solid var(--h-line); }
+html:not([data-theme]) main[data-view="terms"] .tl-main::after { border-radius: 0; }
+html:not([data-theme]) main[data-view="terms"] .tl-tick:not([aria-pressed="true"]) { color: var(--h-line); } /* blady „✓” podpowiada, że kółko się odhacza */
+@media (max-width: 600px) {
+  .th-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+  .th-tabs .tab { flex-direction: column; align-items: center; gap: 0; padding: 8px 2px; font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.2; }
+}
