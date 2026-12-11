@@ -74,7 +74,7 @@
   // Dwie karty planu jako wybór (radio): 199 zł na górze i zaznaczony; pod nimi jeden przycisk „Wybierz …” kupuje zaznaczony plan.
   // Zwraca [karty, przycisk] – przycisk trafia na dół arkusza (przyklejony, w zasięgu kciuka).
   function planKarty(zamknij) {
-    const sk = SK(), m = miesiecznie();
+    const sk = SK(), m = miesiecznie(), taniej = sk.planCompare?.().yearCheaper !== false; // „Najtaniej” tylko tam, gdzie naprawdę taniej
     let wybor = "rok";
     const kup = el("button", { type: "button", class: "btn primary uxw-big uxw-kup", onclick: () => { zamknij?.(); sk.buy?.(wybor); } }, "Wybierz 199 zł");
     const karty = [];
@@ -87,8 +87,8 @@
       karty.push(b); return b;
     };
     return [el("div", { class: "uxw-plany", role: "radiogroup", "aria-label": "Plan" },
-      karta("rok", "Do końca 2. semestru", "199 zł", `to ok. ${m} zł miesięcznie · jednorazowo, BLIK, bez odnawiania`, "Najtaniej"),
-      karta("miesiac", "Co miesiąc", "35 zł / mies.", "kartą, odnawia się co miesiąc, anulujesz w każdej chwili", null)), kup];
+      karta("rok", "Do końca 2. semestru", "199 zł", `to ok. ${m} zł miesięcznie · jednorazowo, BLIK, bez odnawiania`, taniej ? "Najtaniej" : null),
+      karta("miesiac", "Co miesiąc", "35 zł / mies.", "kartą, odnawia się co miesiąc, anulujesz w każdej chwili", taniej ? null : "Najtaniej")), kup];
   }
   // Okno w stylu aplikacji (jak info w skrot-supabase.js): scrim + modal, Esc i klik obok zamykają.
   function okno(cls, label, build) {

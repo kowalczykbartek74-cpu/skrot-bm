@@ -1,0 +1,38 @@
+{
+  "lekcja-zablokowana": {
+    "slowaPrzedPrzyciskiem": 30,
+    "przycisk": "Wypróbuj za darmo przez 3 dni",
+    "przyciskDolPx": 371,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 763,
+    "bledy": []
+  },
+  "terminy": {
+    "slowaPrzedPrzyciskiem": 1,
+    "przycisk": "Wypróbuj za darmo przez 3 dni",
+    "przyciskDolPx": 273,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 637,
+    "bledy": []
+  },
+  "kup-dostep": {
+    "slowaPrzedPrzyciskiem": 35,
+    "przycisk": "Do końca 2. semestruNajtaniej199 złto ok",
+    "przyciskDolPx": 649,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 858,
+    "bledy": []
+  },
+  "po-probie": {
+    "slowaPrzedPrzyciskiem": 35,
+    "przycisk": "Do końca 2. semestruNajtaniej199 złto ok",
+    "przyciskDolPx": 649,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 858,
+    "bledy": []
+  }
+}

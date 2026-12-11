@@ -1,0 +1,82 @@
+{
+  "lekcja-zablokowana": {
+    "slowaPrzedPrzyciskiem": 19,
+    "przycisk": "Odblokuj za darmo na 3 dni",
+    "przyciskDolPx": 312,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 410,
+    "cenaWidac": false,
+    "bledy": []
+  },
+  "terminy": {
+    "slowaPrzedPrzyciskiem": 1,
+    "przycisk": "Odblokuj za darmo na 3 dni",
+    "przyciskDolPx": 273,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 589,
+    "cenaWidac": false,
+    "bledy": []
+  },
+  "kup-dostep": {
+    "slowaPrzedPrzyciskiem": 52,
+    "przycisk": "Wypróbuj 3 dni za darmo",
+    "przyciskDolPx": 723,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 1875,
+    "cenaWidac": true,
+    "bledy": []
+  },
+  "po-probie": {
+    "slowaPrzedPrzyciskiem": 52,
+    "przycisk": "Wybierz 199 zł",
+    "przyciskDolPx": 723,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 1766,
+    "cenaWidac": true,
+    "bledy": []
+  },
+  "dostep": {
+    "slowaPrzedPrzyciskiem": 52,
+    "przycisk": "Wypróbuj 3 dni za darmo",
+    "przyciskDolPx": 723,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 1875,
+    "cenaWidac": true,
+    "bledy": []
+  },
+  "dostep-bez-pref": {
+    "slowaPrzedPrzyciskiem": 45,
+    "przycisk": "Wypróbuj 3 dni za darmo",
+    "przyciskDolPx": 723,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 1875,
+    "cenaWidac": true,
+    "bledy": []
+  },
+  "dostep-komputer": {
+    "slowaPrzedPrzyciskiem": 52,
+    "przycisk": "Wypróbuj 3 dni za darmo",
+    "przyciskDolPx": 673,
+    "ekranPx": 800,
+    "nadZgieciem": true,
+    "wysokoscPx": 1483,
+    "cenaWidac": true,
+    "bledy": []
+  },
+  "dostep-en": {
+    "slowaPrzedPrzyciskiem": 57,
+    "przycisk": "Try 3 days for free",
+    "przyciskDolPx": 744,
+    "ekranPx": 844,
+    "nadZgieciem": true,
+    "wysokoscPx": 1884,
+    "cenaWidac": true,
+    "bledy": []
+  }
+}

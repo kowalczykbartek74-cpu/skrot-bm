@@ -681,7 +681,7 @@
   skrot.oczekujacy = { panel: () => rpRaw("nauka_admin_oczekujacy"), csv: () => rpRaw("nauka_admin_oczekujacy_csv") };
   skrot.zapisy = { czeka: () => (KOP ? KOP.kolejka().length : 0), wyslij: () => kqFlush() };
   // Etap 6: lejek i retencja dla administratora (SQL v35; sprawdza nauka_admin w bazie).
-  skrot.lejek = { panel: () => rpRaw("nauka_admin_lejek"), przelicz: () => rpRaw("nauka_admin_lejek_przelicz") };
+  skrot.lejek = { panel: () => rpRaw("nauka_admin_lejek"), przelicz: () => rpRaw("nauka_admin_lejek_przelicz"), paywall: () => rpRaw("nauka_admin_paywall", { p_dni: 28 }) }; // paywall: SQL v64
   // Etap 11: karnety (SQL v38; baza sprawdza nauka_admin) i „Podgląd jako” (tylko przeglądarka, admin.js).
   skrot.karnety = {
     lista: () => rpRaw("nauka_admin_karnety"),
@@ -1471,41 +1471,6 @@
     return { months, monthlyTotal: months * PRICE_MIES, yearCheaper: PRICE_ROK < months * PRICE_MIES };
   };
   skrot.planCompare = planCompare;
-  // Wybór planu: rok jednorazowo albo co miesiąc.
-  const choosePlan = () => {
-    const cmp = planCompare();
-    const layer = document.getElementById("layer") || document.body;
-    const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const card = (plan, title, price, lines, badge) => el("button", {
-      type: "button", class: "plan-card", "data-plan": plan,
-      style: "display:grid;gap:4px;text-align:left;width:100%;padding:14px 16px;border-radius:var(--r,14px);cursor:pointer;font:inherit;color:var(--ink);"
-        + (plan === "rok" ? "background:var(--accent-soft,#EAF5EE);border:2px solid var(--accent,#1A7F45);" : "background:var(--surface,#fff);border:1px solid var(--line,#BFCEC5);"), "aria-current": plan === "rok" ? "true" : null, // ux-1: 199 zł zawsze zaznaczony
-      onclick: () => { close(); goPay(plan); },
-    },
-      el("span", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap" },
-        el("b", { style: "font-size:var(--fs-m)", text: title }),
-        badge ? el("span", { style: "font-size:var(--fs-xs);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink,#fff);background:var(--accent,#1A7F45);border-radius:999px;padding:2px 8px", text: badge }) : null),
-      el("span", { style: "font-size:var(--fs-2xl);font-weight:800;color:var(--accent-text,#0E5A30)", text: price }),
-      // ux-1 (etap 4, K2): 199 zł przeliczone na miesiąc tuż pod ceną.
-      plan === "rok" ? el("span", { class: "uxw-mies", style: "font-size:var(--fs-m);font-weight:700;color:var(--ink)", text: `to ok. ${Math.round(PRICE_ROK / cmp.months)} zł miesięcznie` }) : null,
-      ...lines.map((t) => el("span", { style: "font-size:var(--fs-s);color:var(--muted,#1F2D25)", text: t })));
-    const scrim = el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } },
-      el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Wybierz plan" },
-        el("h2", { style: "margin:0;font-family:var(--f-display)", text: "Wybierz plan" }),
-        // ux-6: po próbie wprost, że się skończyła; obie opcje dają to samo, więc „co dostajesz” raz nad planami
-        skrot.trialEnded ? el("p", { class: "notice", style: "margin:0", text: "Twój okres próbny się skończył. Postępy z tych dni zostały na koncie." }) : null,
-        el("div", { class: "plan-co", style: "display:grid;gap:4px" }, el("b", { text: "W pełnym dostępie masz:" }),
-          el("ul", { style: "margin:0;padding-left:20px;display:grid;gap:2px;color:var(--ink)" }, ...["Lekcje, fiszki i quizy do każdego przedmiotu", "Próbne testy i plan nauki przed każdym kolokwium", "Powtórki, gry i ranking roku", "Terminy w kalendarzu w telefonie"].map((t) => el("li", { text: t })))),
-        el("p", { class: "muted", style: "margin:0", text: `Dostęp przypiszemy do ${skrot.email}.` }),
-        card("rok", "Do końca 2. semestru", CONFIG.plans.rok.price, [`Jednorazowo, od dziś do 11 lipca 2027 (koniec sesji letniej). Zostało ok. ${cmp.months} ${cmp.months === 1 ? "miesiąc" : cmp.months < 5 ? "miesiące" : "miesięcy"}. Ten sam czas na planie miesięcznym to ok. ${cmp.monthlyTotal} zł.`, "BLIK, karta, Apple Pay albo Google Pay. Nic się samo nie odnawia."], cmp.yearCheaper ? "Najtaniej" : null),
-        card("miesiac", "Co miesiąc", CONFIG.plans.miesiac.price, ["Odnawia się co miesiąc. Anulujesz w każdej chwili, dostęp działa do końca opłaconego miesiąca.", "Płatność kartą (także Apple Pay i Google Pay)."], cmp.yearCheaper ? null : "Najtaniej"),
-        el("p", { class: "foot-note", style: "margin:0" }, "Płatność przez Stripe. ", el("a", { class: "link", href: "regulamin.html" }, "Regulamin"), " · ", el("a", { class: "link", href: "prywatnosc.html" }, "Prywatność")),
-        el("div", {}, el("button", { type: "button", class: "btn ghost", onclick: close }, "Zamknij"))));
-    layer.append(scrim);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => scrim.querySelector(".plan-card")?.focus(), 30);
-  };
   skrot.buy = (plan) => {
     if (skrot.state === "in" && !skrot.paid && skrot.paidAccount && skrot.device && skrot.device.stan !== "ok") return showGate();
     // W okresie próbnym zakup działa normalnie (płatny dostęp liczy się od dnia zakupu).
@@ -1517,12 +1482,14 @@
       }
       return info("Masz już dostęp", skrot.until ? `Twój dostęp jest ważny do ${plDate(skrot.until)}.` : "Twój dostęp jest aktywny.");
     }
+    // Bez wybranego planu: ekran zakupu #/dostep (index.html → viewDostep); tam wybór planu woła buy("rok" | "miesiac").
+    if (!(plan && CONFIG.plans[plan]) && skrot.openPaywall) return skrot.openPaywall();
     if (skrot.state !== "in") {
       ls.set("skrot-buy", plan && CONFIG.plans[plan] ? plan : "1");
       return skrot.openLogin("Najpierw zaloguj się e-mailem: dostęp przypiszemy do tego adresu. Po wpisaniu kodu z maila wybierzesz plan i przejdziesz do płatności.");
     }
     if (plan && CONFIG.plans[plan]) return goPay(plan);
-    choosePlan();
+    goPay("rok");
   };
 
   // ---------- okres próbny: 3 dni pełnego dostępu, raz na konto (supabase/skrot-v16-proba.sql) ----------
@@ -1582,12 +1549,20 @@
   // Po powrocie z płatności: czekamy, aż Stripe potwierdzi (webhook), i przeładowujemy stronę.
   // BLIK i Przelewy24 potrafią wrócić w innej przeglądarce (np. po przejściu przez aplikację banku), gdzie nikt nie jest zalogowany.
   // Wtedy prosimy o zalogowanie kodem i po zalogowaniu kończymy odblokowanie dostępu.
+  // Ekran zakupu (SQL v64): zakup liczony z miejscem kłódki zapamiętanym przy kliknięciu planu (index.html → bm-pw-kup).
+  // Czekamy najwyżej 1,5 s, bo zaraz po nim strona się przeładowuje.
+  skrot.paywallKrok = (args) => rpRaw("nauka_paywall", args);
+  async function pwZakup() {
+    const z = ls.get("bm-pw-kup"); if (!z || !skrot.paid || skrot.trialUntil) return;
+    ls.set("bm-pw-kup", null);
+    await Promise.race([skrot.paywallKrok({ p_krok: "zakup", p_skad: z }), new Promise((r) => setTimeout(r, 1500))]);
+  }
   async function waitForPaid() {
     const box = info("Dziękujemy za zakup!", "Odblokowuję dostęp… to zwykle trwa kilka sekund.");
     for (let i = 0; i < 30 && !skrot.paid; i++) { await new Promise((r) => setTimeout(r, 2000)); try { await refreshMe(); } catch {} }
     box.remove();
     // Po przeładowaniu index.html pokaże ekran powitalny („Dostęp aktywny”) z trzema pierwszymi krokami.
-    if (skrot.paid) { ls.set("skrot-welcome", "1"); location.reload(); }
+    if (skrot.paid) { await pwZakup(); ls.set("skrot-welcome", "1"); location.reload(); }
     else info("Płatność w trakcie", "Stripe jeszcze nie potwierdził płatności. Odśwież stronę za minutę. Jeśli dostęp się nie pojawi, napisz na zdawalni.support@gmail.com.");
   }
   async function afterReady() {
@@ -1629,10 +1604,10 @@
     const params = new URLSearchParams(location.search);
     if (params.get("platnosc") === "ok") {
       history.replaceState(null, "", location.pathname);
-      if (skrot.state === "in") { if (!skrot.paid) await waitForPaid(); return; }
+      if (skrot.state === "in") { if (!skrot.paid) await waitForPaid(); else await pwZakup(); return; }
       return;
     }
-    if (skrot.state === "in" && ls.get("skrot-after-pay")) { ls.set("skrot-after-pay", null); ls.set("skrot-buy", null); if (!skrot.paid) await waitForPaid(); return; }
+    if (skrot.state === "in" && ls.get("skrot-after-pay")) { ls.set("skrot-after-pay", null); ls.set("skrot-buy", null); if (!skrot.paid) await waitForPaid(); else await pwZakup(); return; }
     if (skrot.state === "in" && ls.get("skrot-trial")) { ls.set("skrot-trial", null); if (!skrot.paid) skrot.startTrial(); return; }
     if (skrot.state === "in" && ls.get("skrot-buy")) { const want = ls.get("skrot-buy"); ls.set("skrot-buy", null); if (!skrot.paid) skrot.buy(CONFIG.plans[want] ? want : undefined); return; }
     // ux-1 (K3): nowa osoba zalogowana z pełnego ekranu logowania bez klikania „Zacznij 3 dni” nie trafia po cichu do darmowej
