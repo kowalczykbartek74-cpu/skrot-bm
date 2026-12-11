@@ -4,7 +4,7 @@ Wzór: rolka „What would you rate your paywall out of 10?” (instagram.com/re
 0/10 mały przycisk → 2/10 osobisty nagłówek z datą → 4/10 tabela Za darmo / Pełny → 6/10 opinie innych →
 8/10 pytania z „jak zrezygnować?” → 10/10 przycisk przyklejony na dole, widoczny po każdej sekcji.
 
-Gałąź `paywall/drabina` (worktree `~/skrot-bm-paywall`, od `origin/main` 667a62b). **Niewdrożone.**
+Gałąź `paywall/drabina` (worktree `~/skrot-bm-paywall`). **WDROŻONE 11.12.2026** na zdawalni.pl (main 6c4acce, po rebase na „Terminy i Kalendarz prościej” 6b0aa16; i18n `v=20261211-pw`). Sprawdzone na żywo: #/dostep, oba plany i przycisk na 1. ekranie telefonu.
 
 ## Co się zmieniło
 
@@ -72,4 +72,3 @@ Zrzuty: `przed/` i `po/` (`dostep.png` = pierwszy ekran, `dostep-cala.png` = ca�
 
 1. Wkleić `supabase/skrot-v64-paywall.sql` w Supabase → SQL Editor (po v63). Bez niego ekran działa, tylko kroki się nie liczą.
 2. Zebrać 2–3 prawdziwe opinie (za zgodą, z imieniem i kierunkiem) i wpisać do `OPINIE` w `dostep.js`. To dopiero domyka 6/10.
-3. Zdecydować o wdrożeniu (scalenie `paywall/drabina` do main).
