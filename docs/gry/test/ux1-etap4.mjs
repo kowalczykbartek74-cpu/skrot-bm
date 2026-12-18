@@ -22,32 +22,29 @@ for (const [konto, ls] of [["darmowe", {}], ["proba-koniec", PK]]) for (const da
   if ((dark || w === 1280) && lang === "en") continue;
   const p = await open({ konto, ls, dark, lang, w, h: w === 1280 ? 900 : 844, hash: "/material/A2", sel: ".paywall" });
   await p.waitForSelector(".uxw-spis li", { timeout: 5000 }).catch(() => {});
+  // 11.12.2026 (docs/paywall/RAPORT.md): w karcie lekcji jeden przycisk „Odblokuj…” na ekran zakupu #/dostep; ceny i plany są tam.
   const r = await p.evaluate(() => {
     const pw = document.querySelector(".paywall"); if (!pw) return null;
     const btns = [...pw.querySelectorAll(".uxw-paywall-act button")].map((x) => { const rr = x.getBoundingClientRect(); return { t: x.textContent.trim(), prim: x.classList.contains("primary"), bottom: rr.bottom, h: rr.height }; });
-    const d = pw.querySelector("p.muted"), lh = parseFloat(getComputedStyle(d).lineHeight) || 24;
-    return { btns, ih: innerHeight, opisLinie: Math.round(d.getBoundingClientRect().height / lh), info: pw.querySelector(".uxw-lekcja-info")?.textContent, spis: [...pw.querySelectorAll(".uxw-spis li")].map((x) => x.textContent), poziomo: document.documentElement.scrollWidth > innerWidth };
+    return { btns, ih: innerHeight, info: pw.querySelector(".uxw-lekcja-info")?.textContent, spis: [...pw.querySelectorAll(".uxw-spis li")].map((x) => x.textContent), poziomo: document.documentElement.scrollWidth > innerWidth };
   });
   const tag = `${konto} ${w} ${dark ? "ciemny" : "jasny"} ${lang}`;
-  const re199 = lang === "pl" ? /^199 zł do lipca · ok\. \d+ zł \/ mies\.$/ : /^199 zł until July · about \d+ zł \/ month$/;
-  const b199 = r?.btns.find((x) => re199.test(x.t)), i199 = r?.btns.indexOf(b199), b35 = r?.btns.findIndex((x) => /^35 zł \/ (mies\.|month)$/.test(x.t));
-  ok(`K1 ${tag}: przycisk „199 zł do lipca · ok. X zł / mies.” w pierwszym ekranie 390×844`, b199 && b199.bottom <= r.ih && b199.h >= 44, r?.btns);
-  ok(`K1 ${tag}: 35 zł jako kolejny (drugorzędny) przycisk, ${konto === "proba-koniec" ? "199 zł główny" : "główny „Wypróbuj”"}`, b35 > i199 && !r.btns[b35].prim && (konto === "proba-koniec" ? b199.prim : r.btns[0].prim && /Wypróbuj|Try/.test(r.btns[0].t)), r?.btns);
-  ok(`K1 ${tag}: opis ≤ 2 linie`, r && r.opisLinie <= 2, r?.opisLinie);
-  ok(`K1 ${tag}: „N pytań · K pojęć · ok. M min” i lista tytułów sekcji`, r && (lang === "pl" ? r.info === "10 pytań · 8 pojęć · ok. 35 min" : /^10 questions · 8 (concepts|terms) · (about|approx\.) 35 min$/.test(r.info || "")) && r.spis.length >= 2 && /^1\. całki 1/.test(r.spis[0]), { info: r?.info, spis: r?.spis });
+  const reOdb = konto === "darmowe" ? /^(Odblokuj za darmo na 3 dni|Unlock free for 3 days)$/ : /^(Odblokuj pełny dostęp|Unlock full access)$/;
+  ok(`K1 ${tag}: jeden główny przycisk „Odblokuj…” w pierwszym ekranie`, r && r.btns.length === 1 && r.btns[0].prim && reOdb.test(r.btns[0].t) && r.btns[0].bottom <= r.ih, r?.btns);
+  ok(`K1 ${tag}: „N pytań · K pojęć · ok. M min” i lista tytułów sekcji`, r && (lang === "pl" ? r.info === "10 pytań · 8 pojęć · ok. 35 min" : /^10 questions · 8 (concepts|terms) · (about|approx\.) 35 min$/.test(r.info || "")) && r.spis.length > 0, r);
   ok(`K1 ${tag}: bez poziomego przewijania, konsola bez błędów`, r && !r.poziomo && !p.errors.length, p.errors);
   ok(`K1 ${tag}: każdy przycisk paywalla ≥ 44 px`, r && r.btns.every((x) => x.h >= 44), r?.btns.map((x) => x.h));
   await p.close();
 }
 
-// ---------- K2: choosePlan ----------
+// ---------- K2: skrot.buy() bez planu → ekran zakupu #/dostep (paywall 11.12.2026, docs/paywall/RAPORT.md) ----------
 for (const lang of ["pl", "en"]) {
   const p = await open({ konto: "proba-koniec", ls: PK, lang });
-  await p.evaluate(() => window.skrot.buy()); await p.waitForTimeout(500);
-  const r = await p.evaluate(() => { const c = [...document.querySelectorAll('[aria-label="Wybierz plan"] .plan-card, [aria-label="Choose a plan"] .plan-card')]; return { plany: c.map((x) => ({ p: x.dataset.plan, t: x.innerText.replace(/\s+/g, " "), bw: getComputedStyle(x).borderTopWidth })), fokus: document.activeElement?.dataset?.plan, zamknij: Math.round([...document.querySelectorAll(".modal .btn")].find((x) => /Zamknij|Close/.test(x.textContent))?.getBoundingClientRect().height || 0) }; });
-  ok(`K2 ${lang}: karta 199 zł pierwsza, zaznaczona (obwódka) i z fokusem`, r.plany[0]?.p === "rok" && r.plany[0].bw === "2px" && r.fokus === "rok", r);
-  ok(`K2 ${lang}: pod 199 zł „${lang === "pl" ? "to ok. X zł miesięcznie" : "about X zł a month"}”`, (lang === "pl" ? /199 zł to ok\. \d+ zł miesięcznie/ : /199 zł about \d+ zł a month/).test(r.plany[0]?.t || ""), r.plany[0]);
-  ok(`K2 ${lang}: „Zamknij” ≥ 44 px`, r.zamknij >= 44, r.zamknij);
+  await p.evaluate(() => window.skrot.buy()); await p.waitForTimeout(800);
+  const r = await p.evaluate(() => { const c = [...document.querySelectorAll(".pw-plany .uxw-plan")]; const k = document.querySelector(".pw-dol .btn.primary"); return { hash: location.hash, plany: c.map((x) => ({ p: x.dataset.plan, t: x.innerText.replace(/\s+/g, " "), on: x.getAttribute("aria-checked") })), kup: k && { t: k.textContent.trim(), h: Math.round(k.getBoundingClientRect().height), dol: Math.round(k.getBoundingClientRect().bottom) } }; });
+  ok(`K2 ${lang}: ekran #/dostep, karta 199 zł pierwsza i zaznaczona`, r.hash === "#/dostep" && r.plany[0]?.p === "rok" && r.plany[0].on === "true", r);
+  ok(`K2 ${lang}: na karcie 199 zł „${lang === "pl" ? "to ok. X zł miesięcznie" : "about X zł a month"}”`, (lang === "pl" ? /199 zł to ok\. \d+ zł miesięcznie/ : /199 zł about \d+ zł a month/).test(r.plany[0]?.t || ""), r.plany[0]);
+  ok(`K2 ${lang}: po próbie główny przycisk „Wybierz 199 zł” przyklejony na dole, ≥ 44 px, na pierwszym ekranie`, r.kup && /199/.test(r.kup.t) && r.kup.h >= 44 && r.kup.dol <= 844, r.kup);
   await p.close();
 }
 

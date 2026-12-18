@@ -49,7 +49,7 @@ for (const dark of [false, true]) for (const w of [360, 1280]) {
     return { btn: cs(btn)?.boxShadow, btnR: cs(btn)?.borderTopLeftRadius, btnCol: cs(btn)?.color, btnBg: cs(btn)?.backgroundColor, trial: cs(trial)?.borderBottomWidth, trialBg: cs(trial)?.backgroundColor, demo: cs(demo)?.borderBottomWidth, ghost: ghost ? cs(ghost).boxShadow : "none", bg: getComputedStyle(document.body).backgroundColor }; });
   // Ekran wejścia w stylu nowego „Dziś” (gałąź logowanie-h): pastylki z miękkim cieniem zamiast brzegu 3D, próba jako ciemny panel Stasia.
   ok(`${n}: logowanie: główny przycisk – pastylka z miękkim cieniem, czytelny`, lg.btn !== "none" && parseFloat(lg.btnR) >= 12 && cr(lg.btnCol, lg.btnBg) >= 4.5 /* Wygląd pro: promień 16 px, cień brzegu */, lg);
-  ok(`${n}: logowanie: karta próby jako ciemny panel, przykładowa lekcja bez obrysu`, (!lg.trial || lg.trialBg === "rgb(19, 59, 42)") && lg.demo === "0px", lg);
+  ok(`${n}: logowanie: karta próby jako ciemny panel, bez przykładowej lekcji (usunięta 9.12)`, (!lg.trial || lg.trialBg === "rgb(19, 59, 42)") && lg.demo === undefined, lg);
   ok(`${n}: logowanie: przyciski-linki bez cienia`, lg.ghost === "none", lg.ghost);
   const tb = await p.locator("#loginBox [role=tab]").evaluateAll((ts) => ts.map((t) => { const c = getComputedStyle(t), bg = c.backgroundColor === "rgba(0, 0, 0, 0)" ? getComputedStyle(t.parentElement).backgroundColor : c.backgroundColor; return { r: c.borderTopLeftRadius, sel: t.getAttribute("aria-selected"), col: c.color, bg }; }));
   ok(`${n}: logowanie: zakładki „Kod z maila / Hasło” jako przełącznik w pastylce, czytelne`, tb.length === 2 && tb.every((t) => parseFloat(t.r) >= 22 && cr(t.col, t.bg) >= 4.5) && tb[0].bg !== tb[1].bg, tb);
@@ -64,7 +64,7 @@ for (const dark of [false, true]) for (const w of [360, 1280]) {
   await p.close();
 }
 { const p = await open(b, { konto: "brak", ls: { "skrot-calm": "1" } });
-  const t = await p.evaluate(() => { const e = document.querySelector("#login .lg-demo-btn"), r = [...document.styleSheets].length; e.dispatchEvent(new PointerEvent("pointerdown")); return document.documentElement.classList.contains("calm"); });
+  const t = await p.evaluate(() => { const e = document.querySelector("#login .lg-lang"), r = [...document.styleSheets].length; e.dispatchEvent(new PointerEvent("pointerdown")); return document.documentElement.classList.contains("calm"); });
   ok("logowanie: „Mniej animacji” działa też tu (html.calm)", t, t); await p.close(); }
 for (const th of ["riwiera", "pink"]) {
   const p = await open(b, { theme: th, hash: "/more" });

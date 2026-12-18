@@ -131,7 +131,7 @@ for (const [err, re] of [["wykorzystany", /Na tym koncie okres próbny już był
   const mail = await p.evaluate(() => { const a = document.querySelector(".uxw-blad a.btn"); const c = getComputedStyle(a); return { col: c.color, dec: c.textDecorationLine }; });
   ok(`K5 ${err}: „Napisz do nas” jak drugorzędny przycisk H2 (tusz #10231A, bez podkreślenia linku)`, mail.col === "rgb(16, 35, 26)" && mail.dec === "none", mail);
   await p.click(".uxw-blad .btn.primary"); await p.waitForTimeout(500);
-  ok(`K5 ${err}: „Wybierz plan” otwiera wybór planu`, (await p.evaluate(() => !!document.querySelector('[aria-label="Wybierz plan"]'))));
+  ok(`K5 ${err}: „Wybierz plan” otwiera ekran zakupu z planami`, (await p.evaluate(() => location.hash === "#/dostep" && document.querySelectorAll(".pw-plany .uxw-plan").length === 2)));
   await p.close();
 }
 {

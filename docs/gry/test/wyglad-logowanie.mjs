@@ -45,14 +45,7 @@ for (const scheme of ["light", "dark"]) for (const w of [375, 1280]) for (const 
   const k1 = await p.evaluate(kontrast("#login .lg-form-in"), "#login .lg-form-in");
   ok(`${tag}: kontrast ekranu wejścia ≥ 4.5`, k1[0].r >= 4.5, k1);
   await shot(p, `wyglad-1-${scheme}-${w}-${lang}`);
-  // Przykładowa lekcja
-  await p.click("#login .lg-demo-btn");
-  await p.waitForSelector("#login .lg-pokaz .simple");
-  const k2 = await p.evaluate(kontrast("#login .lg-pokaz"), "#login .lg-pokaz");
-  ok(`${tag}: kontrast przykładowej lekcji ≥ 4.5`, k2[0].r >= 4.5, k2);
-  await shot(p, `wyglad-pokaz-${scheme}-${w}-${lang}`);
-  await p.click("#login .lg-pokaz-top button");
-  ok(`${tag}: „Zamknij” zamyka lekcję`, (await p.locator("#login .lg-pokaz").count()) === 0);
+  // Przykładowa lekcja usunięta z ekranu wejścia 9.12.2026.
   // Krok 3 z 3
   await p.click('#lgKierunek [data-k="wefiz-bm-1-st-2026"]');
   await p.click('#lgKierunek [data-a="dalej"]');

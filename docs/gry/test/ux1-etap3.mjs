@@ -60,8 +60,8 @@ for (const lang of ["pl", "en"]) for (const dark of [false, true]) {
 // ---------- K4: ?plan=1 po zalogowaniu otwiera wybór planu ----------
 {
   const p = await open({ konto: "darmowe", q: "?plan=1" });
-  const r = await p.evaluate(() => ({ plan: !!document.querySelector('[aria-label="Wybierz plan"]'), q: location.search }));
-  ok("K4: zalogowany + ?plan=1 → okno „Wybierz plan”, parametr usunięty z adresu", r.plan && !/plan=/.test(r.q), r);
+  const r = await p.evaluate(() => ({ plan: location.hash === "#/dostep" && !!document.querySelector(".pw-plany .uxw-plan"), q: location.search }));
+  ok("K4: zalogowany + ?plan=1 → ekran zakupu z planami, parametr usunięty z adresu", r.plan && !/plan=/.test(r.q), r);
   await p.close();
   const p2 = await page(b, { konto: "brak" });
   await p2.goto(BASE + "index.html?plan=1"); await p2.waitForTimeout(3000);
