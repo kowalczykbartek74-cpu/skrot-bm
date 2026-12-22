@@ -12,7 +12,7 @@ async function play(p, max = 60, onFb) {
     if (await p.locator(".lp-done-screen").count()) return true;
     const opt = p.locator(".lp-opts .opt:not([disabled]):not(.sel), .lp-bank .opt:not([disabled]):not(.sel)").first();
     if (await opt.count()) { await opt.click(); await p.waitForTimeout(120); const ck = p.locator('.lp-bottom [data-conf="1"]:not([disabled]), .lp-bottom .lp-cta:not([disabled]):not([hidden])').filter({ hasText: /^(Sprawdź|Pewny)/ }).first(); if (await ck.count()) await ck.click(); /* UX-3 etap 3: zaznacz + Sprawdź */ await p.waitForTimeout(250); if (onFb && await p.locator(".lp-fbar .v").count()) await onFb(); }
-    const own = p.locator(".lp-stage button:not([disabled]), .lp-bottom .lp-barx button:not([disabled])").filter({ hasText: /^(Wiedziałem|Pokaż|Sprawdź|Odsłoń|Gotowe|Rozumiem)/ }).first(); /* UX-3: przyciski karty w dolnym pasku */
+    const own = p.locator(".lp-stage button:not([disabled]), .lp-bottom .lp-barx button:not([disabled])").filter({ hasText: /^(Wiem$|Pokaż|Sprawdź|Odsłoń|Gotowe|Rozumiem)/ }).first(); /* UX-3: przyciski karty w dolnym pasku */
     if (!(await p.locator(".lp-opts .opt").count()) && await own.count()) { await own.click(); await p.waitForTimeout(250); }
     const cta = p.locator(".lp-bottom .lp-cta:not([disabled]):not([hidden])").first();
     if (await cta.count()) { await cta.click(); await p.waitForTimeout(250); } else await p.waitForTimeout(200);

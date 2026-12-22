@@ -75,7 +75,7 @@ for (const [dark, lang] of [[false, "pl"], [true, "pl"], [false, "en"]]) {
   ok(`K4 ${lang}${dark ? " ciemny" : ""}: karta „Kolokwium · Prawo · za 5 dni. Masz jeszcze jedne 2 dni…” w pierwszym ekranie`, r && (lang === "pl" ? /Kolokwium · .+ · za 5 dni/.test(r.t) && /Masz jeszcze jedne 2 dni pełnego dostępu, żeby się przygotować\./.test(r.t) : /Test · .+ · in 5 days/.test(r.t) && /You have one more 2-day pass to prepare\./.test(r.t)) && r.bottom <= r.ih, r);
   if (!dark && lang === "pl") {
     await p.click(".uxw-bonus .btn"); await p.waitForTimeout(3500);
-    ok("K4: „Włącz 2 dni” → próba znów trwa, powitanie mówi „Masz 2 dni pełnego dostępu”", (await p.evaluate(() => localStorage.getItem("mock-konto"))) === "proba" && (await p.evaluate(() => [...document.querySelectorAll("#layer .modal h2")].map((x) => x.textContent))).includes("Masz 2 dni pełnego dostępu"));
+    ok("K4: „Włącz 2 dni” → próba znów trwa, bez okna powitania", (await p.evaluate(() => localStorage.getItem("mock-konto"))) === "proba" && !(await p.locator("#layer .modal").count()));
   }
   await p.close();
 }
@@ -98,19 +98,7 @@ for (const lang of ["pl", "en"]) {
   await p.close();
 }
 
-// ---------- K6: licznik rocznika, FAQ, usuwanie konta ----------
-for (const [n, widac] of [["9", false], ["40", true]]) for (const lang of ["pl", "en"]) {
-  if (lang === "en" && !widac) continue;
-  const p = await page(b, { konto: "brak", lang, ls: { "mock-licznik": n } });
-  await p.goto(BASE + "index.html"); await p.waitForTimeout(3000);
-  const t = await p.evaluate(() => { const e = document.querySelector("#login .lg-licznik"); return e && !e.hidden ? e.textContent : null; });
-  ok(`K6 licznik ${n} ${lang}: ${widac ? "linia widoczna" : "brak linii (< 15)"}`, widac ? (lang === "pl" ? t === "40 osób z Business Management uczyło się tu w tym tygodniu" : t === "40 people from Business Management studied here this week") : t === null, t);
-  if (widac && lang === "pl") {
-    const faq = await p.evaluate(() => [...document.querySelectorAll("#login .lg-demo summary")].map((x) => x.textContent));
-    ok("K6: FAQ „Kto to robi?”", faq.includes("Kto to robi?"), faq);
-  }
-  await p.close();
-}
+// ---------- K6: usuwanie konta ----------
 {
   const p = await open({ konto: "platne" });
   await p.evaluate(() => document.querySelector("#barRight button, .bar-right button")?.click());

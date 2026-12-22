@@ -104,15 +104,17 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   await p.locator(".pp-term").first().click(); await p.waitForTimeout(600);
   ok("pojęcie otwiera definicję w oknie", /How steep a line is/.test(await p.locator("#layer").textContent()));
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  await p.locator(".pp-lang button", { hasText: "PL" }).click(); await p.waitForTimeout(400);
-  ok("przełącznik PL zmienia kartę", (await p.locator(".lp-card h2").textContent()) === "Co to jest?");
-  await p.locator(".pp-lang button", { hasText: "EN" }).click(); await p.waitForTimeout(300);
+  ok("jeden link języka: „Po polsku”", (await p.locator(".pp-jez").textContent()) === "Po polsku" && await p.locator(".pp-lang").count() === 0);
+  ok("karta po angielsku ma angielskie przyciski", (await p.locator(".lp-cta").textContent()) === "Next" && /I don.t get it/.test(await p.locator(".lp-help").textContent()));
+  await p.locator(".pp-jez").click(); await p.waitForTimeout(400);
+  ok("link „Po polsku” zmienia kartę", (await p.locator(".lp-card h2").textContent()) === "Co to jest?");
+  await p.locator(".pp-jez", { hasText: "English" }).click(); await p.waitForTimeout(300);
   for (let i = 0; i < 2; i++) { await p.locator(".lp-cta").click(); await p.waitForTimeout(800); }
   await p.waitForTimeout(3400);
   ok("„How?”: animacja kończy na stycznej (nachylenie 4)", /tangent: slope 4/.test(await p.locator(".pp-odczyt").textContent()), await p.locator(".pp-odczyt").textContent());
   await p.locator(".pp-suwak").fill("50"); await p.waitForTimeout(200);
   ok("suwak: h = 1 → nachylenie siecznej 5", /h = 1\.00 → secant slope 5\.00/.test(await p.locator(".pp-odczyt").textContent()), await p.locator(".pp-odczyt").textContent());
-  ok("„Nie łapię” na karcie teorii (prostsze wyjaśnienie)", !(await p.locator(".lp-help").isHidden()));
+  ok("„Nie rozumiem” na karcie teorii (prostsze wyjaśnienie)", !(await p.locator(".lp-help").isHidden()));
   ok("lekcja bez błędów w konsoli", !p.errors.length, p.errors);
   // rozgrzewka po teorii: w talii przed treningiem, nie na początku
   const kol = await p.evaluate(() => { const Z = window.ZD_APP, m = Z.S.materials.find((x) => x.id === "L2"); const d = window.ZD_PROSTO.talia(m, Z.S.content.L2); return d.bites.map((x) => x.kind + ":" + x.cards.filter((c) => /^w-/.test(c.id)).length); });

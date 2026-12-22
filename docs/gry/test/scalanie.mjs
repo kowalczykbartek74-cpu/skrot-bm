@@ -37,7 +37,7 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   await zamknijModale(p); await p.waitForTimeout(300);
   const bar = await txt(p, ".buybar");
   // Pętla UX-1 (etap 2, C2 P1 pkt 1): druga linia paska bez kropki na początku.
-  ok(`${tag} pasek: „Okres próbny” + „zostały 2 dni pełnego dostępu” + Kup dostęp`, /Okres próbny\s+zostały 2 dni pełnego dostępu/.test(bar) && !/Okres próbny\s*·/.test(bar) && bar.includes("Kup dostęp"), bar);
+  ok(`${tag} pasek: „Okres próbny” + „zostały 3 dni pełnego dostępu” + Kup dostęp`, /Okres próbny\s+zostały 3 dni pełnego dostępu/.test(bar) && !/Okres próbny\s*·/.test(bar) && bar.includes("Kup dostęp"), bar);
   const g = await p.evaluate(() => window.skrot.rp.start("drabina"));
   ok(`${tag} w okresie próbnym gry działają (rp.start ok)`, g?.ok === true, g);
   await p.evaluate(() => scrollTo(0, 0)); await shot(p, `proba-pasek-${tag}`);

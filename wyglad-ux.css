@@ -222,8 +222,7 @@ html:not([data-theme]) .ptitle { padding-bottom: 0; }
 html:not([data-theme]) .art.sticker { display: none; }
 html:not([data-theme]) .nb-top.pat { background-image: none; background-color: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--surface)); }
 html:not([data-theme]) :is(.today, .tv, .tv-now, .g-hero, .g-result.pass, .now, .now.warn, .rv-hero, .rv-hero.calm, .empty:not(.small), .pk-back, .lv-head) { background-image: none; }
-html:not([data-theme]) :is(.g-stage, .lvup-burst)::after, html:not([data-theme]) .lvup-burst::before,
-html:not([data-theme]) #login :is(.lg-trial, .lg-side, .lg-intro)::after { content: none; }
+html:not([data-theme]) :is(.g-stage, .lvup-burst)::after, html:not([data-theme]) .lvup-burst::before { content: none; }
 html:not([data-theme]) :is(.panel > .panel-head:first-child h2, .more-group > h2) { padding-left: 0; }
 html:not([data-theme]) :is(.panel > .panel-head:first-child h2, .more-group > h2, .term-group h2)::before { content: none; }
 /* Ramki z przykładem, wzorem, podpowiedzią: zamiast paska z lewej – miękkie tło i zwykła ramka karty. */
@@ -241,13 +240,7 @@ html:not([data-theme]) .ex-item.bad { background-color: var(--h-red-soft); }
 
 /* ===== Wygląd pro, etap 4 (19.11.2026): ekrany. ===== */
 /* Wejście: kierunki „Wkrótce” pod jednym rozwijanym wierszem; widoczny tylko pasek kroków. */
-html:not([data-theme]) #login .lk-krok { display: none; }
-#login .lk-inne > summary { list-style: none; cursor: pointer; border-style: dashed; color: inherit; }
-#login .lk-inne > summary::-webkit-details-marker { display: none; }
-#login .lk-inne > summary > svg { transition: transform .15s ease; }
-#login .lk-inne[open] > summary > svg { transform: rotate(90deg); }
-#login .lk-inne[open] > summary { margin-bottom: 10px; }
-#login .lk-inne > summary .lk-ico { background: transparent; border: 2px dashed currentColor; color: var(--h-muted, #3E5046); }
+
 /* Dziś: bez liczników z zerami. Seria i tydzień pokazują się, gdy jest co pokazać. */
 html:not([data-theme]) main[data-view="home"] .greet :is(.xp-chip.nw-streak.streak-none, .xp-chip.nw-tyg.zero) { display: none; }
 /* Nagłówek na telefonie: tylko „Zaloguj”; zakup jest na karcie „3 dni za darmo” na stronie. */
@@ -279,12 +272,8 @@ html:not([data-theme]) .cls-ab { border-left: 0; background-color: color-mix(in 
 html:not([data-theme]) :is(.po-card, .po-subj, .stas-card) { border: 2px solid color-mix(in srgb, var(--c, var(--accent)) 38%, var(--h-line)); }
 html:not([data-theme]) .exam-card.soon { box-shadow: none; }
 /* Lekcja demo: źródło jako zwykły podpis, nie etykieta wersalikami. */
-#login .lg-pokaz-src { font-size: var(--fs-s); font-weight: 600; }
+
 /* Wejście, krok 3: przy karcie próby logowanie zwinięte pod „Masz już konto? Zaloguj się” (skrot-supabase.js). */
-#login .lg-konto { display: grid; gap: 16px; }
-html:not([data-theme]) #login .lg-konto > summary.lg-or { list-style: none; cursor: pointer; min-height: 44px; margin: 0 !important; color: var(--h-acc, #1A7F45) !important; }
-#login .lg-konto > summary::-webkit-details-marker { display: none; }
-html:not([data-theme]) #login .lg-konto[open] > summary.lg-or { color: var(--h-muted, #3E5046) !important; }
 
 /* ===== Wygląd pro, etap 6 (19.11.2026): szlif. Powierzchnie przeglądarki w kolorach marki, cyfry o stałej szerokości,
    spokojniejszy ruch (wyjście bez odbicia, kropki mrugają kilka razy, nie bez końca), resztki ozdobników. Tylko zielone motywy. ===== */
@@ -305,7 +294,7 @@ html:not([data-theme]) :is(.tour-card h2, .sk-gslide ~ h2, .g-hero h1)::after { 
 @font-face { font-family: "Baloo 2"; font-weight: 700; font-display: swap; src: url(fonts/baloo2-latin-ext-700.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Baloo 2"; font-weight: 800; font-display: swap; src: url(fonts/baloo2-latin-ext-800.woff2) format("woff2"); unicode-range: U+0100-02BA, U+1E00-1E9F, U+2C60-2C7F, U+A720-A7FF; }
 html:not([data-theme]) { --f-head: "Baloo 2", "Onest", "Onest-fallback", system-ui, sans-serif; --dz-head: var(--f-head); --r-s: 12px; --r-m: 20px; --r-l: 28px; --h-r: var(--r-l); }
-html:not([data-theme]):not([data-green="dark"]) { --h-paper: #FFF8EA; --sunk: #FBF1DC; } /* linie i krawędzie: blok „Czytelniej” niżej */
+html:not([data-theme]):not([data-green="dark"]) { --h-paper: #FDF9F0; --sunk: #F6EEDD; } /* linie i krawędzie: blok „Czytelniej” niżej */
 html:not([data-theme]) :is(h1, h2, h3):not(#login *) { font-weight: 800; letter-spacing: 0; }
 html:not([data-theme]) :is(.btn, .chip, .navbtn .lbl, .opt) { font-family: var(--f-head); }
 :where(html:not([data-theme])) .btn { font-weight: 800; box-shadow: 0 5px 0 var(--h-edge); }
@@ -316,8 +305,7 @@ html:not([data-theme]) :is(.panel, .list, .empty, .zh-card) { box-shadow: 0 14px
 /* Kolor przedmiotu: pastel nadany w kodzie (--pc z subjPc) – ten sam na kaflu, w wyborze przedmiotów, na Dziś i na okładce.
    Ciemny tekst na pastelu ma kontrast > 9:1. Kafel bez przedmiotu („Moje materiały”) jest fioletowy. */
 html:not([data-theme]) :is(#subj-grid > .nb, .folders-nb > .nb, .st-list > *) { --pc: #D2C0FF; }
-html:not([data-theme]) :is(.st-opt, .st-mem) .st-av { border-radius: 50%; background: var(--pc, #D2C0FF); color: #10231A; text-shadow: none; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
-html:not([data-theme]) .st-mem.hard .st-av { box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14), 0 0 0 3px var(--surface), 0 0 0 5px var(--st-boss); }
+
 html:not([data-theme]):not([data-green="dark"]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { background: var(--pc); background-image: none; color: #10231A; border-bottom: 0; }
 html:not([data-theme]):not([data-green="dark"]) #main :is(#subj-grid, .folders-nb) > .nb { border-bottom-color: color-mix(in srgb, var(--pc) 55%, var(--h-edge)); }
 html[data-green="dark"]:not([data-theme]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top { background: color-mix(in srgb, var(--pc) 60%, var(--h-card)); background-image: none; color: #10231A; border-bottom: 0; }
@@ -328,7 +316,6 @@ html[data-green="dark"]:not([data-theme]) .cover > .pat { background: color-mix(
 /* ---------- Czytelniej (28.11.2026): mocniejszy kontrast w jasnym motywie (tekst pomocniczy prawie czarny, wyraźne ramki kart
    i krawędzie przycisków) i mniej tekstu na Dziś (zdanie „Plan do…” tylko dla czytników; link „Zmień na” zostaje). ---------- */
 html:not([data-theme]):not([data-green="dark"]) { --h-muted: #26382E; --h-line: #D9C7A0; --h-edge: #A8905A; }
-main[data-view="home"] .st-sw > .muted { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- Czytelniej, ekran „Więcej” (28.11.2026): wszystkie pozycje jako siatka dużych kafli (ikona w kolorowym kółku + nazwa),
    bez podpisów i strzałek; podpisy zostają w kodzie (czytniki, wyszukiwarka). Tryb starosty zostaje listą. ---------- */
@@ -407,7 +394,7 @@ html:not([data-theme]) :is(.typechip, .est-badge, .cls .dz-badge, .zal-when b, .
 html:not([data-theme]) .typechip { font-family: var(--f-head); font-weight: 700; white-space: nowrap; }
 html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .st-more-s, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .gry-mini-b > b, .pm-name > span, .th-hero-title, .tl-head, .list .item .t, .rk-name, .more-prof-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
 html:not([data-theme]) :is(.st-count, .th-big, .sk-bignum, .g-ring, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
-html:not([data-theme]) #login .lg-pokaz-cta button { font-weight: 800; }
+
 :where(html:not([data-theme])) small { font-size: var(--fs-s); }
 
 /* ---------- Motyw, drobne elementy (1.12.2026) ---------- */
@@ -425,7 +412,7 @@ html:not([data-theme]) .gry-ic .pro-ico { color: currentColor; }
 html:not([data-theme]) .gry-ic .pro-ico svg { width: 20px; height: 20px; }
 /* Baloo 2 ma w repo grubości 500/700/800: dni „na później” na ścieżce zostają lżejsze (600 dawało 700, jak dzisiejsze lekcje),
    a angielska nazwa pod polską zostaje w Onest (Baloo nie ma kursywy). */
-html:not([data-theme]) .st-node.st-lock .st-nt > b { font-weight: 500; }
+
 html:not([data-theme]) .list .item .t .en { font-family: var(--f-body); }
 
 /* ---------- Motyw, poprawki (2.12.2026): Profil bez karty w karcie ----------

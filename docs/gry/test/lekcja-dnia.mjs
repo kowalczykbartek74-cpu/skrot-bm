@@ -58,7 +58,7 @@ async function krok(p) {
   if (typ === "mc" || typ === "rvmc" || typ === "hook") { const o = card.locator(".opt:not([disabled])"); if (await o.count()) { await o.first().click(); await p.waitForTimeout(150); } }
   else if (typ === "grade4") { if (!(await card.locator(".g-good").count())) { await card.locator(".lp-sw.top").click(); await p.waitForTimeout(120); } await click(card.locator(".g-good")); await p.waitForTimeout(400); return typ; }
   else if (typ === "tf") { await click(card.locator(".opt, .btn").first()); }
-  else if (typ === "recall") { if (await cta.isEnabled()) await cta.click(); await p.waitForTimeout(100); await click(card.getByRole("button", { name: /Wiedziałem/ })); await p.waitForTimeout(400); return typ; }
+  else if (typ === "recall") { if (await cta.isEnabled()) await cta.click(); await p.waitForTimeout(100); await click(card.getByRole("button", { name: /^Wiem$/ })); await p.waitForTimeout(400); return typ; }
   else if (typ === "recap") { const ta = card.locator("textarea"); if (await ta.count()) { await ta.fill("Moje wyjaśnienie własnymi słowami."); await cta.click(); await p.waitForTimeout(150); } }
   else if (typ === "exercise") { if (await cta.isVisible() && /Pokaż/.test(await cta.innerText())) { await cta.click(); await p.waitForTimeout(120); } await click(card.getByRole("button", { name: /Miałem dobrze/ })); }
   else if (typ === "gra" || typ === "stas" || typ === "haslo") { await p.locator(".ld-skip").click(); await p.waitForTimeout(300); return typ + "→pomiń"; }

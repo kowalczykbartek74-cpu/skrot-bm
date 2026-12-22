@@ -34,9 +34,9 @@ async function zDrugimRocznikiem(p) {
   await p.goto(BASE + "index.html?z=plakat-test&zapisz=plan"); await p.waitForTimeout(1200);
   ok("A: drugi link w tej samej wizycie nie zmienia pierwszego źródła", (await p.evaluate(() => [sessionStorage.getItem("skrot-zrodlo"), window.SKROT_ADMIN.zrodloWizyty()])).join() === "ig-test,ig-test");
   // lista oczekujących (link ?zapisz= otwiera formularz od razu)
-  await p.selectOption("#lk-kier", "~"); await p.fill("#lk-kt", "Psychologia, WNS");
-  await p.fill("#lk-mail", "ola@stud.usz.edu.pl"); await p.check("#lk-zg");
-  await p.click('[data-a="zapisz"]'); await p.waitForTimeout(800);
+  await p.selectOption("#we-kier", "~"); await p.fill("#we-kt", "Psychologia, WNS");
+  await p.fill("#we-mail2", "ola@stud.usz.edu.pl"); await p.check("#we-zg");
+  await p.click(".we-okno form .we-btn"); await p.waitForTimeout(800);
   ok("A: zapis na listę oczekujących ze źródłem pierwszej wizyty", zapisy.length === 1 && zapisy[0].zrodlo === "ig-test", zapisy);
   ok("A: bez błędów", !p.errors.length, p.errors);
   await p.context().close();

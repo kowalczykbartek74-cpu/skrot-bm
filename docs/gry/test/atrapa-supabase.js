@@ -592,8 +592,8 @@
     return e ? { error: { message: e === "rate" ? "email rate limit exceeded" : e === "sekundy" ? "For security purposes, you can only request this after 58 seconds." : e } } : {}; };
   // === koniec ux-1 ===
   // === ux-6 === kod z maila loguje naprawdę: niezalogowany gość („brak”) po verifyOtp staje się kontem bez dostępu („darmowe”),
-  // jak nowe konto w Supabase; przeładowanie strony widzi już sesję (okres próbny włącza potem nauka_proba_start).
-  const UX6_VERIFY = async () => { if (KONTO === "brak") { try { localStorage.setItem("mock-konto", "darmowe"); localStorage.setItem("sb-zkyxujkdrovfzpasocmv-auth-token", "{}"); } catch {} } return {}; };
+  // jak nowe konto w Supabase; przeładowanie strony widzi już sesję (okres próbny włącza potem nauka_proba_start). Kod 000000 = zły kod.
+  const UX6_VERIFY = async (a) => { if (a?.token === "000000") return { error: { message: "Token has expired or is invalid" } }; if (KONTO === "brak") { try { localStorage.setItem("mock-konto", "darmowe"); localStorage.setItem("sb-zkyxujkdrovfzpasocmv-auth-token", "{}"); } catch {} } return {}; };
   // Porównanie grup (v63): moja grupa z bm-group strony; mock-grupy = "malo" → wszystkie grupy poniżej 3 osób.
   const UX6_GRUPY = (a) => { const moja = ls("bm-group", "C111") || null, malo = ls("mock-grupy", "") === "malo";
     return { ok: true, zakres: a.p_zakres || "tydzien", od: "2026-11-02", do: "2026-11-08", moja, min: 3,

@@ -206,6 +206,7 @@
       token = session.access_token;
       await refreshMe();
       skrot.state = "in";
+      if (!PG) ls.set("skrot-konto-bylo", "1"); // po wylogowaniu od razu „Zaloguj się”, nie ekran dla nowych (index.html, data-krok)
       if (!PG) {
         logLogin(viaLink ? "link" : null);
         syncRocznik();
@@ -216,8 +217,8 @@
   })().finally(() => { changed(); afterReady(); rocznikiBaza(); });
 
   // Rocznik widoczny dla studentów tylko wtedy, gdy baza go zna i da się go wybrać (oczekujacy / platny; v31, v49).
-  // Lista trafia do localStorage (rocznik.js → widoczny, przy następnym wejściu od razu); karty ekranu wejścia bez wiersza w bazie
-  // znikają, a wybrany wcześniej rocznik, którego baza nie zna, wraca do BM (raz, z przeładowaniem). Administrator widzi wszystko.
+  // Lista trafia do localStorage (rocznik.js → widoczny, przy następnym wejściu od razu);
+  // wybrany wcześniej rocznik, którego baza nie zna, wraca do BM (raz, z przeładowaniem). Administrator widzi wszystko.
   // Bez v31 albo bez odpowiedzi bazy: jak dotąd.
   async function rocznikiBaza() {
     const R = window.SKROT_ROCZNIKI, cur = window.SKROT_ROCZNIK;
@@ -227,11 +228,9 @@
     if (!l) return;
     const ok = [R.DOMYSLNY, ...l.filter((r) => r.status === "oczekujacy" || r.status === "platny").map((r) => r.id)];
     R.ustawWBazie(ok);
-    // ux-1: statusy roczników (oczekujacy / platny) dla ekranu wejścia („Wkrótce”) i przycisków próby.
+    // ux-1: statusy roczników (oczekujacy / platny) dla okna „Inny kierunek” (wejscie.js) i przycisków próby.
     try { ls.set("skrot-roczniki-status", JSON.stringify(Object.fromEntries(l.map((r) => [r.id, r.status])))); } catch {}
-    window.skrotKrok1Odswiez?.();
     if (skrot.realAdmin) return;
-    document.querySelectorAll(".lk-card[data-k]").forEach((b) => { if (b.dataset.k !== "inny" && !ok.includes(b.dataset.k)) b.remove(); }); // „inny” to wiersz listy oczekujących, nie rocznik
     if (cur && !ok.includes(cur.id) && !ED) {
       ls.set("skrot-rocznik", R.DOMYSLNY);
       let juz = null; try { juz = sessionStorage.getItem("skrot-rocznik-baza-reload"); } catch {}
@@ -1001,213 +1000,143 @@
     if (/seconds|for security purposes/i.test(m)) return "Kod wysłaliśmy przed chwilą. Nowy możesz wysłać za minutę.";
     return "Nie udało się wysłać kodu. Spróbuj ponownie za chwilę.";
   };
-  // Osobny ekran logowania przed aplikacją (#login w index.html). Bez sesji strona pokazuje tylko jego.
+  // ---------- ekran wejścia i logowanie ----------
+  // HTML pierwszego ekranu i okna: index.html (#login) + wejscie.js. Tu: wysłanie kodu, kod z maila i hasło. Bez sesji widać tylko ten ekran.
   const loginBox = () => document.getElementById("loginBox");
-  function showLoginPage(reason, opts = {}) {
-    if (!loginBox()) return skrot.openLogin(reason, opts);
-    document.documentElement.classList.add("needlogin");
-    skrot.openLogin(reason, { ...opts, page: true });
-  }
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const ILE_S = 60; // Supabase pozwala wysłać kod na ten sam adres raz na minutę
+  // Konto zakłada się samo przy pierwszym kodzie, więc przy polu na e-mail mówimy, na jakich zasadach (regulamin § 3 ust. 1).
+  const zasady = () => {
+    const f = (n) => n + (window.SKROT_LANG === "en" ? "-en" : "") + ".html", a = (n, t) => el("a", { href: f(n), target: "_blank", rel: "noopener" }, t);
+    return el("p", { class: "we-s" }, "Zakładając konto, akceptujesz", " ", a("regulamin", "regulamin"), " ", "oraz", " ", a("prywatnosc", "politykę prywatności"), ".");
+  };
+  const wePole = (id, label, attrs) => { const i = el("input", { class: "we-in", id, ...attrs }); return { i, n: [el("label", { class: "we-lab", for: id }, label), i] }; };
+  // opts.krok = "login": wejście przez „Zaloguj się”. opts.kod = e-mail, na który kod już poszedł. opts.proba = pierwszy ekran także dla znanego konta.
   skrot.openLogin = (reason, opts = {}) => {
-    // Bez sesji (ekran logowania widoczny) zawsze logujemy na nim, a nie w oknie.
-    const page = (opts.page || document.documentElement.classList.contains("needlogin")) ? loginBox() : null;
-    const layer = document.getElementById("layer") || document.body;
-    // Zamknięcie okna na etapie kodu = rezygnacja, więc po przeładowaniu nie otwieramy go ponownie.
-    let inCode = false;
-    const close = () => { if (page) return; if (inCode) pending.clear(); scrim.remove(); document.removeEventListener("keydown", onKey); };
-    const closeBtn = () => page ? null : el("button", { type: "button", class: "btn ghost", onclick: close }, "Zamknij");
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const body = el("div", { style: "display:grid;gap:12px" });
-    // Okres próbny z ekranu logowania: gość klika „Wypróbuj…”, loguje się kodem, a afterReady sam włącza próbę (znacznik skrot-trial).
-    const trialDays = () => skrot.trialDays || 3;
-    const trialOn = () => !!ls.get("skrot-trial");
-    const trialCard = () => (page && !reason && !trialOn()) ? el("div", { class: "lg-trial" },
-      el("p", { class: "lg-trial-t", text: `${trialDays()} dni za darmo` }),
-      el("p", { class: "lg-trial-p", text: "Pełny dostęp do wszystkiego: materiały, fiszki, quizy i gry. Bez karty i bez płatności." }),
-      // Ceny jak w CONFIG.plans i regulaminie § 4; przy zmianie cen popraw też ten tekst i i18n-en.js.
-      el("p", { class: "lg-trial-price", text: "Potem, jeśli zechcesz: 199 zł jednorazowo (do 11 lipca 2027) albo 35 zł miesięcznie. Po okresie próbnym nic nie pobieramy samo." }),
-      el("button", { type: "button", class: "btn primary", onclick: () => { ls.set("skrot-trial", "1"); emailStep(); } }, `Zacznij ${trialDays()} dni za darmo`)) : null;
-    const orLogin = () => (page && !reason && !trialOn()) ? el("p", { class: "lg-or", text: "Masz już konto?" }) : null;
-    // Wygląd pro, etap 4: przy karcie próby jedna akcja na wierzchu, logowanie zwinięte pod „Masz już konto?”.
-    // Zostaje otwarte po przełączeniu zakładki (kontoOtw) i gdy czeka kod wysłany wcześniej.
-    let kontoOtw = false;
-    const konto = (items) => {
-      const d = el("details", { class: "lg-konto" }, el("summary", { class: "lg-or lg-konto-s" }, "Masz już konto? Zaloguj się"), ...items.filter(Boolean));
-      if (kontoOtw || pending.get()) d.open = true;
-      d.addEventListener("toggle", () => { kontoOtw = d.open; });
-      return d;
-    };
-    // Konto zakłada się samo przy pierwszym kodzie, więc pod formularzem mówimy, na jakich zasadach (regulamin § 3 ust. 1).
-    const legalHref = (f) => f + (window.SKROT_LANG === "en" ? "-en" : "") + ".html";
-    const termsNote = () => page ? el("p", { class: "lg-terms" },
-      "Zakładając konto, akceptujesz",
-      " ", el("a", { href: legalHref("regulamin"), target: "_blank", rel: "noopener" }, "regulamin"),
-      " ", "oraz", " ",
-      el("a", { href: legalHref("prywatnosc"), target: "_blank", rel: "noopener" }, "politykę prywatności"), ".") : null;
+    const root = document.getElementById("login");
+    if (!root || !sb || (skrot.state !== "out" && skrot.state !== "loading")) return info("Brak połączenia z kontem", "Sprawdź internet i odśwież stronę.");
+    document.documentElement.classList.add("needlogin");
+    const krok = (k, ...co) => { if (co.length) loginBox().replaceChildren(el("div", { class: "we-b" }, ...co)); root.dataset.krok = k; window.scrollTo(0, 0); };
+    const wroc = (go) => { const b = el("button", { type: "button", class: "we-ico", "aria-label": "Wróć", onclick: go }); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>'; return b; };
+    const link = (t, go) => el("button", { type: "button", class: "we-link", onclick: go }, t);
+    const blad = () => el("p", { class: "we-err", role: "alert" });
+    const zle = (err, pole, t) => { err.textContent = t; if (pole) { pole.setAttribute("aria-invalid", "true"); pole.focus(); } };
+    const czysto = (err, ...pola) => { err.textContent = ""; pola.forEach((p) => p.removeAttribute("aria-invalid")); };
+    const start = () => { krok("start"); document.getElementById("we-email")?.focus(); };
 
-    const codeStep = (email, justSent) => {
-      inCode = true;
-      const codeErr = el("p", { class: "notice err", hidden: "" });
-      const code = el("input", { class: "input", id: "skrot-login-code", type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]*", placeholder: "123456", style: "letter-spacing:.35em;font-size:1.5em;font-weight:800;text-align:center" });
-      // ux-1: w trybie próby przycisk mówi to, co się stanie po kodzie (spójna obietnica do końca).
-      const codeBtn = el("button", { type: "submit", class: "btn primary" + (trialOn() && page ? " uxw-lime" : "") }, trialOn() ? `Zacznij ${trialDays()} dni za darmo` : "Zaloguj się");
-      const codeForm = el("form", { style: "display:grid;gap:12px", onsubmit: async (e) => {
+    // Wysyła kod i przechodzi do pola na kod. proba = po kodzie od razu włączą się darmowe dni (afterReady → startTrial).
+    const wyslij = async (pole, err, btn, proba) => {
+      const email = pole.value.trim().toLowerCase(), napis = btn.textContent;
+      czysto(err, pole);
+      if (!EMAIL_OK.test(email)) return zle(err, pole, "Wpisz adres e-mail, np. imie@stud.usz.edu.pl");
+      const p = pending.get();
+      if (!(p && p.email === email && Date.now() - p.t < ILE_S * 1000)) { // kod sprzed chwili dalej działa: nie wysyłamy drugiego
+        btn.disabled = true; btn.textContent = "Wysyłam…";
+        try { await skrot.sendLink(email); } catch (x) { return zle(err, null, otpErr(x)); } finally { btn.disabled = false; btn.textContent = napis; }
+        pending.set(email, reason);
+      }
+      ls.set("skrot-trial", proba ? "1" : null); ls.set(LAST_EMAIL, email); ls.set(MODE, "kod");
+      kodStep(email);
+    };
+
+    const kodStep = (email) => {
+      const proba = !!ls.get("skrot-trial");
+      const err = blad(), { i: code } = wePole("skrot-login-code", "", { type: "text", inputmode: "numeric", autocomplete: "one-time-code", maxlength: "6", pattern: "[0-9]*", "aria-label": "Kod, 6 cyfr" });
+      code.classList.add("we-kod");
+      const napis = proba ? "Zacznij" : "Zaloguj się", btn = el("button", { type: "submit", class: "we-btn" }, napis);
+      const form = el("form", { novalidate: "", onsubmit: async (e) => {
         e.preventDefault();
         const token = code.value.replace(/\D+/g, "");
-        const bad = (t) => { codeErr.textContent = t; codeErr.hidden = false; };
-        if (!/^\d{6}$/.test(token)) return bad("Wpisz 6-cyfrowy kod z maila.");
-        codeBtn.disabled = true;
+        czysto(err, code);
+        if (token.length !== 6) return zle(err, code, "Wpisz 6 cyfr z maila.");
+        btn.disabled = true; btn.textContent = "Sprawdzam…";
         try {
           markLogin("kod");
           const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
           if (error) { markLogin(null); throw error; }
           pending.clear();
-          ls.set("skrot-offer-pass", "1");
-          // ux-1: logowanie z pełnego ekranu → po wejściu raz pytamy o okres próbny (afterReady → trialOffer).
-          if (page) ls.set("skrot-z-logowania", "1");
           // Zwykle przeładowuje już onAuthStateChange (SIGNED_IN); to tylko zapas.
           setTimeout(() => location.reload(), 1500);
         } catch (x) {
-          codeBtn.disabled = false;
-          bad(/expired|invalid/i.test(x?.message || "") ? "Kod jest nieprawidłowy albo wygasł. Sprawdź najnowszy mail albo wyślij nowy kod." : "Nie udało się zalogować. Spróbuj ponownie za chwilę.");
+          btn.disabled = false; btn.textContent = napis;
+          zle(err, code, /expired|invalid/i.test(x?.message || "") ? "Zły kod. Sprawdź ostatni mail albo wyślij kod jeszcze raz." : "Nie udało się zalogować. Spróbuj ponownie za chwilę."); code.select();
         }
-      } },
-        el("label", { for: "skrot-login-code", style: "display:grid;gap:6px;font-weight:700" }, "Kod z maila", code),
-        codeErr, codeBtn);
+      } }, code, err, btn);
       // Po wpisaniu albo wklejeniu 6 cyfr logujemy od razu.
-      code.addEventListener("input", () => { const d = code.value.replace(/\D+/g, "").slice(0, 6); if (d !== code.value) code.value = d; if (d.length === 6 && !codeBtn.disabled) codeForm.requestSubmit(); });
-      // ux-1 (K5): po 60 s bez kodu notka o spamie i aktywne „Wyślij ponownie” (Supabase pozwala wysłać kod raz na minutę).
-      const RESEND_S = 60;
-      // Notka zajmuje miejsce od początku (niewidoczna do 60 s), żeby jej pojawienie się nie przesuwało ekranu.
-      const resendNote = el("p", { class: "lg-resend-note", "aria-hidden": "true" }, "Kod nie dochodzi? Sprawdź folder Oferty/Spam albo wpisz inny adres (np. prywatny Gmail).");
-      const resendMsg = el("p", { class: "lg-resend-msg", role: "status", hidden: "" });
-      const resend = el("button", { type: "button", class: "btn lg-resend", disabled: "" });
-      let resendT = null;
-      const resendTick = (left) => {
-        if (!resend.isConnected && left < RESEND_S) { clearInterval(resendT); return; }
-        if (left > 0) { resend.disabled = true; resend.textContent = `Wyślij ponownie za ${left} s`; return; }
-        clearInterval(resendT); resend.disabled = false; resend.textContent = "Wyślij ponownie"; resendNote.classList.add("on"); resendNote.removeAttribute("aria-hidden");
-      };
-      const resendStart = () => { let left = RESEND_S; clearInterval(resendT); resendTick(left); resendT = setInterval(() => resendTick(--left), 1000); };
-      resend.addEventListener("click", async () => {
-        resend.disabled = true; resend.textContent = "Wysyłam…"; resendMsg.hidden = true;
-        try { await skrot.sendLink(email); pending.set(email, reason); resendMsg.textContent = `Wysłaliśmy nowy kod na ${email}.`; resendMsg.hidden = false; resendStart(); }
-        catch (x) { resendMsg.textContent = otpErr(x); resendMsg.hidden = false; resendTick(0); }
+      code.addEventListener("input", () => { const d = code.value.replace(/\D+/g, "").slice(0, 6); if (d !== code.value) code.value = d; if (d.length === 6 && !btn.disabled) form.requestSubmit(); });
+      const msg = el("p", { class: "we-s", role: "status" }), jeszcze = link("Wyślij kod jeszcze raz", async () => {
+        jeszcze.disabled = true; msg.textContent = "";
+        try { await skrot.sendLink(email); pending.set(email, reason); msg.textContent = "Nowy kod jest w drodze. Poprzedni już nie działa."; } catch (x) { msg.textContent = otpErr(x); }
+        licz();
       });
-      resendStart();
-      body.replaceChildren(...[
-        el("h2", { style: "margin:0;font-family:var(--f-display)", text: "Wpisz kod z maila" }),
-        el("p", { style: "margin:0" }, justSent ? "Wysłaliśmy 6-cyfrowy kod na " : "Kod wysłaliśmy na ", el("b", { text: email }),
-          ". Mail może przyjść z opóźnieniem, zajrzyj też do spamu. Kod jest ważny przez godzinę.",
-          page ? el("span", {}, " ", el("button", { type: "button", class: "lg-zmien", onclick: () => emailStep() }, "Zmień e-mail")) : null),
-        trialOn() ? el("p", { class: "lg-trial-note", text: `Po wpisaniu kodu od razu włączy się ${trialDays()} dni pełnego dostępu za darmo.` }) : null,
-        codeForm,
-        resend, resendNote, resendMsg,
-        page ? null : el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
-          el("button", { type: "button", class: "btn", onclick: () => { close(); skrot.openLogin(reason); } }, "Wyślij nowy kod"),
-          closeBtn()),
-      ].filter(Boolean));
-      setTimeout(() => code.focus(), 30);
+      let t = null;
+      const licz = () => {
+        clearInterval(t);
+        const tik = () => {
+          const left = ILE_S - Math.floor((Date.now() - (pending.get()?.t || 0)) / 1000);
+          jeszcze.disabled = left > 0; jeszcze.textContent = left > 0 ? `Wyślij kod jeszcze raz za ${left} s` : "Wyślij kod jeszcze raz";
+          if (left <= 0 || !jeszcze.isConnected) clearInterval(t);
+        };
+        t = setInterval(tik, 1000); tik();
+      };
+      krok("kod", wroc(() => { clearInterval(t); proba ? start() : loginStep(); }), el("h1", { text: "Wpisz kod z maila" }), el("p", {}, "Wysłaliśmy go na ", el("b", { "data-noi18n": "", text: email }), "."),
+        form, jeszcze, msg, el("p", { class: "we-s" }, "Nie ma maila? Zajrzyj do spamu i do zakładki Oferty."));
+      licz(); code.focus();
     };
 
-    // Logowanie hasłem (hasło ustawia się po pierwszym zalogowaniu kodem: Więcej → Hasło do logowania).
-    const passStep = (focus = true) => {
-      inCode = false;
-      ls.set(MODE, "haslo");
-      const err = el("p", { class: "notice err", hidden: "" });
-      const input = el("input", { class: "input", id: "skrot-login-email", type: "email", autocomplete: "username", inputmode: "email", required: "", placeholder: "np. 123456@stud.usz.edu.pl", value: ls.get(LAST_EMAIL) || pending.get()?.email || null });
-      const pass = el("input", { class: "input", id: "skrot-login-pass", type: "password", autocomplete: "current-password", required: "", placeholder: "Twoje hasło" });
-      const btn = el("button", { type: "submit", class: "btn primary" }, "Zaloguj się");
-      const form = el("form", { style: "display:grid;gap:12px", onsubmit: async (e) => {
-        e.preventDefault();
-        const email = input.value.trim().toLowerCase();
-        const show = (t) => { err.textContent = t; err.hidden = false; };
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("Wpisz poprawny adres e-mail.");
-        if (!pass.value) return show("Wpisz hasło.");
-        btn.disabled = true;
-        try {
-          await skrot.loginPassword(email, pass.value);
-          ls.set(LAST_EMAIL, email); pending.clear();
-          if (page) ls.set("skrot-z-logowania", "1");
-          setTimeout(() => location.reload(), 1500);
-        } catch (x) {
-          btn.disabled = false;
-          const m = x?.message || "";
-          show(/invalid login|credentials/i.test(m) ? "Zły e-mail albo hasło. Nie ustawiłeś jeszcze hasła? Zaloguj się kodem z maila, a potem ustaw je w Więcej → Hasło do logowania."
-            : /rate|limit|seconds|too many/i.test(m) ? "Za dużo prób logowania. Odczekaj chwilę i spróbuj ponownie."
-            : /not confirmed/i.test(m) ? "Ten adres nie jest jeszcze potwierdzony. Zaloguj się raz kodem z maila."
-            : "Nie udało się zalogować. Spróbuj ponownie za chwilę.");
-        }
-      } },
-        el("label", { for: "skrot-login-email", style: "display:grid;gap:6px;font-weight:700" }, "E-mail", input),
-        el("label", { for: "skrot-login-pass", style: "display:grid;gap:6px;font-weight:700" }, "Hasło", pass),
-        err, btn);
-      const card = trialCard();
-      if (card) btn.className = "btn";
-      const czesc = [
-        el(card ? "h3" : "h2", { class: card ? "lg-h3" : null, style: "margin:0;font-family:var(--f-display)", text: "Zaloguj się" }),
-        reason ? el("p", { class: "muted", style: "margin:0", text: reason }) : null,
-        modeSwitch("haslo"),
-        form,
-        el("button", { type: "button", class: "btn ghost", onclick: () => emailStep() }, "Nie pamiętam hasła: wyślij kod na maila"),
-      ];
-      body.replaceChildren(...(card ? [card, konto(czesc), closeBtn()] : [orLogin(), ...czesc, closeBtn()]).filter(Boolean));
-      if (focus) setTimeout(() => (input.value ? pass : input).focus(), 30);
-    };
-    // Dwie zakładki nad formularzem.
-    const modeSwitch = (now) => {
-      const tab = (mode, label, go) => el("button", { type: "button", role: "tab", "aria-selected": String(now === mode), class: "btn small" + (now === mode ? (page ? "" : " primary") : " ghost"), style: "flex:1", onclick: () => { if (now !== mode) go(); } }, label);
-      return el("div", { role: "tablist", "aria-label": "Sposób logowania", style: "display:flex;gap:6px" },
-        tab("kod", "Kod z maila", () => emailStep()), tab("haslo", "Hasło", () => passStep()));
-    };
-
-    // ux-1 (K1): na pełnej stronie logowania bez kliknięcia nie ustawiamy fokusu (strona zaczyna się od góry, bez klawiatury).
-    const emailStep = (focus = true) => {
-      inCode = false;
+    // Znane konto: kod na maila albo hasło (ustawia się w Konto → Hasło do logowania).
+    const loginStep = () => {
       ls.set(MODE, "kod");
-      const err = el("p", { class: "notice err", hidden: "" });
-      const input = el("input", { class: "input", id: "skrot-login-email", type: "email", autocomplete: "email", inputmode: "email", required: "", placeholder: "np. 123456@stud.usz.edu.pl", value: ls.get(LAST_EMAIL) || null });
-      const btn = el("button", { type: "submit", class: "btn primary" }, "Wyślij kod");
-      const form = el("form", { style: "display:grid;gap:12px", onsubmit: async (e) => {
-        e.preventDefault();
-        const email = input.value.trim().toLowerCase();
-        const show = (t) => { err.textContent = t; err.hidden = false; };
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return show("Wpisz poprawny adres e-mail.");
-        btn.disabled = true;
-        try { await skrot.sendLink(email); }
-        catch (x) { btn.disabled = false; return show(otpErr(x)); }
-        pending.set(email, reason);
-        ls.set(LAST_EMAIL, email);
-        codeStep(email, true);
-      } },
-        el("label", { for: "skrot-login-email", style: "display:grid;gap:6px;font-weight:700" }, "E-mail", input),
-        err, btn);
-      const p = pending.get();
-      // Tryb „okres próbny”: ten sam formularz, ale nagłówek mówi, co się stanie po wpisaniu kodu.
-      const trial = page && trialOn();
-      if (trial) { btn.textContent = "Wyślij kod i zacznij"; btn.classList.add("uxw-lime"); }
-      const card = trial ? null : trialCard();
-      // ux-1 (K2): przy karcie próby jedynym głównym przyciskiem jest „Zacznij 3 dni za darmo”; „Wyślij kod” jest drugorzędny.
-      if (card) btn.className = "btn";
-      const czesc = [
-        el(card ? "h3" : "h2", { class: card ? "lg-h3" : null, style: "margin:0;font-family:var(--f-display)", text: trial ? `${trialDays()} dni za darmo` : "Zaloguj się" }),
-        el("p", { class: "muted", style: "margin:0", text: trial ? "Wpisz e-mail (najlepiej uczelniany), a wyślemy Ci 6-cyfrowy kod. Po jego wpisaniu od razu masz pełny dostęp do wszystkiego. Bez karty i bez płatności, konto założy się samo." : reason || (page ? "Wpisz e-mail, a wyślemy Ci 6-cyfrowy kod. Nie masz jeszcze konta? Założy się samo." : "Wpisz e-mail, a wyślemy Ci 6-cyfrowy kod. Jeśli masz już dostęp, użyj adresu, na który go kupiono.") }),
-        trial ? null : modeSwitch("kod"),
-        form,
-        termsNote(),
-        p ? el("button", { type: "button", class: "btn ghost", onclick: () => codeStep(p.email, false) }, `Mam już kod (wysłany na ${p.email})`) : null,
-      ];
-      body.replaceChildren(...(card ? [card, konto(czesc), closeBtn()] : [trial ? null : orLogin(), ...czesc,
-        trial ? el("button", { type: "button", class: "btn ghost", onclick: () => { ls.set("skrot-trial", null); emailStep(); } }, "Mam już konto: zwykłe logowanie") : null,
-        closeBtn()]).filter(Boolean));
-      if (focus) setTimeout(() => input.focus(), 30);
+      const { i, n } = wePole("skrot-login-email", "E-mail", { type: "email", name: "email", autocomplete: "email", inputmode: "email", placeholder: "np. imie@stud.usz.edu.pl", value: ls.get(LAST_EMAIL) || null });
+      const err = blad(), btn = el("button", { type: "submit", class: "we-btn" }, "Wyślij kod");
+      krok("login", wroc(start), el("h1", { text: "Zaloguj się" }), el("p", { text: reason || "Wpisz e-mail. Wyślemy Ci kod do logowania." }),
+        el("form", { novalidate: "", onsubmit: (e) => { e.preventDefault(); wyslij(i, err, btn, false); } }, ...n, err, btn),
+        el("div", { class: "we-linki2" }, link("Zaloguj się hasłem", hasloStep)), zasady());
+      i.focus();
+    };
+    const hasloStep = () => {
+      ls.set(MODE, "haslo");
+      const a = wePole("skrot-login-email", "E-mail", { type: "email", name: "email", autocomplete: "username", inputmode: "email", placeholder: "np. imie@stud.usz.edu.pl", value: ls.get(LAST_EMAIL) || null });
+      const b = wePole("skrot-login-pass", "Hasło", { type: "password", name: "password", autocomplete: "current-password" });
+      const err = blad(), btn = el("button", { type: "submit", class: "we-btn" }, "Zaloguj się");
+      krok("haslo", wroc(start), el("h1", { text: "Zaloguj się" }), el("p", { text: reason || "Wpisz e-mail i hasło." }),
+        el("form", { novalidate: "", onsubmit: async (e) => {
+          e.preventDefault();
+          const email = a.i.value.trim().toLowerCase();
+          czysto(err, a.i, b.i);
+          if (!EMAIL_OK.test(email)) return zle(err, a.i, "Wpisz adres e-mail, np. imie@stud.usz.edu.pl");
+          if (!b.i.value) return zle(err, b.i, "Wpisz hasło.");
+          btn.disabled = true; btn.textContent = "Sprawdzam…";
+          try {
+            await skrot.loginPassword(email, b.i.value);
+            ls.set(LAST_EMAIL, email); ls.set("skrot-trial", null); pending.clear();
+            setTimeout(() => location.reload(), 1500);
+          } catch (x) {
+            btn.disabled = false; btn.textContent = "Zaloguj się";
+            const m = x?.message || "";
+            zle(err, /invalid login|credentials/i.test(m) ? b.i : null, /invalid login|credentials/i.test(m) ? "Zły e-mail albo hasło. Jeśli nie masz jeszcze hasła, zaloguj się kodem z maila."
+              : /rate|limit|seconds|too many/i.test(m) ? "Za dużo prób logowania. Odczekaj chwilę i spróbuj ponownie."
+              : /not confirmed/i.test(m) ? "Ten adres nie jest jeszcze potwierdzony. Zaloguj się raz kodem z maila."
+              : "Nie udało się zalogować. Spróbuj ponownie za chwilę.");
+          }
+        } }, ...a.n, ...b.n, err, btn),
+        el("div", { class: "we-linki2" }, link("Wyślij kod na maila", loginStep)));
+      (a.i.value ? b.i : a.i).focus();
     };
 
-    const scrim = page ? null : el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } },
-      el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Logowanie" }, body));
-    if (page) page.replaceChildren(body);
-    else { layer.append(scrim); document.addEventListener("keydown", onKey); }
-    if (opts.codeFor) codeStep(opts.codeFor, false); else if (ls.get(MODE) === "haslo") passStep(!page); else emailStep(!page);
+    // Formularz pierwszego ekranu jest w HTML: działa też, zanim wczyta się ten plik (kliknięcie czeka wtedy w data-czeka).
+    const f = document.getElementById("weStart");
+    if (f && !f.dataset.gotowy) {
+      f.dataset.gotowy = "1";
+      const pole = f.elements.email, err = f.querySelector(".we-err"), btn = f.querySelector(".we-btn");
+      if (!pole.value) pole.value = ls.get(LAST_EMAIL) || "";
+      f.onsubmit = (e) => { e.preventDefault(); wyslij(pole, err, btn, true); };
+    }
+    if (root.dataset.krok === "zapis") return; // link z listy oczekujących: najpierw jego ekran
+    if (opts.kod) kodStep(opts.kod);
+    else if (!opts.proba && (reason || opts.krok === "login" || root.dataset.krok === "login")) (ls.get(MODE) === "haslo" ? hasloStep : loginStep)();
+    else root.dataset.krok = "start";
+    if (f?.dataset.czeka) { delete f.dataset.czeka; if (root.dataset.krok === "start") f.requestSubmit(); }
   };
 
   // ---------- hasło do logowania (opcjonalne) ----------
@@ -1305,15 +1234,15 @@
     if (isNaN(d)) return "";
     try { return d.toLocaleString(window.SKROT_LANG === "en" ? "en-GB" : "pl-PL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); } catch { return ""; }
   };
-  // „zostały 2 dni” / „został 1 dzień” / „zostało kilka godzin” do końca okresu próbnego.
+  // „zostały 2 dni” / „zostało 20 godzin” do końca okresu próbnego.
   skrot.trialLeftText = () => {
     const ms = new Date(skrot.trialUntil).getTime() - Date.now();
     if (!(ms > 0)) return "";
-    const days = Math.floor(ms / 864e5);
-    if (days >= 2) return `zostały ${days} dni`;
-    if (days === 1) return "został 1 dzień";
-    const hrs = Math.max(1, Math.round(ms / 36e5));
-    return hrs === 1 ? "została godzina" : hrs < 5 ? `zostały ${hrs} godziny` : `zostało ${hrs} godzin`;
+    // Zaczęty dzień liczy się jako dzień (jak „Próba: jeszcze 3 dni” na Dziś); od ostatniej doby godziny.
+    const days = Math.ceil(ms / 864e5);
+    if (days >= 2) return days < 5 ? `zostały ${days} dni` : `zostało ${days} dni`;
+    const hrs = Math.max(1, Math.ceil(ms / 36e5));
+    return hrs === 1 ? "została godzina" : [2, 3, 4, 22, 23, 24].includes(hrs) ? `zostały ${hrs} godziny` : `zostało ${hrs} godzin`;
   };
 
   // ---------- zakup dostępu ----------
@@ -1493,27 +1422,6 @@
   };
 
   // ---------- okres próbny: 3 dni pełnego dostępu, raz na konto (supabase/skrot-v16-proba.sql) ----------
-  // ux-1 (K3): arkusz „Włączyć teraz 3 dni pełnego dostępu?” po pierwszym logowaniu z pełnego ekranu.
-  function trialOffer() {
-    const layer = document.getElementById("layer") || document.body;
-    const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const d = skrot.trialDays || 3;
-    const face = window.ZD_APP?.stasFace?.("hi");
-    const yes = el("button", { type: "button", class: "btn primary uxw-big uxw-lime", onclick: () => { close(); skrot.startTrial(); } }, `Tak, zaczynam ${d} dni`);
-    const scrim = el("div", { class: "scrim uxw-scrim", onclick: (e) => { if (e.target === scrim) close(); } },
-      el("div", { class: "modal uxw-sheet", role: "dialog", "aria-modal": "true", "aria-labelledby": "uxw-offer-h" },
-        face ? el("div", { class: "uxw-face", "aria-hidden": "true" }, face) : null,
-        el("h2", { id: "uxw-offer-h", style: "margin:0;font-family:var(--f-display)", text: `Włączyć teraz ${d} dni pełnego dostępu?` }),
-        el("p", { style: "margin:0", text: `Bez karty i bez płatności. Po ${d} dniach nic się samo nie pobiera.` }),
-        el("div", { class: "uxw-actions" }, yes,
-          el("button", { type: "button", class: "btn ghost uxw-big", onclick: close }, "Później, zostawię na kolokwium"))));
-    layer.append(scrim);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => { const h2 = scrim.querySelector("h2"); h2.setAttribute("tabindex", "-1"); h2.focus({ preventScroll: true }); }, 30);
-    return scrim;
-  }
-  skrot.trialOffer = trialOffer;
   // ux-1 (etap 3): wywołania RPC okresu próbnego z ux-wejscie.js (zgoda na mail przed końcem, SQL v53).
   skrot.rpcProba = (fn, args) => (sb && skrot.state === "in" && /^nauka_proba_/.test(fn) ? sb.rpc(fn, args) : Promise.resolve({ data: null, error: { message: "off" } }));
   // ux-1 (etap 4): tylko funkcje pętli 1 z v54 (spis lekcji, licznik rocznika – ten także dla gościa).
@@ -1525,10 +1433,7 @@
     rocznik: "Ten kierunek jeszcze nie ruszył. Zapisz się na listę, a próba poczeka na Ciebie.",
   };
   skrot.startTrial = async () => {
-    if (skrot.state !== "in") {
-      ls.set("skrot-trial", "1");
-      return skrot.openLogin(`Zaloguj się e-mailem, a ${skrot.trialDays || 3} dni pełnego dostępu włączy się od razu. Bez karty i bez płatności.`);
-    }
+    if (skrot.state !== "in") return skrot.openLogin(null, { proba: true }); // próbę włącza kod wysłany z ekranu „Zacznij 3 dni za darmo”
     if (PG) return info("Podgląd", "W podglądzie okres próbny się nie włącza. Nic nie zostało zapisane.");
     if (skrot.paid && !skrot.trialUntil) return info("Masz już dostęp", "Okres próbny nie jest potrzebny.");
     await zrodloKonta();
@@ -1541,8 +1446,6 @@
       return info("Okres próbny", code ? TRIAL_ERR[code] : noSql ? "Okres próbny ruszy wkrótce." : "Nie udało się włączyć okresu próbnego. Spróbuj za chwilę.");
     }
     skrot.trialUntil = data?.do_kiedy || null;
-    // Po przeładowaniu index.html pokaże powitanie okresu próbnego.
-    ls.set("skrot-welcome", "proba");
     location.reload();
   };
 
@@ -1569,14 +1472,16 @@
     // Bez sesji: tylko ekran logowania (powód i pole na kod, jeśli kod już poszedł).
     // Link promocyjny skrotbm.pl/?proba=1: od razu tryb „3 dni za darmo” (bez sesji) albo start próby (po zalogowaniu).
     const q = new URLSearchParams(location.search);
+    let planZMaila = false;
     // ux-1 (etap 3, K4): link z maila „jutro kończy się próba” (zdawalni.pl/?plan=1) → wybór planu (po zalogowaniu albo od razu).
     if (q.has("plan")) {
       q.delete("plan"); q.delete("pz");
       history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
-      if (skrot.state === "out") ls.set("skrot-buy", "1");
+      if (skrot.state === "out") { ls.set("skrot-buy", "1"); planZMaila = true; }
       else if (skrot.state === "in" && !skrot.paid) { setTimeout(() => skrot.buy(), 400); }
     }
-    if (q.has("proba")) {
+    const chceProbe = q.has("proba");
+    if (chceProbe) {
       q.delete("proba");
       history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
       if (skrot.state === "out" || (skrot.state === "in" && !skrot.paid)) ls.set("skrot-trial", "1");
@@ -1584,14 +1489,14 @@
     if (skrot.state === "out") {
       const params = new URLSearchParams(location.search);
       const p = pending.get();
-      let why = p?.reason || null;
+      let why = p?.reason || (planZMaila ? "Zaloguj się, żeby wybrać plan." : null);
       if (linkError) why = "Ten link już nie działa. Teraz logujesz się kodem: wpisz e-mail, a wyślemy Ci 6-cyfrowy kod.";
       if (params.get("platnosc") === "ok") {
         history.replaceState(null, "", location.pathname);
         ls.set("skrot-after-pay", "1");
         why = "Płatność przyjęta. Zaloguj się adresem e-mail użytym przy zakupie, a dostęp odblokuje się sam.";
       }
-      showLoginPage(why, p && !linkError ? { codeFor: p.email } : {});
+      skrot.openLogin(why, { kod: p && !linkError ? p.email : null, proba: chceProbe && !why });
       return;
     }
     // Zalogowany albo baza nieosiągalna: pokazujemy aplikację.
@@ -1608,19 +1513,9 @@
       return;
     }
     if (skrot.state === "in" && ls.get("skrot-after-pay")) { ls.set("skrot-after-pay", null); ls.set("skrot-buy", null); if (!skrot.paid) await waitForPaid(); else await pwZakup(); return; }
-    if (skrot.state === "in" && ls.get("skrot-trial")) { ls.set("skrot-trial", null); if (!skrot.paid) skrot.startTrial(); return; }
+    // „Zacznij 3 dni za darmo”: po kodzie próba włącza się sama. Kto już jej użył, ląduje bez okna na Dziś (tam widać ceny).
+    if (skrot.state === "in" && ls.get("skrot-trial")) { ls.set("skrot-trial", null); if (skrot.trialCan) { skrot.startTrial(); return; } }
     if (skrot.state === "in" && ls.get("skrot-buy")) { const want = ls.get("skrot-buy"); ls.set("skrot-buy", null); if (!skrot.paid) skrot.buy(CONFIG.plans[want] ? want : undefined); return; }
-    // ux-1 (K3): nowa osoba zalogowana z pełnego ekranu logowania bez klikania „Zacznij 3 dni” nie trafia po cichu do darmowej
-    // wersji: raz na konto w tej przeglądarce pytamy, czy włączyć okres próbny. Kto chciał kupić (skrot-buy), idzie do zakupu (wyżej).
-    if (skrot.state === "in" && ls.get("skrot-z-logowania")) {
-      ls.set("skrot-z-logowania", null);
-      if (!skrot.paid && skrot.trialCan && !ls.get("skrot-proba-zapytano") && !PG) { ls.set("skrot-proba-zapytano", "1"); trialOffer(); return; }
-    }
-    // Pierwsze logowanie kodem: raz proponujemy ustawienie hasła.
-    if (skrot.state === "in" && ls.get("skrot-offer-pass")) {
-      ls.set("skrot-offer-pass", null);
-      if (!skrot.hasPassword && !ls.get("skrot-welcome")) setTimeout(() => { if (!document.querySelector(".scrim, .tour")) skrot.openPassword({ offer: true }); }, 900);
-    }
   }
   // ---------- jedno konto = jedna osoba: urządzenia i jedna aktywna sesja (supabase/skrot-v8-urzadzenia.sql) ----------
   // Stan z bazy: ok | zajete (konto jest teraz otwarte na innym urządzeniu) | limit (3 urządzenia już są) | zablokowane.

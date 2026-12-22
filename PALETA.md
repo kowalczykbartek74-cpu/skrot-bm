@@ -9,7 +9,7 @@ Przełącznik w Ustawieniach → Wygląd: `html[data-green="light"|"dark"]` (dom
 
 | Zmienna | Jasny | Ciemny | Do czego |
 |---|---|---|---|
-| `--h-paper` | `#FFF8EA` | własna ciemna | tło strony: gładki krem, bez kratki i wzorów |
+| `--h-paper` | `#FDF9F0` | własna ciemna | tło strony: gładki, jasny krem, bez kratki i wzorów (od 22.12.2026, „spokojna zieleń”) |
 | `--h-card` | `#FFFFFF` | własna ciemna | karty, okna, toast |
 | `--h-line` | `#D9C7A0` | — | obrysy kart i wszystkie linie (`--line` ma w jasnym tę samą wartość) |
 | `--h-edge` | `#A8905A` | — | dolna krawędź 3D przycisków i kafli |
@@ -31,7 +31,7 @@ Zmienne bazowe sprzed H2 nadal są w `:root` (używają ich motywy ze sklepu i s
 ### Jasny zielony: jedna ciepła paleta (1.12.2026)
 
 W jasnym zielonym motywie zmienne bazowe mają ciepłe wartości (blok „Motyw, spójność” w `wyglad-ux.css`), żeby starsze ekrany (gry, pola, listy, kalendarz) nie miały chłodnych, szarozielonych ramek obok kremowych:
-`--line` = `--h-line`, `--sunk` = #FBF1DC, `--green-50` = #FFFBF2, `--green-100` = `--h-acc-soft`, `--green-200` = #BAE0A3, `--mint-100` = #E7F6DC.
+`--line` = `--h-line`, `--sunk` = #F6EEDD, `--green-50` = #FFFBF2, `--green-100` = `--h-acc-soft`, `--green-200` = #BAE0A3, `--mint-100` = #E7F6DC.
 Tor paska postępu to `--track` (połowa `--h-line` na bieli), widoczny i na bieli, i na kremie. Główny przycisk po najechaniu ciemnieje (jaśniejszy miał z białym tekstem 4,1:1).
 Nowe reguły nie wpisują szarozielonych kolorów na sztywno (`#EDF1EA`, `#DDE7D8`, `#BFCEC5`, `#F4F5F0`); ekran wejścia ma własne zmienne `--lg-paper`, `--lg-soft`, `--lg-track`. Pilnuje tego `docs/gry/test/motyw-spojnosc.mjs`.
 

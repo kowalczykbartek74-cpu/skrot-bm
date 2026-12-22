@@ -37,16 +37,12 @@ for (const konto of ["proba-koniec", "darmowe-bez"]) for (const ld of [true, fal
   await p.close();
 }
 
-// ---------- K2: pigułka „Próba · dzień X z 3 · do …” ----------
+// ---------- K2: jedna linia „Próba: jeszcze N dni · Kup dostęp” (22.12.2026, wcześniej pigułka) ----------
 const DO = "2026-11-19T17:00:00+01:00"; // czwartek 17:00 → start 16.11 17:00
-for (const [time, d, warn] of [["2026-11-17T10:00:00+01:00", 1, false], ["2026-11-18T10:00:00+01:00", 2, false], ["2026-11-19T13:00:00+01:00", 3, true]]) for (const dark of [false, true]) {
-  const p = await open({ konto: "proba", time, dark, ls: { "mock-proba-do": DO, ...(warn ? { [`bm-proba-ost-${time.slice(0, 10)}`]: "1" } : {}) } });
-  const r = await p.evaluate(() => { const e = document.querySelector(".uxw-proba"); if (!e) return null; const r = e.getBoundingClientRect(), t = e.querySelector(".uxw-pasek-t"), cs = getComputedStyle(e);
-    return { txt: e.innerText.replace(/\s+/g, " ").trim(), top: r.top, bottom: r.bottom, h: Math.round(r.height), ih: innerHeight, warn: e.classList.contains("warn"), bg: cs.backgroundColor, col: getComputedStyle(t).color, link: [...e.querySelectorAll("button")].map((x) => ({ t: x.textContent, h: Math.round(x.getBoundingClientRect().height), w: Math.round(x.getBoundingClientRect().width) })) }; });
-  const tag = `dzień ${d}${dark ? " ciemny" : ""}`;
-  ok(`K2 ${tag}: pigułka „Próba · dzień ${d} z 3 · do czw 17:00” w pierwszym ekranie 390×844`, r && r.txt.startsWith(`Próba · dzień ${d} z 3 · do czw 17:00`) && r.top >= 0 && r.bottom <= r.ih, r);
-  ok(`K2 ${tag}: pigułka ≤ 56 px, link „Plany” ≥ 44×44 px`, r && r.h <= 56 && r.link.some((x) => x.t === "Plany" && x.h >= 44 && x.w >= 44), r);
-  ok(`K2 ${tag}: ${warn ? "< 24 h: kolor ostrzeżenia" : "bez koloru ostrzeżenia"}, kontrast AA`, r && r.warn === warn && cr(r.col, r.bg) >= 4.5, r);
+for (const [time, ile] of [["2026-11-17T10:00:00+01:00", "3 dni"], ["2026-11-18T10:00:00+01:00", "2 dni"], ["2026-11-19T13:00:00+01:00", "4 godz."]]) for (const dark of [false, true]) {
+  const p = await open({ konto: "proba", time, dark, ls: { "mock-proba-do": DO, [`bm-proba-ost-${time.slice(0, 10)}`]: "1" } });
+  const r = await p.evaluate(() => { const e = document.querySelector(".uxw-linia"); if (!e) return null; const r = e.getBoundingClientRect(), k = e.querySelector("button"), q = k.getBoundingClientRect(); return { txt: e.innerText.replace(/\s+/g, " ").trim(), top: r.top, bottom: r.bottom, ih: innerHeight, kh: q.height }; });
+  ok(`K2 ${ile}${dark ? " ciemny" : ""}: „Próba: jeszcze ${ile}” i „Kup dostęp” ≥ 44 px w pierwszym ekranie`, r && r.txt.startsWith(`Próba: jeszcze ${ile}`) && /Kup dostęp/.test(r.txt) && r.top >= 0 && r.bottom <= r.ih && r.kh >= 43.5, r);
   await p.close();
 }
 {
@@ -65,13 +61,13 @@ for (const [time, d, warn] of [["2026-11-17T10:00:00+01:00", 1, false], ["2026-1
 }
 for (const [konto, ls] of [["platne", {}], ["darmowe", {}], ["proba-koniec", { "bm-proba-koniec-pokazane": "1" }]]) {
   const p = await open({ konto, ls });
-  ok(`K2 konto ${konto}: bez pigułki próby`, !(await p.locator(".uxw-proba").count()));
+  ok(`K2 konto ${konto}: bez linii próby`, !(await p.locator(".uxw-linia").count()));
   await p.close();
 }
 {
   const p = await open({ konto: "proba", lang: "en", time: "2026-11-18T10:00:00+01:00", ls: { "mock-proba-do": DO } });
-  const t = await p.locator(".uxw-proba").innerText().catch(() => "");
-  ok("K2 EN: „Trial · day 2 of 3 · until Thu 17:00” + „Plans”", /Trial · day 2 of 3 · until Thu 17:00/.test(t.replace(/\s+/g, " ")) && /Plans/.test(t), t);
+  const t = await p.locator(".uxw-linia").innerText().catch(() => "");
+  ok("K2 EN: „Trial: 2 days left” + „Buy access”", /Trial: 2 days left/.test(t.replace(/\s+/g, " ")) && /access/i.test(t), t);
   await p.close();
 }
 
@@ -112,7 +108,7 @@ for (const ld of [true, false]) {
 for (const lang of ["pl", "en"]) {
   const p = await open({ konto: "proba", lang, hash: "/ustawienia/konto", sel: "#main", ls: { "mock-proba-do": DO } });
   const t = await p.evaluate(() => document.querySelector("#main")?.innerText || "");
-  ok(`K4 ${lang}: konto w próbie: „okres próbny, zostały 2 dni”, bez „do końca 2. semestru”`, lang === "pl" ? /student@x\.pl · okres próbny, zostały 2 dni/.test(t) && !/do końca 2\. semestru/.test(t) : /student@x\.pl · free trial, 2 days left/.test(t) && !/until the end of semester 2/i.test(t), t.match(/student@x\.pl[^\n]*/)?.[0]);
+  ok(`K4 ${lang}: konto w próbie: „okres próbny, zostały 3 dni”, bez „do końca 2. semestru”`, lang === "pl" ? /student@x\.pl · okres próbny, zostały 3 dni/.test(t) && !/do końca 2\. semestru/.test(t) : /student@x\.pl · free trial, 3 days left/.test(t) && !/until the end of semester 2/i.test(t), t.match(/student@x\.pl[^\n]*/)?.[0]);
   await p.close();
 }
 {
@@ -146,19 +142,10 @@ for (const [err, re] of [["wykorzystany", /Na tym koncie okres próbny już był
 for (const lang of ["pl", "en"]) {
   const p = await page(b, { konto: "brak", lang, ls: { "bm-group": "", "skrot-roczniki-status": JSON.stringify({ "wefiz-zarz-1-st-2026": "oczekujacy", "wefiz-fir-1-st-2026": "platny" }) } });
   await p.goto(BASE + "index.html"); await p.waitForTimeout(2500);
-  const r = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll(".lk-card[data-k]")].map((c) => [c.dataset.k, { tag: c.querySelector(".lk-tag")?.textContent, small: c.querySelector(".lk-txt small")?.textContent, tagVis: !!c.querySelector(".lk-tag")?.offsetParent }])));
-  const z = r["wefiz-zarz-1-st-2026"], bm = r["wefiz-bm-1-st-2026"];
-  ok(`K6 ${lang}: kierunek oczekujący ma widoczny tag „${lang === "pl" ? "Wkrótce" : "Coming soon"}” i opis`, z && z.tagVis && (lang === "pl" ? z.tag === "Wkrótce" && /Lekcje w przygotowaniu · zapisz się na start/.test(z.small) : /Coming soon/.test(z.tag) && /Lessons in progress · join the launch list/.test(z.small)), z);
-  ok(`K6 ${lang}: BM (platny) bez tagu „Wkrótce”`, bm && !/Wkrótce|Coming soon/.test(bm.tag || ""), bm);
-  const kol = await p.evaluate(() => [...document.querySelectorAll(".lk-card[data-k]")].map((c) => c.classList.contains("gotowe") ? "g" : "w").join(""));
-  ok(`K6 ${lang}: kierunki gotowe na górze listy, przed „Wkrótce”`, /^g+w+$/.test(kol), kol);
-  if (lang === "pl") {
-    await p.evaluate(() => document.querySelectorAll("details.lg-konto, details.lk-inne").forEach((d) => { d.open = true; })); await p.click('.lk-card[data-k="wefiz-zarz-1-st-2026"]'); await p.waitForTimeout(600);
-    const w = await p.evaluate(() => ({ h2: document.querySelector("#lgKierunek h2")?.textContent, txt: document.querySelector("#lgKierunek")?.innerText }));
-    ok("K6: klik w kierunek oczekujący → lista oczekujących z tym kierunkiem", /jeszcze nie ruszył|jeszcze nie ma/.test(w.h2 || "") && /Zarządzanie/.test(w.txt || ""), w);
-    const sel = await p.evaluate(() => { const s = document.querySelector("#lk-kier"); return s && { v: s.value, t: s.options[s.selectedIndex]?.textContent }; });
-    ok("K6: na liście oczekujących kliknięty kierunek jest już zaznaczony w polu „Kierunek”", sel && sel.v === "wefiz-zarz-1-st" && /Zarządzanie/.test(sel.t), sel);
-  }
+  await p.click("#weInny");
+  const k = await p.locator("dialog [data-k]").evaluateAll((x) => x.map((y) => y.dataset.k));
+  ok(`K6 ${lang}: w „Inny kierunek” do wyboru tylko gotowe, oczekujący nie`, k.includes("wefiz-fir-1-st-2026") && !k.includes("wefiz-zarz-1-st-2026"), k);
+  ok(`K6 ${lang}: dla reszty jest zapis na jeden mail`, (await p.locator("dialog form #we-mail2").count()) === 1);
   ok(`K6 ${lang}: konsola bez błędów`, !p.errors.length, p.errors);
   await p.close();
 }

@@ -114,7 +114,7 @@ for (const [kal, re, name] of [[{ s: [16, 12], g: [10, 3] }, /Gdy mówisz „Pew
     const txt = await p.locator(".kal-card").innerText().catch(() => "");
     if (lang === "pl") ok(`C: karta „Pewny” ${name} (${w})`, re.test(txt), txt);
     else ok(`C: karta po angielsku (${w})`, /When you say “Sure”, you are right in 75% of answers/.test(txt) && !/[ąćęłńóśźż]/i.test(txt), txt);
-    if (name === "od 20") { await p.locator(".kal-card").scrollIntoViewIfNeeded(); await shot(p, `e9-profil-${lang}-${w}`); }
+    if (name === "od 20") { await p.locator(".kal-card").evaluate((e) => e.scrollIntoView()); await shot(p, `e9-profil-${lang}-${w}`); }
     ok(`C: bez błędów JS (${lang} ${w})`, !p.errors.length, p.errors);
     await p.context().close();
   }

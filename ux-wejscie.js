@@ -142,13 +142,9 @@
     if (st === "proba") {
       const p = proba(); if (!p) return null;
       if (p.ost && !ostZaplanowane) { ostZaplanowane = true; setTimeout(() => { if (!document.querySelector("#layer .scrim, .tour")) ostatnieGodziny(); else ostZaplanowane = false; }, 1200); }
-      return el("section", { class: "uxw-pasek uxw-proba" + (p.ost ? " warn" : ""), "aria-label": "Okres próbny" },
-        ico("ux1-clock", 20),
-        // Tekst w częściach (data i godzina razem), więc EN składamy tu, a nie słownikiem (pary PL→EN i tak są w i18n-en.js).
-        el("span", { class: "uxw-pasek-t", "data-noi18n": "" }, el("span", { text: EN() ? `Trial · day ${p.dzien} of ${p.n} · ` : `Próba · dzień ${p.dzien} z ${p.n} · ` }),
-          el("span", { class: "uxw-nowrap", text: EN() ? `until ${p.wd} ${p.czas}` : `do ${p.wd} ${p.czas}` }),
-          p.ost ? el("span", { class: "uxw-nowrap" }, el("span", { text: " · " }), el("b", { text: EN() ? `${p.godz} h left` : `zostało ${p.godz} godz.` })) : null),
-        el("button", { type: "button", class: "uxw-pasek-link", onclick: () => (p.ost ? ostatnieGodziny(true) : sk.buy?.()) }, "Plany"));
+      const n = Math.max(1, p.n - p.dzien + 1);
+      return el("p", { class: "uxw-linia" }, el("span", { text: p.ost ? (EN() ? `Trial: ${p.godz} h left` : `Próba: jeszcze ${p.godz} godz.`) : EN() ? `Trial: ${n} ${n === 1 ? "day" : "days"} left` : `Próba: jeszcze ${n} ${n === 1 ? "dzień" : "dni"}` }),
+        el("button", { type: "button", class: "link", onclick: () => sk.buy?.() }, "Kup dostęp"));
     }
     if (st === "darmowe" && SK().rocznikStatus && SK().rocznikStatus(window.SKROT_ROCZNIK?.id) !== "platny") return null;
     if (st === "po-probie") { const k = bonusKarta(); if (k) return k; }
@@ -165,7 +161,7 @@
   // ---------- powitanie próby: zgoda na jeden mail dzień przed końcem (SQL v53, domyślnie wyłączona) ----------
   function przelacznikPrzypomnienia() {
     const sk = SK();
-    const inp = el("input", { type: "checkbox", role: "switch", class: "uxw-sw-in" });
+    const inp = el("input", { type: "checkbox", role: "switch", class: "uxw-sw-in", checked: ls.get("bm-przyp-proba") === "1" });
     const msg = el("p", { class: "uxw-przyp-msg", role: "status", hidden: true });
     inp.addEventListener("change", async () => {
       const chce = inp.checked; inp.disabled = true;
@@ -173,7 +169,7 @@
       try { const { data, error } = await (sk.rpcProba?.("nauka_proba_przypomnij", { p: chce, p_jezyk: EN() ? "en" : "pl" }) || Promise.resolve({ error: 1 })); ok = !error && data?.ok !== false; } catch { ok = false; }
       inp.disabled = false;
       if (!ok) { inp.checked = !chce; msg.textContent = "Nie udało się zapisać. Spróbuj za chwilę."; }
-      else msg.textContent = chce ? "Przypomnimy jednym mailem dzień przed końcem." : "Bez przypomnienia. Koniec próby zobaczysz na ekranie Dziś.";
+      else { ls.set("bm-przyp-proba", chce ? "1" : null); msg.textContent = chce ? "Przypomnimy jednym mailem dzień przed końcem." : "Bez przypomnienia. Koniec próby zobaczysz na ekranie Dziś."; }
       msg.hidden = false;
     });
     return el("div", { class: "uxw-przyp-box" },
@@ -184,6 +180,7 @@
   // ---------- jednorazowy ekran „Twoje 3 dni minęły” (tryStart w index.html, raz: bm-proba-koniec-pokazane) ----------
   function najblizszyTermin() {
     const app = A();
+    const d = app.dtNajblizsze?.(); if (d) return d; // ta sama data co na Dziś
     let t = null; try { t = (app.termItems?.() || []).filter((x) => !x.done && x.n != null && x.n >= 0 && ["kolokwium", "egzamin"].includes(x.kind)).sort((a, b) => a.n - b.n)[0] || null; } catch { t = null; }
     if (!t) return null;
     const subj = (app.subjects?.() || []).find((x) => x.id === t.sid);
@@ -194,7 +191,7 @@
     const koniec = Date.parse(ls.get("skrot-proba-do") || ""), od = koniec - n * 864e5;
     const pp = postep(od > 0 ? od : 0, koniec > 0 ? koniec : Infinity), t = najblizszyTermin();
     const kiedy = t ? (t.n === 0 ? "dziś" : t.n === 1 ? "jutro" : `za ${t.n} dni`) : "";
-    const termin = t ? `${t.kind === "egzamin" ? "Egzamin" : "Kolokwium"} · ${t.nazwa} · ${kiedy}` : null;
+    const termin = t ? `${t.co || (t.kind === "egzamin" ? "Egzamin" : "Kolokwium")} · ${t.nazwa} · ${kiedy}` : null;
     const [karty, kup] = planKarty(null);
     const box = okno("uxw-koniec", `Twoje ${n} dni minęły`, (zamknij) => {
       kup.addEventListener("click", zamknij, { once: true });
@@ -224,7 +221,7 @@
       btn.disabled = true;
       const { data, error } = await sk.rpcUx("nauka_proba_bonus", {});
       if (error || !data?.ok) { btn.disabled = false; A().toast?.("Nie udało się włączyć 2 dni. Spróbuj za chwilę."); return; }
-      ls.set("skrot-welcome", "proba"); location.reload(); } }, "Włącz 2 dni za darmo");
+      location.reload(); } }, "Włącz 2 dni za darmo");
     return el("section", { class: "uxw-bonus", "aria-label": "Dodatkowe 2 dni" },
       el("p", { class: "uxw-bonus-t" }, ico("ux1-clock", 20), el("b", { text: `${bonus.type === "egzamin" ? "Egzamin" : "Kolokwium"} · ${nazwa} · ${kiedy}` })),
       el("p", { class: "uxw-bonus-p", text: "Masz jeszcze jedne 2 dni pełnego dostępu, żeby się przygotować." }), btn);
@@ -242,17 +239,6 @@
         el("button", { type: "button", class: "btn primary uxw-big", onclick: () => { zamknij(); rok(); } }, "Przejdź na 199 zł"),
         el("button", { type: "button", class: "btn uxw-big", onclick: () => { zamknij(); portal(); } }, "Otwórz portal płatności (karta, faktury, anulowanie)"),
         el("button", { type: "button", class: "btn ghost uxw-big", onclick: zamknij }, "Zamknij"))]);
-  }
-
-  // ---------- etap 4: ekran logowania – „N osób z {kierunek} uczyło się tu w tym tygodniu” (tylko od 15; SQL v54) ----------
-  function licznik() {
-    const p = document.querySelector("#login .lg-licznik"), R = window.SKROT_ROCZNIK, sk = SK();
-    if (!p || !R || !sk.rpcUx || !document.documentElement.classList.contains("needlogin")) return;
-    sk.rpcUx("nauka_rocznik_licznik", { p_rocznik: R.id }).then(({ data }) => {
-      if (!(data >= 15)) return;
-      const nazwa = EN() ? R.kierunek.en || R.kierunek.pl : R.kierunek.pl;
-      p.textContent = `${data} osób z ${nazwa} uczyło się tu w tym tygodniu`; p.hidden = false;
-    }, () => {});
   }
 
   // ---------- przycisk zakupu zależny od stanu konta (umowa z pętlą 2) ----------
@@ -298,9 +284,8 @@
         el("button", { type: "button", class: "btn ghost uxw-big", onclick: zamknij }, "Zamknij"))]);
   }
 
-  window.ZD_WEJSCIE = Object.assign(window.ZD_WEJSCIE || {}, { pasekProby, przyciskZakupu, stan, kupNaDzis, bladProby, ostatnieGodziny, planKarty, postep, proba, przelacznikPrzypomnienia, koniecProby, porownaniePlanow, licznik });
+  window.ZD_WEJSCIE = Object.assign(window.ZD_WEJSCIE || {}, { pasekProby, przyciskZakupu, stan, kupNaDzis, bladProby, ostatnieGodziny, planKarty, postep, proba, przelacznikPrzypomnienia, koniecProby, porownaniePlanow });
   // Aplikacja mogła narysować ekran, zanim ten plik się wczytał (ładuje się na końcu strony): wtedy rysujemy ją jeszcze raz,
   // żeby pigułka próby i przyciski zakupu z tej pętli zastąpiły zapasowe.
   try { if (window.ZD_APP?.render && window.ZD_APP.S?.ready) window.ZD_APP.render(); } catch {}
-  setTimeout(licznik, 300);
 })();

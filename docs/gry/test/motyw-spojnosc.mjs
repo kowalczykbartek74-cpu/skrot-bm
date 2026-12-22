@@ -5,7 +5,7 @@ import { chromium, page, BASE } from "./lib.mjs";
 import { docs as D0, UID, A, M, Z, tester } from "./h2-lib.mjs";
 const { ok, end } = tester();
 const docs = { ...D0, deadlines: { kl: { title: "Kolokwium z logistyki", subjectId: M, type: "kolokwium", part: "CW", date: "2026-11-14", createdAt: 1 } } };
-const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { pref: { subj: [A, M, Z], hard: A, tryb: "auto" } } }), "bm-start-flag": "1", "bm-ld-flag": "1" };
+const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { pref: { subj: [A, M, Z], hard: A, tryb: "auto", dzis: A } } }), "bm-start-flag": "1", "bm-ld-flag": "1" };
 const b = await chromium.launch();
 const open = async (o = {}) => { const p = await page(b, { konto: "platne", w: o.w || 390, h: 844, ls: LS, ctx: o.dark ? { colorScheme: "dark" } : {} });
   await p.clock.setFixedTime(new Date("2026-11-06T17:00:00+01:00")); await p.goto(BASE + "index.html#" + (o.hash || "/")); await p.waitForTimeout(3000); return p; };
@@ -38,17 +38,18 @@ for (const [n, h] of [["Dziś", "/"], ["Przedmioty", "/materials"], ["przedmiot"
 // stały pastel i te same inicjały przedmiotu na każdym ekranie
 const pc = {};
 await go(p, "/materials"); pc.kafel = await p.locator("#subj-grid > .nb", { hasText: "Analiza matematyczna" }).first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), e.querySelector(".nb-ini")?.textContent]);
-await go(p, "/wybor"); pc.wybor = await p.locator(".st-opt", { hasText: "Analiza matematyczna" }).first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), e.querySelector(".st-av")?.textContent]);
-await go(p, "/"); pc.dzis = await p.locator(".st-mem.hard").first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), e.querySelector(".st-av")?.textContent, getComputedStyle(e.querySelector(".st-av")).backgroundColor, getComputedStyle(e.querySelector(".st-av")).color]);
+const plakietka = (e) => { const av = e.querySelector(".dt-av"), c = getComputedStyle(av); return [getComputedStyle(av).getPropertyValue("--pc").trim(), av.textContent, c.backgroundColor, c.color]; };
+await go(p, "/"); pc.dzis = await p.locator(".dt-przed").evaluate(plakietka);
+await p.click('.dt-przed [aria-label="Zmień przedmiot"]'); pc.wybor = await p.locator("#layer .dt-row", { hasText: "Analiza matematyczna" }).evaluate(plakietka); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 await go(p, "/subject/" + A); pc.okladka = await p.locator("section.cover").first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), getComputedStyle(e.querySelector(".pat")).backgroundColor, getComputedStyle(e.querySelector(".pat")).backgroundImage]);
 ok("przedmiot ma ten sam pastel na kaflu, w wyborze, na Dziś i na okładce", !!pc.kafel[0] && pc.kafel[0] === pc.wybor[0] && pc.wybor[0] === pc.dzis[0] && pc.dzis[0] === pc.okladka[0], pc);
 ok("te same inicjały na kaflu, w wyborze i na Dziś", pc.kafel[1] === pc.wybor[1] && pc.wybor[1] === pc.dzis[1], pc);
 ok("kółko przedmiotu na Dziś: ciemne litery na pastelu ≥ 7:1, okładka bez wzoru", cr(pc.dzis[3], pc.dzis[2]) >= 7 && pc.okladka[2] === "none", pc);
 // główny przycisk po najechaniu ciemnieje
 await go(p, "/");
-const hov = await p.evaluate(() => { const bt = document.querySelector(".st-path .st-go"); const przed = getComputedStyle(bt).backgroundColor; return { przed, kolor: getComputedStyle(bt).color }; });
-await p.locator(".st-path .st-go").hover(); await p.waitForTimeout(350);
-hov.po = await p.locator(".st-path .st-go").evaluate((e) => getComputedStyle(e).backgroundColor);
+const hov = await p.evaluate(() => { const bt = document.querySelector(".dt-start"); const przed = getComputedStyle(bt).backgroundColor; return { przed, kolor: getComputedStyle(bt).color }; });
+await p.locator(".dt-start").hover(); await p.waitForTimeout(350);
+hov.po = await p.locator(".dt-start").evaluate((e) => getComputedStyle(e).backgroundColor);
 ok("główny przycisk po najechaniu jest ciemniejszy, biały tekst ≥ 4,5:1", lum(hov.po) < lum(hov.przed) && cr("rgb(255,255,255)", hov.po) >= 4.5, hov);
 // ---- poprawki 2.12: objaśnienie ekranu pod „?” przy tytule (bez akapitu wstępu), Profil bez karty w karcie, 10 pasteli ----
 const POMOC = [["Kalendarz", "/calendar", "Jak działa Kalendarz"], ["Słowniczek", "/glossary", "Jak działa Słowniczek"], ["Staś", "/stas", "Jak działa Stażysta Staś"], ["Po zajęciach", "/po", "Jak działa 5 minut po zajęciach"],

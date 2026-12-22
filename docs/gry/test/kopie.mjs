@@ -85,6 +85,8 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll(".toast")].
   await p.context().close();
 }
 
+// Od UX-3 odpowiedź idzie dopiero po „Sprawdź” (albo „Pewny” przy pytaniu o pewność).
+const sprawdz = (p) => p.locator(".lp-bottom button:not([hidden])").filter({ hasText: /^(Sprawdź|Pewn)/ }).first().click();
 // ---------- C: odpowiedź w quizie bez sieci ----------
 {
   const p = await page(b, { konto: "platne", ls: { "mock-docs": JSON.stringify(DOCS) } });
@@ -92,7 +94,7 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll(".toast")].
   await p.getByRole("button", { name: /Quiz/ }).first().click();
   await p.getByRole("button", { name: /Zaczynamy/ }).click(); await p.waitForTimeout(700);
   await p.context().setOffline(true);
-  await p.locator(".lp-opts .opt").first().click(); await p.waitForTimeout(800);
+  await p.locator(".lp-opts .opt").first().click(); await sprawdz(p); await p.waitForTimeout(800);
   const t = await toasts(p), q = await p.evaluate(() => JSON.parse(localStorage.getItem("skrot:kopia:zapisy") || "[]"));
   ok("C: bez sieci: „Nie zapisało się, spróbuję jeszcze raz”, odpowiedź w kolejce", /Nie zapisało się, spróbuję jeszcze raz/.test(t) && q.length === 1 && q[0].fn === "nauka_rp_odpowiedz", { t, q });
   ok("C: quiz działa dalej (bez białego ekranu)", (await p.locator(".lp-opts .opt").count()) > 0 && !p.errors.length, p.errors);
@@ -111,7 +113,7 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll(".toast")].
   await p.goto(BASE + "index.html#/material/o1"); await p.waitForTimeout(2000);
   await p.getByRole("button", { name: /Quiz/ }).first().click();
   await p.getByRole("button", { name: /Zaczynamy/ }).click(); await p.waitForTimeout(700);
-  await p.locator(".lp-opts .opt").first().click(); await p.waitForTimeout(500);
+  await p.locator(".lp-opts .opt").first().click(); await sprawdz(p); await p.waitForTimeout(500);
   const zg = p.locator("button:has-text('Zgłoś błąd')").first();
   if (await zg.count()) {
     await zg.click(); await p.waitForTimeout(300);

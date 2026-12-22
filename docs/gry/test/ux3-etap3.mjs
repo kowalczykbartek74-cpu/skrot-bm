@@ -127,11 +127,11 @@ for (const v of [{ n: "abcd", docs: undefined }, { n: "luka", docs: docsBold }])
   await p.locator(".lp-bottom .lp-cta").filter({ hasText: "Pokaż odpowiedź" }).click(); await p.waitForTimeout(300);
   const bar = await lowBar(p);
   await shot(p, "360-recall-samoocena");
-  ok("K4 recall: „Nie wiedziałem / Wiedziałem” w dolnym pasku (top > 0,75 × wysokość), nie w karcie", bar.filter((x) => /wiedziałem/i.test(x.t)).length === 2 && bar.filter((x) => /wiedziałem/i.test(x.t)).every((x) => x.top > x.vh * 0.75 && x.h >= 44) && (await p.locator(".lp-card .lp-row button").count()) === 0, bar);
+  ok("K4 recall: „Nie wiem / Wiem” w dolnym pasku (top > 0,75 × wysokość), nie w karcie", bar.filter((x) => /^(Nie wiem|Wiem)$/.test(x.t)).length === 2 && bar.filter((x) => /^(Nie wiem|Wiem)$/.test(x.t)).every((x) => x.top > x.vh * 0.75 && x.h >= 44) && (await p.locator(".lp-card .lp-row button").count()) === 0, bar);
   const x0 = (await cur(p)).xp;
-  await p.locator(".lp-bottom button").filter({ hasText: /^Wiedziałem$/ }).click(); await p.waitForTimeout(500);
+  await p.locator(".lp-bottom button").filter({ hasText: /^Wiem$/ }).click(); await p.waitForTimeout(500);
   const x1 = await p.evaluate(() => window.ZD_APP.LP.st.xp);
-  ok("K5 „Wiedziałem” bez XP za samą samoocenę", x1 === x0, { x0, x1 });
+  ok("K5 „Wiem” bez XP za samą samoocenę", x1 === x0, { x0, x1 });
   ok("bez błędów (samoocena)", p.errors.length === 0, p.errors);
   await p.close();
 }

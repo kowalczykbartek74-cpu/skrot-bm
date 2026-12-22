@@ -108,7 +108,8 @@ for (const w of [375, 1280]) {
 
 // ---- motywy: wygląd H (pełna karta w kolorze motywu, tekst czytelny), kafelek z tym samym tłem co kafelek przedmiotu ----
 const THEMES = ["", "meadow", "lilia", "sea", "bow", "pink", "noc", "riwiera", "klub"];
-for (const th of THEMES) for (const dark of [false, true]) for (const w of [375, 1280]) {
+// 36 kombinacji trwa ponad 7 minut: CZESC=0|1|2 sprawdza co trzeci motyw (bez zmiennej wszystkie).
+await Promise.all((process.env.CZESC ? [+process.env.CZESC] : [0, 1, 2]).map(async (k) => { for (const th of THEMES.filter((_, i) => i % 3 === k)) for (const dark of [false, true]) for (const w of [375, 1280]) {
   const name = `${th || "domyslny"}-${dark ? "ciemny" : "jasny"}-${w}`;
   const on = await open({ theme: th || undefined, dark, w, h: w > 600 ? 900 : 812 });
   await shot(on, "ld4-" + name);
@@ -124,7 +125,7 @@ for (const th of THEMES) for (const dark of [false, true]) for (const w of [375,
   ok(`${name}: karta H w kolorze motywu (kontrast ≥ 4.5), kafelek ma tło kafelka przedmiotu albo akcent rodzaju`, !/rgba\(0, 0, 0, 0\)/.test(hb) && heroOn !== heroOff && cr >= 4.5 && (tileOn.split("|")[0] === nb.split("|")[0] || /rgb/.test(tileOn.split("|")[0])), { heroOn, heroOff, cr: cr.toFixed(2), tileOn, nb });
   ok(`${name}: bez błędów`, on.errors.length === 0, on.errors);
   await on.close();
-}
+} }));
 
 // ---- EN ----
 for (const w of [375, 1280]) {

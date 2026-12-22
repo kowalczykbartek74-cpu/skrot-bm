@@ -111,12 +111,15 @@
   // ---------- karty teorii: dokument materialSimple/<id lekcji>~karty (format „zdawalni-karty-teorii” v1) ----------
   // Treść jest płatna, więc mieszka w prywatnym zdawalni-tresci (karty-teorii/) i w bazie, nigdy w tym repo.
   const KC = () => (A().S.karty ||= {});
+  const CZEKA = new Map(); // id lekcji → obietnica: karty wczytane (albo ich nie ma)
   function kartyWant(id) {
     const K = KC(), db = A().S.db; if (id in K || !db) return;
     K[id] = "loading";
-    db.doc("materialSimple/" + id + "~karty").get().then((snap) => { K[id] = snap.exists ? snap.data() : null; }).catch(() => { K[id] = null; })
-      .then(() => { const v = A().S.route.view; if (v === "material" || v === "subject") A().render(); });
+    CZEKA.set(id, db.doc("materialSimple/" + id + "~karty").get().then((snap) => { K[id] = snap.exists ? snap.data() : null; }).catch(() => { K[id] = null; })
+      .then(() => { const v = A().S.route.view; if (!A().LP?.open && ["material", "subject", "home"].includes(v)) A().render(); }));
   }
+  const gotowe = (id) => { kartyWant(id); return CZEKA.get(id) || Promise.resolve(); };
+  const wczytane = (id) => { const d = KC()[id]; return d !== undefined && d !== "loading"; };
   const karty = (id) => { const d = KC()[id]; return d && typeof d === "object" && d.format === "zdawalni-karty-teorii" ? d : null; };
   const maKarty = (l) => !!l?.karty || !!karty(l?.id);
 
@@ -593,13 +596,7 @@
   }
 
   // ---------- renderer karty „tk” w odtwarzaczu lekcji (LPR.tk) ----------
-  function przelacznik(ctx) {
-    const b = (l, t) => h("button", { type: "button", "aria-pressed": String(lang() === l), lang: l, onclick: () => { if (lang() !== l) { setLang(l); ctx.setRev(ctx.rev, { lang: 1 }); } } }, t);
-    return h("div", { class: "pp-lang", role: "group", "aria-label": "Język karty" }, b("en", "EN"), b("pl", "PL"));
-  }
-  function glowa(card, ctx) {
-    return h("div", { class: "pp-khead" }, h("span", { class: "pp-kico" }, ico(card.d.ico || "bulb")), h("h2", { lang: lang() }, L(card.d.t)), tylkoPL ? null : przelacznik(ctx));
-  }
+  const glowa = (card) => h("h2", { class: "pp-kh", lang: lang() }, L(card.d.t));
   const ETYK = { anim: { en: "Move point Q", pl: "Przesuwaj punkt Q" }, punkt: { en: "Move the point", pl: "Przesuwaj punkt" }, ciag: { en: "Number of terms n", pl: "Liczba wyrazów n" },
     granica: { en: "Bring x closer to x₀", pl: "Zbliżaj x do x₀" }, asymptota: { en: "Move the point", pl: "Przesuwaj punkt" }, pole: { en: "Number of rectangles", pl: "Liczba prostokątów" },
     poleDo: { en: "Upper limit", pl: "Górna granica" }, rodzina: { en: "Constant C", pl: "Stała C" }, przekroj: { en: "Value of y", pl: "Wartość y" },
@@ -650,7 +647,7 @@
       h("tbody", {}, h("tr", {}, h("th", { scope: "row", text: L(d.tabela.nazwa || { en: "secant slope", pl: "nachylenie" }) }), L(d.tabela.w).map((x) => h("td", { text: x }))))) : null;
     return {
       el: [d.zad ? h("p", { class: "pp-zad" }, ...txt(L(d.zad), ctx)) : null,
-        ...(d.g ? wykresKroki(d.g, r, d.hs || []) : []),
+        d.g ? h("div", { class: "pp-fig" }, wykresKroki(d.g, r, d.hs || [])) : null,
         r ? h("ol", { class: "lp-steps pp-kroki" }, d.kroki.slice(0, r).map((s, i) => h("li", { class: i === ctx.fx.newStep ? "lp-new" : null }, h("span", {}, ...txt(L(s), ctx))))) : null,
         all ? h("div", { class: "lp-ans lp-new pp-wynik" }, ...txt(L(d.wynik), ctx)) : null, tab],
       cta: all ? null : { label: r === 0 ? L({ en: "Show the first step", pl: "Pokaż pierwszy krok" }) : r === n - 1 ? L({ en: "Last step and the result", pl: "Ostatni krok i wynik" }) : L({ en: `Next step (${r + 1}/${n})`, pl: `Następny krok (${r + 1}/${n})` }),
@@ -658,19 +655,19 @@
     };
   }
   function tk(card, ctx) {
-    const d = card.d, head = glowa(card, ctx);
-    if (d.k === "jak") return { el: [head, h("p", { class: "lp-big pp-p" }, ...txt(L(d.p), ctx)), ...(d.g ? wykresSterowany(d.g, ctx) : [])] };
+    const d = card.d, head = glowa(card), fig = (x) => h("div", { class: "pp-fig" }, x);
+    if (d.k === "jak") return { el: [head, h("p", { class: "lp-big pp-p" }, ...txt(L(d.p), ctx)), d.g ? fig(wykresSterowany(d.g, ctx)) : null] };
     if (d.k === "ex") { const x = kartaEx(card, ctx); return { el: [head, ...x.el], cta: x.cta }; }
     if (d.k === "poco") return { el: [head, h("ul", { class: "pp-uzycia" }, d.lista.map((it) => h("li", {}, h("span", { class: "pp-uico" }, ico(it.ico)), h("span", {}, ...txt(L(it), ctx))))), h("p", { class: "pp-p" }, ...txt(L(d.p), ctx))] };
     if (d.k === "def") {
-      return { el: [head, d.regula ? h("p", { class: "pp-regula" }, d.regula.map((r) => h("span", { class: r.kl ? "pp-r-" + r.kl : null, text: L(r) + " " }))) : h("div", { class: "pp-wzor" }, d.wzor), ...(d.g ? wykresStaly(d.g, ctx) : []),
+      return { el: [head, d.regula ? h("p", { class: "pp-regula" }, d.regula.map((r) => h("span", { class: r.kl ? "pp-r-" + r.kl : null, text: L(r) + " " }))) : h("div", { class: "pp-wzor" }, d.wzor), d.g ? fig(wykresStaly(d.g, ctx)) : null,
         h("ul", { class: "pp-leg" }, d.legenda.map((it) => h("li", { class: "pp-leg-" + it.kl }, h("i", { "aria-hidden": "true" }), h("span", {}, ...txt(L(it), ctx))))),
         h("h3", { class: "pp-why", text: L({ en: "Why like this?", pl: "Dlaczego tak?" }) }), h("p", { class: "pp-p" }, ...txt(L(d.dlaczego), ctx))] };
     }
     if (d.k === "zap") return { el: [head, h("ul", { class: "pp-zap" }, d.lista.map((it) => h("li", {}, ico("check"), h("span", {}, ...txt(L(it), ctx))))),
       d.blad ? h("p", { class: "pp-blad" }, ico("warn"), h("span", {}, ...txt(L(d.blad), ctx))) : null,
-      h("p", { class: "pp-zapisane" }, ico("book"), L({ en: "Saved in your Ściąga (cheat sheet)", pl: "Zapisane w Twojej Ściądze" }))] };
-    return { el: [head, h("p", { class: "lp-big pp-p" }, ...txt(L(d.p), ctx)), ...(d.g ? wykresStaly(d.g, ctx) : [])] };
+      h("p", { class: "pp-zapisane" }, ico("book"), L({ en: "Saved in your cheat sheet", pl: "Zapisane w Twojej Ściądze" }))] };
+    return { el: [head, h("p", { class: "lp-big pp-p" }, ...txt(L(d.p), ctx)), d.g ? fig(wykresStaly(d.g, ctx)) : null] };
   }
 
   // ---------- talia lekcji: najpierw teoria, bez rozgrzewki i zagadki przed nią ----------
@@ -707,11 +704,30 @@
     });
     return { sig: "pp1:" + base.sig + ":" + (K ? JSON.stringify(K).length : 0), bites, parts: bites.length, simple: base.simple };
   }
+  // Ta sama talia do liczenia czasu i postępu (Dziś, listy lekcji): składana raz na treść, karty i język.
+  const PAM = new Map();
+  function taliaPam(m, c) {
+    const K = karty(m.id), j = lang(), x = PAM.get(m.id);
+    if (x && x.c === c && x.K === K && x.j === j) return x.d;
+    const d = talia(m, c); PAM.set(m.id, { c, K, j, d }); return d;
+  }
+  // Minuty do końca wymaganych części i czy lekcja jest zaczęta.
+  function postep(m, c) {
+    const d = taliaPam(m, c), st = stan(m, d), suma = (xs) => xs.reduce((a, b) => a + (b.min || 0), 0), req = d.bites.filter((b) => !b.optional);
+    const zostalo = suma(req.filter((b) => !st?.done?.[b.id]));
+    return { zaczeta: !!st && !st.finished && zostalo > 0 && (Object.keys(st.done || {}).length > 0 || Object.keys(st.ans || {}).length > 0), zostalo: zostalo || suma(req) };
+  }
   function stan(m, deck) { try { const s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); return s && s.sig === deck.sig ? s : null; } catch { return null; } }
+  const DOL = { "Dalej": "Next", "Sprawdź": "Check", "Rozumiem": "Got it", "Nie rozumiem": "I don’t get it", "Ściąga": "Cheat sheet" };
   function otworz(m, c, bi) {
     const base = P().lpLessonSource(m, c);
-    const ok = P().playerOpen({ ...base, stateKey: STATE_K(m.id), build: () => talia(m, c),
-      decorTop: (el) => el.head.append(h("button", { type: "button", class: "lp-chip pp-scbtn", "aria-label": "Ściąga", title: "Ściąga: pojęcia i wzory", onclick: () => sciagaLekcji(m, c) }, ico("book"), h("span", { text: "Ściąga" }))) }, bi);
+    // Jeden link języka w nagłówku: karty teorii i pytania do nich po angielsku albo po polsku (dalsze części są tylko po angielsku).
+    const LP = A().LP, jez = h("button", { type: "button", class: "link pp-jez", hidden: true, onclick: () => { setLang(lang() === "pl" ? "en" : "pl"); LP.deck = talia(m, c); P().lpRefresh(); } });
+    const ok = P().playerOpen({ ...base, prosto: true, stateKey: STATE_K(m.id), build: () => talia(m, c), sciaga: () => sciagaLekcji(m, c),
+      decorTop: (el) => el.head.append(jez),
+      onShow: () => { jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
+        // Karta po angielsku ma też angielskie przyciski na dole (na polskiej stronie; angielską tłumaczy i18n.js).
+        if (!jez.hidden && !pl) for (const b of [LP.el.cta, LP.el.help]) if (DOL[b.textContent]) b.textContent = DOL[b.textContent]; } }, bi);
     return ok;
   }
 
@@ -1024,6 +1040,6 @@
   // ---------- rejestracja karty „tk” w odtwarzaczu ----------
   function rejestruj() { const R = P().LPR; if (R && !R.tk) R.tk = tk; return !!R; }
   if (!rejestruj() && typeof addEventListener === "function") addEventListener("DOMContentLoaded", rejestruj);
-  window.ZD_PROSTO = { on, przedmiot, lekcja, otworz, talia, wzor, waliduj, schemat, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
-  try { const Z = window.ZD_APP; if (Z?.render && on(Z.S?.route?.sid || Z.S?.route?.id)) Z.render(); } catch {}
+  window.ZD_PROSTO = { on, przedmiot, lekcja, otworz, talia, taliaPam, postep, gotowe, wczytane, krotko, wzor, waliduj, schemat, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
+  try { const Z = window.ZD_APP; if (Z?.render && (Z.S?.route?.view === "home" || on(Z.S?.route?.sid || Z.S?.route?.id))) Z.render(); } catch {}
 })();

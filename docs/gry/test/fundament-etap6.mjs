@@ -11,15 +11,15 @@ async function otworz({ konto = "platne", rocznik = null, hash = "#/home", lang 
   await p.goto(BASE + "index.html" + hash); await p.waitForTimeout(2500);
   return p;
 }
-const summary = (p) => p.evaluate(() => document.querySelector("#lg-teams summary")?.textContent || "");
+const wejscie = async (p) => { await p.click("#weOferta"); return p.locator("#login").innerText(); };
 const meta = (p) => p.evaluate(() => [...document.querySelectorAll('meta[name="description"], meta[property^="og:"]')].map((m) => m.content).join(" | "));
 
 let p = await otworz({ konto: "brak" });
-ok("logowanie BM: pytanie o slajdy z Teams", (await summary(p)) === "Czym to się różni od slajdów z Teams?", await summary(p));
+let t = await wejscie(p); ok("wejście BM: liczba lekcji i bez Teams", /115 lekcji/.test(t) && !/Teams/.test(t), t);
 ok("opisy w <head> bez „Business Management”", !/Business Management/.test(await meta(p)), await meta(p));
 await p.context().close();
 p = await otworz({ konto: "brak", rocznik: TEST_ID });
-ok("logowanie rocznik bez Teams: bez słowa Teams", (await summary(p)) === "Czym to się różni od slajdów prowadzących?", await summary(p));
+t = await wejscie(p); ok("wejście innego rocznika: bez Teams, bez liczb i nazw z BM", !/Teams|115|Business Management|Makroekonomia/.test(t), t);
 await shot(p, "fundament-etap6-logowanie-test");
 await p.context().close();
 

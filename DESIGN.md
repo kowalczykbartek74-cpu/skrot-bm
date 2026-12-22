@@ -9,7 +9,7 @@ Kolory i kontrast: [PALETA.md](PALETA.md) (pilnuje go `tests/tresci.test.js`). P
 - **Staś** jest jedyną ilustracją: wita, cieszy się z serii, ale nie jest ozdobnikiem na każdym ekranie.
 - **Przyciski z krawędzią** (`box-shadow: 0 5px 0 <ciemniejszy kolor>`) jak w Duolingo. To jedyny cień bez rozmycia w apce.
 - **Ciemna zieleń + limonka.** Limonka tylko tam, gdzie jest nagroda albo start dnia („Zaczynam”), nigdzie indziej.
-- **Krem i pastele.** Tło strony to gładki krem `#FFF8EA`, karty są białe, a dziesięć pasteli oznacza przedmioty (każdy przedmiot kierunku ma własny) i kółka ikon. Nic szarozielonego: linie, tła i pola biorą kolor z ciepłej palety ([PALETA.md](PALETA.md)).
+- **Krem i pastele.** Tło strony to gładki, jasny krem `#FDF9F0`, karty są białe, a dziesięć pasteli oznacza przedmioty (każdy przedmiot kierunku ma własny) i kółka ikon. Nic szarozielonego: linie, tła i pola biorą kolor z ciepłej palety ([PALETA.md](PALETA.md)).
 - Nasz sposób pisania: krótko, po ludzku, bez wielkich liter i etykiet nad nagłówkami.
 
 ## Osiem zasad

@@ -103,13 +103,6 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .lp-card[data-type="tk"] > *, .pp-kroki li > span, .pp-dl, .pp-poj, .pp-poj > *, .pp-ctx li, .pp-sheet > * { min-width: 0; overflow-wrap: break-word; }
 :is(.lp-card[data-type="tk"], .pp-sheet, .pp-sc) mjx-container:not([display="true"]) { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 .pp-sheet { overflow-x: hidden; }
-.pp-khead { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-.pp-khead h2 { margin: 0; font-size: clamp(22px, 6vw, 28px); line-height: 1.15; }
-.pp-kico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-acc-soft); color: var(--pp-ink); }
-.pp-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--pp-sunk); border: 1px solid var(--pp-line); }
-.pp-lang button { min-width: 44px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--pp-muted); font: 800 var(--fs-xs)/1 var(--pp-head); cursor: pointer; }
-.pp-lang button[aria-pressed="true"] { background: var(--pp-card); color: var(--pp-ink); box-shadow: 0 1px 0 var(--pp-edge); }
-.pp-lang button:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 1px; }
 .pp-p { margin: 0; }
 .lp-card[data-type="tk"] .lp-big { font-size: var(--fs-l); line-height: 1.45; }
 .pp-term { display: inline; padding: 0; margin: 0; border: 0; background: none; font: inherit; color: var(--pp-acc); cursor: pointer;
@@ -369,10 +362,6 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
   .pp-lnode .pp-bubble { font-size: var(--fs-s); }
   .pp-lhead ~ .pp-cta { min-height: 64px; font-size: var(--fs-xl); }
   .pp-lhead ~ .pp-more { font-size: var(--fs-m); }
-  .pp-khead { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 14px; }
-  .pp-khead h2 { font-size: var(--fs-3xl); }
-  .pp-kico { width: 52px; height: 52px; }
-  .pp-kico .pp-ico { width: 28px; height: 28px; }
   .lp .pp-wyk { max-height: 46vh; }
 }
 @media (min-width: 1024px) and (max-height: 820px) { .lp .pp-wyk { max-height: 36vh; } }

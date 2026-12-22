@@ -257,6 +257,7 @@ html.calm .sk-node.ux5-chest .sk-dot { animation: none !important; }
     return true;
   }
   function pokazKolejke() {
+    if (A().LP?.open && (A().LP.src?.prosto || A().LP.src?.kind === "lesson")) { clearTimeout(kolT); kolT = setTimeout(pokazKolejke, 1500); return; } // w lekcji cisza, baner po wyjściu
     const ids = kolejka.splice(0); if (!ids.length) return;
     const b = ids.length === 1 ? baner("Odznaka:", 0, nazwaId(ids[0]) || ids[0]) : baner(`Nowe odznaki: ${ids.length}`);
     b.prepend(ikona(ids.length === 1 && ODZ.find((x) => x.id === ids[0] || (x.ids || []).includes(ids[0]))?.ic === "flame" ? "flame" : "ux5-medal", "ux5-banner-ic"));

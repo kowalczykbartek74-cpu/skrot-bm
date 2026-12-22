@@ -1,4 +1,4 @@
-// Etap 5 (SPEC 11.2): demo z ekranu logowania bez bazy, odznaki zapisują się raz, rozmiar gry.js, płynność przy CPU 4×.
+// Etap 5 (SPEC 11.2): odznaki zapisują się raz, rozmiar gry.js, płynność przy CPU 4×.
 import fs from "fs";
 import { chromium, page, BASE, shot } from "./lib.mjs";
 const b = await chromium.launch();
@@ -13,32 +13,6 @@ const odznaki = (p) => p.evaluate((u) => JSON.parse(localStorage.getItem("mock-p
 // rozmiar
 const size = fs.statSync(new URL("../../../gry.js", import.meta.url)).size;
 ok(`gry.js ≤ 60 kB (${(size / 1000).toFixed(1)} kB)`, size <= 60000, size);
-
-// demo z ekranu logowania
-for (const lang of ["pl", "en"]) {
-  const p = await page(b, { konto: "brak", lang });
-  const sb = []; p.on("request", (r) => { if (/supabase\.co/.test(r.url())) sb.push(r.url()); });
-  await p.goto(BASE + "index.html"); await p.waitForTimeout(1500);
-  const rpc0 = await p.evaluate(() => window.__rpc.length), sb0 = sb.length;
-  const link = p.locator("#loginDemo");
-  ok(`${lang}: link demo pod formularzem`, (await link.isVisible()) && (await link.textContent()) === (lang === "en" ? "Play the demo (1 min) →" : "Zagraj w demo (1 min) →"), await link.textContent());
-  await link.click();
-  ok(`${lang}: demo otwiera Fruń nad ekranem logowania`, await until(p, ["gra"]) && (await p.locator(".gry.demo").isVisible()));
-  await shot(p, "e5-demo-" + lang);
-  await key(p, " "); await until(p, ["pytanie"]);
-  await p.locator(".gry-opt").first().click(); await p.waitForTimeout(200);
-  const cta = p.locator(".gry-foot .btn.primary"); const t = await cta.textContent(); await cta.click(); await p.waitForTimeout(300);
-  if (t !== "Zobacz wynik" && t !== "See score") { await key(p, " "); await until(p, ["pytanie", "wynik"]); if ((await state(p)) === "pytanie") { await p.locator(".gry-foot .link").click(); await p.waitForTimeout(300); } }
-  await until(p, ["wynik"]);
-  const res = await p.locator(".gry-res").innerText();
-  await shot(p, "e5-demo-wynik-" + lang);
-  ok(`${lang}: wynik demo z zaproszeniem, bez punktów rankingu`, (lang === "en" ? /In the full version/.test(res) : /W pełnej wersji pytania są z Twoich przedmiotów/.test(res)) && !/pkt rankingu|ranking pts/.test(res), res);
-  await p.locator(".gry-demo-cta").click(); await p.waitForTimeout(400);
-  ok(`${lang}: „Zaloguj się albo kup dostęp” zamyka grę, fokus w formularzu`, !(await p.locator(".gry").count()) && (await p.evaluate(() => !!document.activeElement?.closest("#loginBox"))));
-  ok(`${lang}: demo bez zapytań do bazy`, (await p.evaluate(() => window.__rpc.length)) === rpc0 && sb.length === sb0, { rpc: await p.evaluate(() => window.__rpc.slice(-3)), sb });
-  ok(`${lang}: zero błędów`, !p.errors.length, p.errors);
-  await p.context().close();
-}
 
 // odznaki: Pierwszy lot (Fruń 10), Bez pomyłki (Pary trudna), Dziesiątka (ranking), zapis raz
 {

@@ -12,18 +12,19 @@ const CZESC = process.env.CZESC || "";
 let zle = 0; const ok = (n, w, i) => { console.log(w ? "✓" : "✗", n, w ? "" : JSON.stringify(i)?.slice(0, 500)); if (!w) zle++; };
 const LS = (d = docs) => ({ "mock-docs": JSON.stringify(d), "mock-progress": JSON.stringify({ [UID]: {} }), "bm-prosto": "1", "bm-start-flag": "1", "bm-ld-flag": "1" });
 const txt = (p, s = "body") => p.evaluate((s) => document.querySelector(s)?.textContent || "", s);
-const jest = (p, s, t) => p.waitForFunction(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.textContent.includes(t)), [s, t], { timeout: 30000 }).then(() => true, () => false);
+const jest = (p, s, t) => p.waitForFunction(([s, t]) => [...document.querySelectorAll(s)].some((e) => e.textContent.replace(/\u00a0/g, " ").includes(t)), [s, t], { timeout: 30000 }).then(() => true, () => false);
 const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const STARE = /oba semestry|both semesters|Cały rok nauki|whole year of study|kartą, odnawia|by card, renews/i;
 const b = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
 
 if (CZESC !== "quiz") for (const [lang, w, t] of [
-  ["pl", 360, { li: "do przedmiotów 1. semestru", faq: "przedmioty 2. semestru są w przygotowaniu", sem: "Przedmioty 2. semestru są w przygotowaniu.", blik: "BLIK albo karta, odnawia się", jak: "tak samo w obu planach", okno: "Teraz są w nim lekcje z 1. semestru", h1: "Wszystkie lekcje w jednym miejscu" }],
-  ["en", 1280, { li: "for semester 1 subjects", faq: "semester 2 subjects are in preparation", sem: "Semester 2 subjects are in preparation.", blik: "BLIK or card, renews", jak: "the same in both plans", okno: "It has semester 1 lessons now", h1: "All lessons in one place" }]]) {
+  ["pl", 360, { li: "10 przedmiotów 1. semestru", faq: "2. semestr: w przygotowaniu", sem: "Przedmioty 2. semestru są w przygotowaniu.", blik: "BLIK albo karta, odnawia się", jak: "tak samo w obu planach", okno: "Teraz są w nim lekcje z 1. semestru", h1: "Przygotuj się na" }],
+  ["en", 1280, { li: "10 semester 1 subjects", faq: "Semester 2: in preparation", sem: "Semester 2 subjects are in preparation.", blik: "BLIK or card, renews", jak: "the same in both plans", okno: "It has semester 1 lessons now", h1: "Get ready for" }]]) {
   let p = await page(b, { konto: "brak", lang, w });
   await p.goto(BASE + "index.html");
-  ok(`${lang}: wejście mówi o 1. semestrze`, await jest(p, ".lg-intro li", t.li), await txt(p, ".lg-intro"));
-  ok(`${lang}: „Ile to kosztuje” mówi o 2. semestrze`, await jest(p, ".lg-demo p", t.faq), await txt(p, ".lg-demo"));
+  ok(`${lang}: wejście mówi o 1. semestrze`, await jest(p, "#weOferta", t.li), await txt(p, "#weOferta"));
+  await p.click("#weOferta");
+  ok(`${lang}: „Co dostajesz” mówi o 2. semestrze`, await jest(p, "dialog.we-okno li", t.faq), await txt(p, "dialog.we-okno"));
   ok(`${lang}: wejście bez starych obietnic, mieści się na szerokość`, !STARE.test(await txt(p, "#login")) && await szer(p));
   await p.context().close();
 

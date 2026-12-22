@@ -50,7 +50,7 @@ await p.context().close();
 p = await otworz({ lista: [{ id: BM, status: "platny" }, { id: ZARZ, status: "oczekujacy" }, { id: FIR, status: "oczekujacy" }] });
 t = await sekcja(p).innerText();
 ok("3 BM: brak przycisków statusu", !/Status w bazie/.test(t) && !/Zacznij sprzedaż/.test(t), t);
-await p.locator(".pk-rok", { hasText: "Zarządzanie" }).click(); await p.waitForTimeout(800);
+await p.locator(".pk-rok", { hasText: "Zarządzanie, 1. rok" }).click(); await p.waitForTimeout(800);
 t = await sekcja(p).innerText();
 ok("3 Zarządzanie: status lista oczekujących, przyciski „Zacznij sprzedaż” i „w planach”", /Status w bazie:\s*lista oczekujących/.test(t) && /Zacznij sprzedaż/.test(t) && /Ustaw: w planach/.test(t), t);
 await sekcja(p).locator("button", { hasText: "Zacznij sprzedaż" }).click(); await p.waitForTimeout(300);
@@ -91,15 +91,16 @@ await p.context().close();
 
 // 6. Gość: rocznik ze strony, którego baza jeszcze nie zna (przed „Dodaj do bazy”), nie jest do wyboru
 const gosc = async (ls) => {
-  const g = await page(b, { konto: "brak", w: 390, ls: { "mock-v31": "1", "mock-roczniki-lista": JSON.stringify([{ id: BM, status: "platny" }, { id: ZARZ, status: "oczekujacy" }]), ...ls } });
+  const g = await page(b, { konto: "brak", w: 390, ls: { "mock-v31": "1", "mock-roczniki-lista": JSON.stringify([{ id: BM, status: "platny" }, { id: ZARZ, status: "platny" }]), ...ls } });
   await g.addInitScript(() => { if (!sessionStorage.getItem("k-init")) { sessionStorage.setItem("k-init", "1"); localStorage.removeItem("bm-group"); } });
   await g.context().route(/^https:\/\/plan\.(skrotbm|zdawalni)\.pl\/plan\//, (r) => r.fulfill({ status: 404, body: "" }));
   return g;
 };
 p = await gosc({});
 await p.goto(BASE + "index.html"); await p.waitForTimeout(2500);
-const karty = () => p.$$eval("#lgKierunek .lk-card[data-k]", (l) => l.map((x) => x.dataset.k));
-ok("6 pierwsze wejście: karta FiR (nie ma go w bazie) znika po odpowiedzi bazy", JSON.stringify(await karty()) === JSON.stringify([BM, ZARZ])
+// Okno „Inny kierunek” (22.12.2026): przyciski mają kierunki dostępne („platny”) poza wybranym.
+const karty = async () => { await p.click("#weInny"); const l = await p.$$eval("dialog [data-k]", (x) => x.map((y) => y.dataset.k)); await p.keyboard.press("Escape"); return l; };
+ok("6 pierwsze wejście: karta FiR (nie ma go w bazie) znika po odpowiedzi bazy", JSON.stringify(await karty()) === JSON.stringify([ZARZ])
   && JSON.parse(await ev(p, () => localStorage.getItem("skrot-roczniki-baza"))).includes(ZARZ), await karty());
 await p.reload(); await p.waitForTimeout(300);
 ok("6 kolejne wejście: FiR nie ma od razu (lista z poprzedniej wizyty)", !(await karty()).includes(FIR), await karty());
@@ -110,9 +111,9 @@ await p.goto(BASE + "index.html"); await p.waitForTimeout(3500);
 ok("6 wybrany wcześniej FiR bez wiersza w bazie → BM (jedno przeładowanie)", (await ev(p, () => [window.SKROT_ROCZNIK.id, localStorage.getItem("skrot-rocznik")])).join() === [BM, BM].join(),
   await ev(p, () => [window.SKROT_ROCZNIK.id, localStorage.getItem("skrot-rocznik")]));
 await p.context().close();
-p = await gosc({ "mock-roczniki-lista": JSON.stringify([{ id: BM, status: "platny" }, { id: ZARZ, status: "oczekujacy" }, { id: FIR, status: "oczekujacy" }]) });
+p = await gosc({ "mock-roczniki-lista": JSON.stringify([{ id: BM, status: "platny" }, { id: ZARZ, status: "platny" }, { id: FIR, status: "platny" }]) });
 await p.goto(BASE + "index.html"); await p.waitForTimeout(2500);
-ok("6 po „Dodaj do bazy”: FiR znowu na ekranie wejścia", (await karty()).includes(FIR), await karty());
+ok("6 po „Dodaj do bazy”: FiR znowu do wyboru w „Inny kierunek”", (await karty()).includes(FIR), await karty());
 await p.context().close();
 
 await b.close();

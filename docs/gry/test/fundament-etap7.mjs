@@ -41,21 +41,13 @@ const poziomo = (p) => p.evaluate(() => document.documentElement.scrollWidth <= 
 // 1. ekran wejścia → wybór rocznika testowego → krok 2 bez grup → logowanie
 {
   const p = await otworz({ konto: "brak", rocznik: null, fresh: true, hash: "" });
-  await p.waitForSelector("#lgKierunek .lk-card", { timeout: 8000 }).catch(() => null);
-  const karta = p.locator(`#lgKierunek [data-k="${TEST_ID}"]`);
-  ok("1 karta rocznika testowego na ekranie wejścia", (await karta.count()) === 1, await p.locator("#lgKierunek").innerText().catch(() => ""));
-  await karta.click(); await p.waitForTimeout(600);
-  const krok2 = await p.locator("#lgKierunek").innerText().catch(() => "");
-  if (!K) ok("1 krok 2 bez wyboru grupy (rocznik bez grup)", (await p.locator('#lgKierunek [data-g]').count()) === 0, krok2);
-  else {
-    ok("1 krok 2: grupy z pliku kierunku", (await p.locator('#lgKierunek [data-g]').evaluateAll((x) => x.map((b) => b.dataset.g).filter(Boolean)).then((g) => g.join())) === K.grupy.join(), krok2);
-    await p.locator(`#lgKierunek [data-g="${GRUPA}"]`).click();
-  }
-  await shot(p, `${PREF}-wejscie-krok2`);
-  const dalej = p.locator('#lgKierunek [data-a="dalej"]');
-  if (await dalej.count()) { await Promise.all([p.waitForEvent("load", { timeout: 5000 }).catch(() => null), dalej.click()]); await p.waitForTimeout(2500); }
-  ok("1 po wyborze: rocznik zapisany, logowanie widoczne, ROK = testowy",
-    (await p.evaluate(() => [localStorage.getItem("skrot-rocznik"), window.SKROT_ROCZNIK.id]).then((x) => x.join())) === [TEST_ID, TEST_ID].join() && (await p.locator("#loginBox").isVisible()),
+  await p.click("#weInny");
+  const karta = p.locator(`dialog [data-k="${TEST_ID}"]`);
+  ok("1 rocznik testowy w oknie „Inny kierunek”, bez pytania o grupę", (await karta.count()) === 1 && (await p.locator("dialog [data-g]").count()) === 0, await p.locator("dialog").innerText().catch(() => ""));
+  await shot(p, `${PREF}-wejscie-inny`);
+  await Promise.all([p.waitForEvent("load", { timeout: 5000 }).catch(() => null), karta.click()]); await p.waitForTimeout(2500);
+  ok("1 po wyborze: rocznik zapisany, start widoczny z nazwą kierunku, ROK = testowy",
+    (await p.evaluate(() => [localStorage.getItem("skrot-rocznik"), window.SKROT_ROCZNIK.id]).then((x) => x.join())) === [TEST_ID, TEST_ID].join() && (await p.locator("#weStart .we-btn").isVisible()) && !/115 lekcji|Business Management/.test(await p.locator("#login").innerText()),
     await p.evaluate(() => [localStorage.getItem("skrot-rocznik"), window.SKROT_ROCZNIK.id]));
   ok("1 ekran logowania bez słowa Teams", !/Teams/.test(await p.locator("#login").innerText()), await p.locator("#login").innerText());
   ok("1 bez błędów konsoli", !p.errors.length, p.errors);
@@ -98,7 +90,7 @@ let zapis = null;
   await p.fill("#ann-text", "Ogłoszenie dla rocznika testowego E7"); await p.locator("button[type=submit]", { hasText: "Opublikuj" }).click(); await p.waitForTimeout(700);
   await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(1200);
   await p.locator("button", { hasText: "+ Dodaj termin" }).first().click(); await p.waitForTimeout(400);
-  await p.fill("#dl-title", "Kolokwium rocznika testowego E7"); await p.fill("#dl-date", "2026-12-16");
+  await p.fill("#dl-title", "Kolokwium rocznika testowego E7"); await p.fill("#dl-date", new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10));
   await p.locator("button", { hasText: "Dodaj termin" }).last().click(); await p.waitForTimeout(900);
   // materiał tak, jak zapisuje go „Wgraj materiał” (bez AI): materials + materialContent
   await p.evaluate(async (s) => {

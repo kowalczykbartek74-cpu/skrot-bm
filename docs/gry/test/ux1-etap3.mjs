@@ -18,19 +18,19 @@ async function open(o = {}) {
 }
 const vis = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return { t: e.innerText.replace(/\s+/g, " ").trim(), top: r.top, bottom: r.bottom, h: Math.round(r.height), w: Math.round(r.width), ih: innerHeight }; }, sel);
 
-// ---------- K1: przełącznik przypomnienia w powitaniu próby ----------
+// ---------- K1: przełącznik przypomnienia na ekranie zakupu w próbie (powitanie próby usunięte 22.12.2026) ----------
 for (const lang of ["pl", "en"]) for (const dark of [false, true]) {
   if (lang === "en" && dark) continue;
-  const p = await open({ konto: "darmowe", lang, dark });
-  await p.click(".uxw-pasek-b"); await p.waitForSelector(".uxw-przyp", { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(600);
+  const p = await open({ konto: "proba", lang, dark });
+  await p.evaluate(() => window.ZD_APP.go({ view: "dostep" })); await p.waitForSelector(".uxw-przyp", { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(600);
   const r = await p.evaluate(() => { const lab = document.querySelector(".uxw-przyp"), inp = lab?.querySelector("input"); if (!lab) return null; const rr = lab.getBoundingClientRect(), ri = inp.getBoundingClientRect();
     return { txt: lab.innerText.replace(/\s+/g, " "), checked: inp.checked, role: inp.getAttribute("role"), h: Math.round(rr.height), w: Math.round(rr.width), inpH: Math.round(ri.height), note: document.querySelector(".uxw-przyp-note")?.textContent }; });
   const tag = `${lang}${dark ? " ciemny" : ""}`;
-  ok(`K1 ${tag}: w powitaniu próby przełącznik „${lang === "pl" ? "Przypomnij mi mailem dzień przed końcem próby" : "Email me a day before my trial ends"}”, domyślnie odznaczony`, r && (lang === "pl" ? /Przypomnij mi mailem dzień przed końcem próby/ : /Email me a day before my trial ends/).test(r.txt) && r.checked === false && r.role === "switch", r);
+  ok(`K1 ${tag}: na ekranie zakupu przełącznik „${lang === "pl" ? "Przypomnij mi mailem dzień przed końcem próby" : "Email me a day before my trial ends"}”, domyślnie odznaczony`, r && (lang === "pl" ? /Przypomnij mi mailem dzień przed końcem próby/ : /Email me a day before my trial ends/).test(r.txt) && r.checked === false && r.role === "switch", r);
   ok(`K1 ${tag}: cel dotyku przełącznika ≥ 44 px`, r && r.h >= 44 && r.w >= 44, r);
   ok(`K1 ${tag}: notka „${lang === "pl" ? "Jeden mail. Nic nie pobieramy samo." : "One email. Nothing is charged automatically."}”`, r && (lang === "pl" ? r.note === "Jeden mail. Nic nie pobieramy samo." : r.note === "One email. Nothing is charged automatically."), r?.note);
   if (lang === "pl" && !dark) {
-    await p.click(".uxw-przyp"); await p.waitForTimeout(400);
+    await p.click(".uxw-przyp"); await p.waitForFunction(() => document.querySelector(".uxw-przyp-msg")?.textContent, null, { timeout: 3000 }).catch(() => {});
     const rpc = await p.evaluate(() => (window.__rpc || []).filter((x) => x.fn === "nauka_proba_przypomnij" || x[0] === "nauka_proba_przypomnij"));
     const st = await p.evaluate(() => ({ checked: document.querySelector(".uxw-przyp input").checked, msg: document.querySelector(".uxw-przyp-msg")?.textContent, ls: localStorage.getItem("mock-proba-przypomnij") }));
     ok("K1: włączenie → RPC nauka_proba_przypomnij(true, jezyk) i potwierdzenie", st.checked && st.ls === "true" && /Przypomnimy/.test(st.msg || ""), { st, rpc: rpc.slice(-1) });
