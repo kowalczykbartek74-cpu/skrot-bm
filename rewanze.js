@@ -88,7 +88,7 @@
   // st (opcjonalnie): Map klucz → stan policzony wcześniej (stany()), żeby nie liczyć FSRS przy każdym rysowaniu.
   function stany(rew, today, replay) {
     var m = new Map();
-    Object.keys(rew || {}).forEach(function (k) { m.set(k, stan(rew[k], today, replay)); });
+    Object.keys(rew || {}).forEach(function (k) { var z = /^z:([^:]+):(\d+)$/.exec(k); if (!z || !ukryte(z[1], z[2])) m.set(k, stan(rew[k], today, replay)); });
     return m;
   }
   var stOf = function (st, rew, k, today, replay) { return st ? st.get(k) || { status: "none" } : stan(rew[k], today, replay); };
@@ -132,6 +132,10 @@
 
   // Klucz pytania z quizu przedmiotu (content.quiz[idx]; indeksy są stałe, pytania tylko dopisujemy).
   var quizKey = function (mid, idx) { return "z:" + mid + ":" + idx; };
+  // Pytania z błędem w treści albo w kluczu: zostają w quiz (indeksy są stałe), ale strona ich nie pokazuje i nie wracają w powtórkach.
+  // Kopia lekcji na innym kierunku ma przedrostek (zarz26-…) i ten sam błąd.
+  var UKRYTE = { "lg-07-distribution": [9], "fn-05-personal": [14], "owi-04-protection": [13] };
+  function ukryte(mid, idx) { var l = UKRYTE[String(mid).replace(/^[a-z]+\d\d-/, "")]; return !!l && l.indexOf(+idx) >= 0; }
   // Jednorazowo: stara lista pomylonych w grach (bm-gry-zle: { "mid:idx": dzień }) → historia rewanży.
   // Pytania z „Po zajęciach” (po~…) nie mają treści w materiałach, więc zostają poza rewanżami.
   function zGier(gry, rew) {
@@ -158,5 +162,5 @@
 
   return { replayZ: replayZ, WINS: WINS, STEPS: STEPS, PER_DAY: PER_DAY, MAX_KEYS: MAX_KEYS, MAX_DAYS: MAX_DAYS, EXPLAIN_AFTER: EXPLAIN_AFTER,
     dni: dni, zapisz: zapisz, stan: stan, wZeszycie: wZeszycie, przegraneZRzedu: przegraneZRzedu, nota: nota, trzebaWyjasnic: trzebaWyjasnic,
-    tekst: tekst, zapisac: zapisac, stany: stany, naDzis: naDzis, wZeszycieKlucze: wZeszycieKlucze, podsumuj: podsumuj, przytnij: przytnij, quizKey: quizKey, zGier: zGier };
+    tekst: tekst, zapisac: zapisac, stany: stany, naDzis: naDzis, wZeszycieKlucze: wZeszycieKlucze, podsumuj: podsumuj, przytnij: przytnij, quizKey: quizKey, ukryte: ukryte, zGier: zGier };
 });

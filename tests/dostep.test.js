@@ -15,7 +15,7 @@ test("nagłówek: najbliższe kolokwium z datą, sesja szacowana, bez danych og�
   // Bez daty, po terminie albo bez preferencji: ogólny nagłówek z nazwą kierunku.
   for (const f of [null, { przedmiot: "X", data: null, dni: null }, { przedmiot: "X", data: "2026-11-01", dni: -2 }]) {
     const g = D.naglowek(f, { kierunek: "Business Management · 1. rok" });
-    assert.equal(g.h1, "Cały rok nauki w jednym miejscu");
+    assert.equal(g.h1, "Wszystkie lekcje w jednym miejscu");
     assert.equal(g.nad, "Business Management · 1. rok");
   }
 });

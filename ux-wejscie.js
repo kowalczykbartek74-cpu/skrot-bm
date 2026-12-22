@@ -88,7 +88,7 @@
     };
     return [el("div", { class: "uxw-plany", role: "radiogroup", "aria-label": "Plan" },
       karta("rok", "Do końca 2. semestru", "199 zł", `to ok. ${m} zł miesięcznie · jednorazowo, BLIK, bez odnawiania`, taniej ? "Najtaniej" : null),
-      karta("miesiac", "Co miesiąc", "35 zł / mies.", "kartą, odnawia się co miesiąc, anulujesz w każdej chwili", taniej ? null : "Najtaniej")), kup];
+      karta("miesiac", "Co miesiąc", "35 zł / mies.", "BLIK albo karta, odnawia się co miesiąc, anulujesz w każdej chwili", taniej ? null : "Najtaniej")), kup];
   }
   // Okno w stylu aplikacji (jak info w skrot-supabase.js): scrim + modal, Esc i klik obok zamykają.
   function okno(cls, label, build) {

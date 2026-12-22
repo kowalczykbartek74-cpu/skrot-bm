@@ -101,3 +101,14 @@ test("stany() daje to samo co liczenie na bieżąco", () => {
   assert.deepEqual(R.naDzis(rew, t, RP, null, st), R.naDzis(rew, t, RP));
   assert.deepEqual(R.podsumuj(rew, t, RP, null, st), R.podsumuj(rew, t, RP));
 });
+
+test("ukryte pytania quizu: znikają z zeszytu, także w kopii lekcji na innym kierunku; sąsiednie zostają", () => {
+  assert.ok(R.ukryte("owi-04-protection", 13));
+  assert.ok(R.ukryte("zarz26-owi-04-protection", "13"));
+  assert.ok(!R.ukryte("owi-04-protection", 12));
+  assert.ok(!R.ukryte("an-04-asymptotes", 13));
+  const rew = { "z:owi-04-protection:13": [a("2026-10-05", 0)], "z:owi-04-protection:12": [a("2026-10-05", 0)], "q:owi-04-protection:abc": [a("2026-10-05", 0)] };
+  const t = D("2026-10-06"), st = R.stany(rew, t, RP);
+  assert.deepEqual([...R.wZeszycieKlucze(rew, t, RP, st)].sort(), ["q:owi-04-protection:abc", "z:owi-04-protection:12"]);
+  assert.equal(R.podsumuj(rew, t, RP, null, st).due, 2);
+});

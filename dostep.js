@@ -49,8 +49,8 @@
     }
     return {
       nad: ogolny.kierunek || (en ? "Full access" : "Pełny dostęp"),
-      h1: en ? "The whole year of study in one place" : "Cały rok nauki w jednym miejscu",
-      pod: en ? "Lessons, flashcards and quizzes for every subject, with a study plan before each test." : "Lekcje, fiszki i quizy do każdego przedmiotu, a przed każdym zaliczeniem plan nauki.",
+      h1: en ? "All lessons in one place" : "Wszystkie lekcje w jednym miejscu",
+      pod: en ? "Lessons, flashcards and quizzes for semester 1 subjects, with a study plan before each test." : "Lekcje, fiszki i quizy do przedmiotów 1. semestru, a przed każdym zaliczeniem plan nauki.",
     };
   }
 

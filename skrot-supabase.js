@@ -9,7 +9,7 @@
     key: "sb_publishable_lVORMiTz9DlQaekBlfKf3Q_qPbKDHxb",
     // Stripe LIVE (konto skrotbm). Webhook: Stripe → Workbench → skrotbm-supabase.
     plans: {
-      rok: { link: "https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800", price: "199 zł" },        // jednorazowo, oba semestry
+      rok: { link: "https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800", price: "199 zł" },        // jednorazowo, do końca 2. semestru
       miesiac: { link: "https://buy.stripe.com/bJecN66qS63L4Uj7mLao801", price: "35 zł / mies." }, // subskrypcja, anulowanie w portalu
     },
     portalLink: "https://billing.stripe.com/p/login/5kQ00keXo1Nv3QfgXlao800", // portal klienta Stripe: anulowanie i karta
@@ -1342,7 +1342,7 @@
   // (utrata prawa odstąpienia, art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta, regulamin § 5).
   // Zgodę zapisuje baza (nauka_zgoda, supabase/skrot-v10-zgody.sql) z datą, kontem i e-mailem.
   // Treść zgody to dowód: zmieniasz ją tylko razem z regulaminem i z nową CONSENT_V.
-  const CONSENT_V = "2026-11-06";
+  const CONSENT_V = "2026-12-22";
   const CONSENT_TERMS = "Znam i akceptuję Regulamin oraz Politykę prywatności.";
   const CONSENT_NOW = "Chcę, żeby dostęp do Treści zaczął działać od razu po zapłacie, przed upływem 14 dni na odstąpienie od umowy. Wiem, że przez to tracę prawo odstąpienia od umowy.";
   const recordConsent = async (plan) => {
@@ -1448,7 +1448,7 @@
     const scrim = el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } },
       el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Zanim zapłacisz" },
         el("h2", { style: "margin:0;font-family:var(--f-display)", text: "Zanim zapłacisz" }),
-        el("p", { class: "muted", style: "margin:0", text: plan === "rok" ? "Plan do końca 2. semestru, płatność jednorazowa." : "Plan miesięczny, odnawia się co miesiąc do anulowania." }),
+        el("p", { class: "muted", style: "margin:0", text: plan === "rok" ? "Plan do końca 2. semestru, płatność jednorazowa. Teraz są w nim lekcje z 1. semestru, przedmioty 2. semestru są w przygotowaniu." : "Plan miesięczny, odnawia się co miesiąc do anulowania." }),
         row(terms, "Znam i akceptuję ", el("a", { class: "link", href: "regulamin.html", target: "_blank", rel: "noopener" }, "Regulamin"), " oraz ", el("a", { class: "link", href: "prywatnosc.html", target: "_blank", rel: "noopener" }, "Politykę prywatności"), "."),
         row(now, CONSENT_NOW),
         kodBox,
