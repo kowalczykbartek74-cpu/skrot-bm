@@ -58,21 +58,22 @@ const open = async (o = {}) => {
 };
 const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 
-// 1. Ekran przedmiotu: „Teraz”, działy, bieżący otwarty, inne zwinięte z nazwami tematów
+// 1. Ekran przedmiotu (etap 3 sprzedaży): pas z datą i jednym przyciskiem, trzy zakładki, lekcje po działach
+const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 {
   const p = await open();
-  ok("nowy ekran przedmiotu (ścieżka działów)", await p.locator(".pp-kurs").count() === 1);
-  ok("karta „Teraz”: następna lekcja L2 i „Zacznij od teorii”", /Short 2|Pochodna test/.test(await p.locator(".pp-now h2").textContent()) && /Zacznij od teorii/.test(await p.locator(".pp-now .pp-cta").textContent()));
-  ok("trzy działy z nazwami z danych", (await p.locator(".pp-dz:not(.pp-mat) .pp-dz-t > b").allTextContents()).join("|") === "Dział 1 test|Dział 2 test|Dział 3 test");
-  const otw = await p.locator(".pp-dz").evaluateAll((d) => d.map((x) => x.open));
+  ok("nowy ekran przedmiotu: pas, trzy zakładki, działy", await p.locator(".ps-pas").count() === 1 && (await p.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Lekcje|Ściąga|Zaliczenie" && await p.locator(".ps-kurs").count() === 1);
+  ok("pas: nazwa, data w jednym zdaniu i jeden zielony przycisk z numerem lekcji", (await p.locator(".ps-h1").textContent()) === "Analiza matematyczna" && /Egzamin|Zaliczenie|Kolokwium|Data zaliczenia/.test(await p.locator(".ps-pod p").textContent()) && (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję 2", await p.locator(".ps-pas").textContent());
+  ok("trzy działy z nazwami z danych", (await p.locator(".ps-kurs > .ps-dz:not(.ps-mat) > summary > b").allTextContents()).join("|") === "Dział 1 test|Dział 2 test|Dział 3 test");
+  const otw = await p.locator(".ps-kurs > .ps-dz").evaluateAll((d) => d.map((x) => x.open));
   ok("otwarty tylko bieżący dział (2)", otw[1] === true && otw[0] === false && otw[2] === false, otw);
-  ok("zwinięty dział pokazuje tematy w jednej linijce", /Ekstrema test|Short 3/.test(await p.locator(".pp-dz").nth(1).textContent()) && /Całki test/.test(await p.locator(".pp-dz").nth(2).locator(".pp-dz-lista").textContent()));
-  ok("bieżąca lekcja ma dymek „Start”", await p.locator(".pp-node.pp-teraz .pp-bubble").count() === 1);
-  ok("jeden przycisk na wiersz ścieżki", await p.locator(".pp-dz[open] .pp-node").count() === await p.locator(".pp-dz[open] .pp-node .pp-wiersz").count());
+  ok("zwinięty dział: ile lekcji albo „zrobione”", (await p.locator(".ps-kurs > .ps-dz > summary .ps-ile").allTextContents()).join("|").startsWith("zrobione|") && /1 lekcja/.test(await p.locator(".ps-kurs > .ps-dz").nth(2).locator(".ps-ile").textContent()));
+  ok("bieżąca lekcja oznaczona, zrobiona z ptaszkiem", await p.locator(".ps-lek .teraz [aria-current=step]").count() === 1 && await p.locator(".ps-lek .ok").count() === 1);
   ok("bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
+  await zakl(p, "Lekcje").focus(); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(900);
+  ok("strzałka w prawo przechodzi do Ściągi i zostawia fokus na zakładce", await p.evaluate(() => document.activeElement.id === "ps-t-sciaga" && document.activeElement.getAttribute("aria-selected") === "true"));
   // Ściąga: szukanie po polsku znajduje pojęcie
-  await p.locator(".pp-tabs .tab").nth(1).click(); await p.waitForTimeout(1500);
-  await p.locator(".pp-sc input").fill("nachylenie"); await p.waitForTimeout(700);
+  await p.waitForTimeout(800); await p.locator(".pp-sc input").fill("nachylenie"); await p.waitForTimeout(700);
   ok("Ściąga: „nachylenie” znajduje Slope", /Slope/.test(await p.locator(".pp-sc-wynik").textContent()));
   ok("Ściąga: bez powtórzonych pojęć", await p.locator(".pp-sc-wynik .pp-poj").count() === 1, await p.locator(".pp-sc-wynik .pp-poj").count());
   // Ściąga: druk (8.12) – wszystkie działy rozwinięte, na papierze tylko ściąga, po wydruku wszystko wraca
@@ -94,12 +95,13 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 // 2. Lekcja: etapy, teoria najpierw, „Przyda się…”, karty teorii, suwak, pojęcie w oknie, rozgrzewka po teorii
 {
   const p = await open({ hash: "/material/L2" });
-  await p.waitForSelector(".pp-lnode", { timeout: 10000 }).catch(() => {});
-  ok("lekcja w nowym wyglądzie", await p.locator(".pp-lpath").count() === 1);
-  ok("ścieżka lekcji w trzech etapach", (await p.locator(".pp-etap").allTextContents()).map((t) => t.replace(/^\d/, "")).join("|").startsWith("Teoria"));
-  ok("„Przyda się z wcześniejszych lekcji” z lekcją 1", /Short 1|Funkcje test/.test(await p.locator(".pp-pre").textContent()));
-  ok("przycisk „Zacznij od teorii”", /Zacznij od teorii/.test(await p.locator(".pp-cta").textContent()));
-  await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+  await p.waitForSelector(".ps-lek li", { timeout: 10000 }).catch(() => {});
+  const cz = await p.locator(".ps-lek b").allTextContents();
+  ok("ekran lekcji: najpierw teoria, potem trening i sprawdzenie", cz[0] === "Pochodna" || (cz.indexOf("Trening") > 0 && cz.indexOf("Sprawdzenie na koniec") > cz.indexOf("Trening")), cz);
+  ok("ekran lekcji: ściąga, fiszki, quiz i cała lekcja pod częściami", (await p.locator(".ps-lista b").allTextContents()).join("|").startsWith("Ściąga z tej lekcji|Fiszki|Quiz|Cała lekcja tekstem"));
+  ok("„Przyda się z wcześniejszych lekcji” z lekcją 1", /Short 1|Funkcje test/.test(await p.locator(".ps-pre").textContent()));
+  ok("jeden przycisk „Zacznij lekcję”", (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję");
+  await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
   ok("pierwsza karta to „What is it?” z wykresem", (await p.locator(".lp-card h2").textContent()) === "What is it?" && await p.locator(".lp-card .pp-wyk").count() === 1);
   await p.locator(".pp-term").first().click(); await p.waitForTimeout(600);
   ok("pojęcie otwiera definicję w oknie", /How steep a line is/.test(await p.locator("#layer").textContent()));
@@ -125,8 +127,8 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 {
   const p = await open({ hash: "/material/L3", ls: { "bm-tk-lang": "pl" } });
   ok("schematy: karty L3 bez uwag walidatora", (await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS)).length === 0, await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS));
-  await p.waitForSelector(".pp-cta", { timeout: 10000 }).catch(() => {});
-  await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+  await p.waitForSelector(".ps-btn", { timeout: 10000 }).catch(() => {});
+  await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
   ok("proces na „Co to jest?”: wszystkie kroki zapalone, kolory kroków", await p.locator(".lp-card .pp-krok.on").count() === 3 && await p.locator(".lp-card .pp-k-rise").count() === 1);
   for (let i = 0; i < 2; i++) { await p.locator(".lp-cta").click(); await p.waitForTimeout(800); }
   await p.waitForTimeout(3400);
@@ -152,21 +154,21 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 // 3. Wyłącznik, konto bez dostępu, angielski interfejs, komputer
 {
   const p = await open({ q: "?prosto=0" });
-  ok("?prosto=0: stary ekran przedmiotu", await p.locator(".pp-kurs").count() === 0 && await p.locator(".subj-tabs").count() === 1);
+  ok("?prosto=0: stary ekran przedmiotu", await p.locator(".ps-kurs").count() === 0 && await p.locator(".subj-tabs").count() === 1);
   await p.context().close();
   const bezNaz = JSON.parse(JSON.stringify(docs)); for (const m of Object.values(bezNaz.materials)) delete m.dzial;
   const s1 = await open({ ls: { "bm-prosto": "" } });
-  ok("bez wyłącznika: lekcje z działami z paczki → nowy wygląd", await s1.locator(".pp-kurs").count() === 1);
+  ok("bez wyłącznika: lekcje z działami z paczki → nowy wygląd", await s1.locator(".ps-kurs").count() === 1);
   await s1.context().close();
   const s2 = await open({ ls: { "bm-prosto": "", "mock-docs": JSON.stringify(bezNaz) } });
-  ok("przed wgraniem paczki (lekcje bez działów) → stary wygląd", await s2.locator(".pp-kurs").count() === 0 && await s2.locator(".subj-tabs").count() === 1);
+  ok("przed wgraniem paczki (lekcje bez działów) → stary wygląd", await s2.locator(".ps-kurs").count() === 0 && await s2.locator(".subj-tabs").count() === 1);
   await s2.context().close();
   const d = await open({ konto: "darmowe" });
-  ok("konto bez dostępu: „Lekcje są w pełnym dostępie”, nie „wszystko przerobione”", /pełnym dostępie/.test(await d.locator(".pp-now").textContent()));
+  ok("konto bez dostępu: jeden przycisk próby albo odblokowania, nie „wszystko zrobione”", /^(Zacznij 3 dni za darmo|Odblokuj wszystkie lekcje)$/.test((await d.locator("#main .btn.primary").allTextContents()).join("|")), await d.locator("#main .btn.primary").allTextContents());
   await d.context().close();
   const e = await open({ lang: "en" });
-  ok("EN: zakładki po angielsku", /Course/.test(await e.locator(".pp-tabs").textContent()) && /Cheat sheet/.test(await e.locator(".pp-tabs").textContent()));
-  ok("EN: „Start with theory”", /Start with theory/.test(await e.locator(".pp-now .pp-cta").textContent()));
+  ok("EN: zakładki po angielsku", (await e.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Lessons|Cheat sheet|Assessment", await e.locator(".ps-tabs").textContent());
+  ok("EN: „Start lesson 2”", (await e.locator(".ps-btn").textContent()) === "Start lesson 2", await e.locator(".ps-btn").textContent());
   await e.context().close();
   const w = await open({ w: 1280 });
   ok("komputer 1280 px: bez poziomego przewijania", await szer(w) <= 1280);
@@ -206,8 +208,8 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
   };
   const przejdz = async (o = {}) => {
     const p = await open({ hash: "/material/L3", ...o, ls: { "bm-tk-lang": "pl", ...(o.ls || {}) } });
-    await p.waitForSelector(".pp-cta", { timeout: 10000 }).catch(() => {});
-    await p.locator(".pp-cta").click(); await p.waitForTimeout(1200);
+    await p.waitForSelector(".ps-btn", { timeout: 10000 }).catch(() => {});
+    await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
     const w = [];
     for (let i = 0; i < 7; i++) {
       await p.waitForTimeout(3000); // koniec animacji na kartach „Jak to działa?”

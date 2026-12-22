@@ -1,103 +1,12 @@
 /* Przedmiot prościej (podgląd 4.12.2026, przedmiot-prosto.js). Kolory tylko ze zmiennych motywu (--h-*), pastel przedmiotu z --pc.
-   Ruch: jedna rzecz ma własną animację (sieczna zamienia się w styczną na karcie „Jak to działa?”); poza tym tylko delikatny
-   puls bieżącego kółka i dymek „Start”. prefers-reduced-motion i html.calm wyłączają ruch, stan zostaje czytelny. */
+   Ekran przedmiotu i lekcji: spokojna.css (.ps). Tu karty teorii, wykresy, schematy, Ściąga i jej druk.
+   Ruch: jedna rzecz ma własną animację (sieczna zamienia się w styczną na karcie „Jak to działa?”). prefers-reduced-motion i html.calm wyłączają ruch, stan zostaje czytelny. */
 :root { --pp-ink: var(--h-ink, var(--ink)); --pp-muted: var(--h-muted, var(--muted)); --pp-card: var(--h-card, var(--surface)); --pp-line: var(--h-line, var(--line));
   --pp-edge: var(--h-edge, var(--line)); --pp-acc: var(--h-acc, var(--accent)); --pp-acc-edge: var(--h-acc-edge, var(--accent)); --pp-acc-soft: var(--h-acc-soft, var(--accent-soft));
   --pp-rise: var(--h-orange, #A34D00); --pp-run: var(--h-blue, #1C6FB8); --pp-sunk: var(--sunk); --pp-head: var(--f-head, inherit); }
 .pp-ico { width: 22px; height: 22px; flex: none; }
 
-/* ---------- nagłówek przedmiotu ---------- */
-.pp-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 4px 0 14px; }
-.pp-av { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--pc, var(--pp-acc-soft)); color: #10231A;
-  font: 800 18px/1 var(--pp-head); box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
-html body #main .pp-head h1 { margin: 0; font-size: clamp(24px, 6.4vw, 32px); line-height: 1.1; }
-.pp-en { margin: 2px 0 0; color: var(--pp-muted); font-size: var(--fs-s); }
-.pp-exam { align-self: start; padding: 4px 10px; border-radius: 999px; background: var(--pp-acc-soft); color: var(--pp-ink); font: 700 var(--fs-xs)/1.4 var(--pp-head); white-space: nowrap; }
-.pp-exam.warn { background: var(--h-orange-soft, #FFE8CC); }
-
-/* ---------- karta „Teraz”: jedna następna lekcja, trzy etapy, jeden przycisk ---------- */
-.pp-now { position: relative; margin: 0 0 18px; padding: 18px 18px 20px; border-radius: var(--r-l, 24px); background: var(--pp-card); border: 2px solid var(--pp-line);
-  border-bottom-width: 6px; border-bottom-color: color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 55%, var(--pp-edge)); }
-.pp-now::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 10px; border-radius: var(--r-l, 24px) var(--r-l, 24px) 0 0; background: var(--pc, var(--pp-acc-soft)); }
-html body #main .pp-now h2 { margin: 6px 0 2px; font-size: clamp(26px, 7vw, 34px); line-height: 1.1; }
-.pp-now-m { margin: 0 0 14px; color: var(--pp-muted); font-size: var(--fs-s); }
-.pp-kroki3 { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; counter-reset: k; }
-.pp-kroki3 li { position: relative; display: grid; justify-items: center; gap: 4px; text-align: center; font: 700 var(--fs-xs)/1.2 var(--pp-head); color: var(--pp-muted); }
-.pp-kroki3 li + li::before { content: ""; position: absolute; top: 15px; right: calc(50% + 18px); width: calc(100% - 30px); height: 3px; border-radius: 2px; background: var(--pp-line); }
-.pp-kroki3 .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); color: var(--pp-ink); }
-.pp-kroki3 .pp-teraz { color: var(--pp-ink); }
-.pp-kroki3 .pp-teraz .n { background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); }
-.pp-cta { width: 100%; min-height: 54px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--fs-l); }
-
-/* ---------- kurs: działy (zwinięte poza bieżącym) i ścieżka lekcji ---------- */
-.pp-tabs { margin-bottom: 14px; }
-.pp-tabs .tab { flex: 1 1 0; min-width: 0; padding-inline: 4px; white-space: normal; line-height: 1.15; font-size: clamp(13px, 3.7vw, 16px); }
-.pp-kurs { display: grid; gap: 10px; }
-.pp-dz { border-radius: var(--r-m, 18px); background: var(--pp-card); border: 2px solid var(--pp-line); }
-.pp-dz > summary { list-style: none; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto 22px; gap: 10px; align-items: center; padding: 12px 12px 12px 12px; cursor: pointer; border-radius: inherit; }
-.pp-dz > summary::-webkit-details-marker { display: none; }
-.pp-dz > summary:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 2px; }
-.pp-dz-ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); font: 800 var(--fs-m)/1 var(--pp-head); color: var(--pp-ink); }
-.pp-dz.pp-dz-cur .pp-dz-ico { background: var(--pc, var(--pp-acc-soft)); border-color: color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 60%, var(--pp-edge)); color: #10231A; }
-.pp-dz.pp-dz-done .pp-dz-ico { background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); }
-.pp-dz-t { display: grid; gap: 2px; min-width: 0; }
-.pp-dz-t > b { font: 800 var(--fs-m)/1.2 var(--pp-head); }
-.pp-dz-lista { font-size: var(--fs-xs); line-height: 1.35; color: var(--pp-muted); }
-.pp-dz-lista .ok { color: var(--pp-acc); font-weight: 700; }
-.pp-dz[open] .pp-dz-lista { display: none; }
-.pp-dz-n { font: 700 var(--fs-s)/1 var(--pp-head); color: var(--pp-muted); }
 .pp-chev { width: 20px; height: 20px; color: var(--pp-muted); transition: transform .2s ease; }
-.pp-dz[open] .pp-chev { transform: rotate(180deg); }
-.pp-dz > :not(summary) { margin: 0 12px; }
-.pp-dz > :last-child:not(summary) { margin-bottom: 14px; }
-
-.pp-path, .pp-lpath { list-style: none; margin: 4px 0 10px; padding: 0; display: grid; gap: 6px; }
-.pp-node, .pp-lnode { position: relative; }
-.pp-wiersz { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; width: 100%; min-height: 82px; cursor: pointer; border-radius: 18px; -webkit-tap-highlight-color: transparent; }
-.pp-wiersz:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 2px; }
-.pp-dot { box-sizing: border-box; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; background: var(--pp-card); color: var(--pp-muted);
-  border: 3px solid var(--pp-line); box-shadow: 0 5px 0 var(--pp-edge); font: 800 22px/1 var(--pp-head); transition: transform .12s ease; }
-.pp-dot .pp-ico { width: 28px; height: 28px; stroke-width: 2.6; }
-.pp-wiersz:active .pp-dot { transform: translateY(4px); box-shadow: 0 1px 0 var(--pp-edge); }
-/* ścieżka wije się jak w grze: co drugie kółko odsunięte w prawo */
-.pp-node:nth-child(4n+2) .pp-dot, .pp-lnode:nth-child(4n+2) .pp-dot { margin-left: 26px; }
-.pp-node:nth-child(4n+3) .pp-dot, .pp-lnode:nth-child(4n+3) .pp-dot { margin-left: 42px; }
-.pp-node:nth-child(4n+4) .pp-dot, .pp-lnode:nth-child(4n+4) .pp-dot { margin-left: 26px; }
-.pp-node.st-done .pp-dot, .pp-node.st-mastered .pp-dot, .pp-lnode.pp-done .pp-dot { background: var(--pc, var(--pp-acc-soft)); border-color: color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 55%, var(--pp-edge)); color: #10231A; box-shadow: 0 5px 0 color-mix(in srgb, var(--pc, var(--pp-acc-soft)) 45%, var(--pp-edge)); }
-.pp-node.st-doing .pp-dot { border-color: var(--pp-acc); color: var(--pp-acc); }
-.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot { width: 72px; height: 72px; margin-left: 0; background: var(--pp-acc); border-color: var(--pp-acc); color: var(--accent-ink, #fff); box-shadow: 0 6px 0 var(--pp-acc-edge); animation: ppPuls 2.4s ease-in-out infinite; }
-.pp-node.pp-lock .pp-dot { background: var(--pp-sunk); }
-.pp-lnode.pp-opt .pp-dot { border-style: dashed; box-shadow: none; }
-.pp-ntxt, .pp-ltxt { display: grid; gap: 1px; align-content: center; padding: 4px 0; text-align: left; }
-.pp-ntxt b, .pp-ltxt b { font: 800 var(--fs-m)/1.2 var(--pp-head); color: var(--pp-ink); }
-.pp-nen { font-size: var(--fs-xs); color: var(--pp-muted); }
-.pp-nst, .pp-ltxt > span { font-size: var(--fs-xs); color: var(--pp-muted); font-weight: 600; }
-.pp-node.pp-teraz .pp-nst { color: var(--pp-acc); font-weight: 800; }
-.pp-node.st-done .pp-nst, .pp-node.st-mastered .pp-nst { color: var(--pp-acc); }
-.pp-bubble { position: absolute; left: 8px; top: -14px; padding: 2px 10px; border-radius: 10px; background: var(--pp-card); border: 2px solid var(--pp-acc); color: var(--pp-acc);
-  font: 800 var(--fs-xs)/1.4 var(--pp-head); text-transform: none; animation: ppDymek 1.8s ease-in-out infinite; pointer-events: none; }
-.pp-bubble::after { content: ""; position: absolute; left: 22px; bottom: -7px; width: 10px; height: 10px; background: inherit; border: inherit; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-@keyframes ppPuls { 0%, 100% { outline: 0 solid transparent; } 50% { outline: 7px solid color-mix(in srgb, var(--pp-acc) 22%, transparent); } }
-@keyframes ppDymek { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
-
-/* ---------- ekran lekcji ---------- */
-.pp-lhead { margin: 4px 0 14px; }
-.pp-lhead-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-html body #main .pp-lhead h1 { margin: 0; font-size: clamp(30px, 8vw, 40px); line-height: 1.05; }
-.pp-meta { margin: 6px 0 0; font-size: var(--fs-s); }
-.pp-scbtn2 { display: inline-flex; align-items: center; gap: 6px; flex: none; }
-.pp-pre { margin: 0 0 14px; }
-html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
-.pp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.pp-chip { display: inline-flex; align-items: baseline; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: 999px; background: var(--pp-card); border: 2px solid var(--pp-line); color: var(--pp-ink); cursor: pointer; font: inherit; }
-.pp-chip b { font-family: var(--pp-head); }
-.pp-chip span { font-size: var(--fs-xs); color: var(--pp-muted); }
-.pp-lpath { margin: 6px 0 16px; }
-.pp-lnode .pp-dot { width: 56px; height: 56px; font-size: 20px; }
-.pp-lnode.pp-teraz .pp-dot { width: 64px; height: 64px; }
-.pp-more { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; margin: 16px 0 4px; font-size: var(--fs-s); }
-.pp-more .link { min-height: 44px; }
-
 /* ---------- karty teorii w odtwarzaczu ---------- */
 .lp-card[data-type="tk"] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .lp-card[data-type="tk"] > *, .pp-kroki li > span, .pp-dl, .pp-poj, .pp-poj > *, .pp-ctx li, .pp-sheet > * { min-width: 0; overflow-wrap: break-word; }
@@ -177,8 +86,6 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .pp-zapisane { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin: 6px 0 0; padding: 8px 14px; border-radius: 999px; background: var(--pp-acc-soft); font: 700 var(--fs-s)/1.2 var(--pp-head); color: var(--pp-ink);
   animation: ppZapis .5s cubic-bezier(.16, 1, .3, 1) .3s both; }
 @keyframes ppZapis { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
-.pp-scbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; cursor: pointer; border: 0; font: 700 var(--fs-xs)/1 var(--pp-head); }
-.pp-scbtn .pp-ico { width: 18px; height: 18px; }
 
 /* ---------- Ściąga: okno w lekcji i zakładka przedmiotu ---------- */
 .pp-sheet h2 { margin: 0 0 6px; }
@@ -211,31 +118,15 @@ html body #main .pp-pre h2 { margin: 0 0 8px; font-size: var(--fs-m); }
 .pp-sc-l { display: grid; gap: 8px; }
 .pp-sc-lh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .pp-sc-lh h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 800 var(--fs-m)/1.2 var(--pp-head); }
-.pp-sc-nr { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pp-ink); color: var(--pp-card); font-size: var(--fs-xs); }
 .pp-cw { gap: 8px; margin-bottom: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble, .pp-zapisane, .pp-rysuj .pp-krzywa, .pp-rysuj .pp-sieczna, .pp-rysuj .pp-pkt, .pp-rysuj .pp-lab-tan, .pp-rysuj .pp-lab-p { animation: none; opacity: 1; stroke-dashoffset: 0; }
+  .pp-zapisane, .pp-rysuj .pp-krzywa, .pp-rysuj .pp-sieczna, .pp-rysuj .pp-pkt, .pp-rysuj .pp-lab-tan, .pp-rysuj .pp-lab-p { animation: none; opacity: 1; stroke-dashoffset: 0; }
   .pp-chev { transition: none; }
 }
-html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble, .pp-zapisane) { animation: none; }
+html.calm .pp-zapisane { animation: none; }
 
 /* ---------- poprawki po niezależnej ocenie (4.12): zajęcia i prowadzący, etapy lekcji, słabe tematy, Ściąga działami ---------- */
-.pp-info { margin: -4px 0 16px; font-size: var(--fs-s); }
-.pp-info > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; color: var(--pp-ink); }
-.pp-info > summary::-webkit-details-marker { display: none; }
-.pp-info > summary .pp-ico { width: 20px; height: 20px; color: var(--pp-muted); }
-.pp-info > summary > span { flex: 1 1 auto; min-width: 0; }
-.pp-info[open] .pp-chev { transform: rotate(180deg); }
-.pp-info > summary:focus-visible { outline: 3px solid var(--pp-acc); outline-offset: 2px; border-radius: 10px; }
-.pp-info .people { display: grid; gap: 4px; margin: 2px 0 6px 28px; }
-.pp-info > p { margin: 0 0 0 28px; }
-.pp-etap { display: flex; align-items: center; gap: 8px; margin: 12px 0 2px; font: 800 var(--fs-s)/1.2 var(--pp-head); color: var(--pp-muted); }
-.pp-etap:first-child { margin-top: 0; }
-.pp-etap .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--pp-sunk); border: 2px solid var(--pp-line); color: var(--pp-ink); font-size: var(--fs-xs); }
-.pp-node.pp-slabo .pp-dot { border-color: var(--pp-rise); box-shadow: 0 5px 0 var(--pp-rise); }
-.pp-node.pp-slabo .pp-nst { color: var(--pp-rise); }
-.pp-sc-u > summary .pp-dz-t > b { font-size: var(--fs-m); }
 .pp-sc-u .pp-sc-l + .pp-sc-l { margin-top: 10px; }
 .pp-sc-lh h4 { color: var(--pp-ink); font-size: var(--fs-m); }
 .pp-poj-def mjx-container { font-size: 112%; }
@@ -341,34 +232,11 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
 
 /* ---------- komputer (8.12): ekran lekcji i karty teorii większe; wykres nie wyższy niż ~połowa okna ---------- */
 @media (min-width: 1024px) {
-  html body #main .pp-lhead h1 { font-size: 52px; }
-  .pp-lhead .pp-en { font-size: var(--fs-l); }
-  .pp-lhead .pp-meta { font-size: var(--fs-m); }
-  html body #main .pp-pre h2 { font-size: var(--fs-l); }
-  .pp-chip { min-height: 52px; padding: 10px 18px; font-size: var(--fs-l); }
-  .pp-chip span { font-size: var(--fs-s); }
-  .pp-lpath { gap: 10px; }
-  .pp-etap { margin-top: 20px; font-size: var(--fs-l); }
-  .pp-etap .n { width: 30px; height: 30px; font-size: var(--fs-s); }
-  .pp-lpath .pp-wiersz { grid-template-columns: 160px minmax(0, 1fr); min-height: 108px; }
-  .pp-lnode .pp-dot { width: 76px; height: 76px; font-size: 28px; }
-  .pp-lnode.pp-teraz .pp-dot { width: 88px; height: 88px; }
-  .pp-lnode .pp-dot .pp-ico { width: 34px; height: 34px; }
-  .pp-lnode:nth-child(4n+2) .pp-dot, .pp-lnode:nth-child(4n+4) .pp-dot { margin-left: 36px; }
-  .pp-lnode:nth-child(4n+3) .pp-dot { margin-left: 60px; }
-  .pp-lnode.pp-teraz .pp-dot { margin-left: 0; }
-  .pp-ltxt b { font-size: var(--fs-2xl); }
-  .pp-ltxt > span { font-size: var(--fs-m); }
-  .pp-lnode .pp-bubble { font-size: var(--fs-s); }
-  .pp-lhead ~ .pp-cta { min-height: 64px; font-size: var(--fs-xl); }
-  .pp-lhead ~ .pp-more { font-size: var(--fs-m); }
   .lp .pp-wyk { max-height: 46vh; }
 }
 @media (min-width: 1024px) and (max-height: 820px) { .lp .pp-wyk { max-height: 36vh; } }
 
 /* ---------- Ściąga: druk (8.12) – przycisk obok szukania, na papierze sama ściąga w dwóch kolumnach ---------- */
-.pp-sc-gora { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.pp-sc-gora > .searchbox { flex: 1 1 240px; min-width: 0; }
 .pp-sc-druk { min-height: 44px; flex: none; }
 @media screen { .pp-druk-box { display: none; } }
 @media print {
@@ -379,10 +247,10 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
   .pp-druk-box h1 { margin: 0 0 4mm; font-size: 14pt; border-bottom: 2px solid #111; padding-bottom: 2mm; }
   .pp-druk-box .pp-sc-wynik { columns: 2; column-gap: 7mm; }
   .pp-druk-box .pp-sc-u { display: block; margin: 0 0 3mm; padding: 0; border: 0 !important; border-radius: 0; }
-  .pp-druk-box .pp-sc-u > summary { list-style: none; display: block; padding: 0; margin: 0 0 1.5mm; border: 0; break-after: avoid; }
+  .pp-druk-box .pp-sc-u > summary { list-style: none; display: block; min-height: 0; padding: 0; margin: 0 0 1.5mm; border: 0; break-after: avoid; }
   .pp-druk-box .pp-sc-u > summary::-webkit-details-marker { display: none; }
-  .pp-druk-box .pp-sc-u > summary .pp-dz-t > b { font-size: 11pt; }
-  .pp-druk-box :is(.pp-dz-ico, .pp-dz-n, .pp-chev, .pp-sc-lh button) { display: none !important; }
+  .pp-druk-box .pp-sc-u > summary > b { font-size: 11pt; }
+  .pp-druk-box :is(.pp-chev, .ps-chev, .ps-ile) { display: none !important; }
   .pp-druk-box .pp-sc-l { display: block; margin: 0 0 2mm; padding: 0; border: 0 !important; }
   .pp-druk-box .pp-sc-lh h4 { margin: 0 0 1mm; font-size: 9pt; color: #444 !important; break-after: avoid; }
   .pp-druk-box .pp-dl { display: block; border: 0; }
@@ -390,7 +258,7 @@ html.calm :is(.pp-node.pp-teraz .pp-dot, .pp-lnode.pp-teraz .pp-dot, .pp-bubble,
   .pp-druk-box .pp-poj > summary { display: block; min-height: 0; padding: 0; }
   .pp-druk-box .pp-poj > summary b { font-size: 9.5pt; }
   .pp-druk-box .pp-poj-pl { color: #444 !important; font-size: 8.5pt; margin-left: 2mm; }
-  .pp-druk-box .pp-poj .pp-chev, .pp-druk-box .pp-sc-nr { display: none !important; }
+  .pp-druk-box .pp-poj .pp-chev { display: none !important; }
   .pp-druk-box .pp-poj-def { margin: 0.5mm 0 0; padding: 0; background: none !important; font-size: 8.5pt; }
   .pp-druk-box .pp-wz { display: block; padding: 0; background: none !important; }
   .pp-druk-box .pp-wz > b { display: none; }

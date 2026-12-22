@@ -37,8 +37,8 @@ for (const [n, h] of [["Dziś", "/"], ["Przedmioty", "/materials"], ["przedmiot"
 }
 // stały pastel i te same inicjały przedmiotu na każdym ekranie
 const pc = {};
-await go(p, "/materials"); pc.kafel = await p.locator("#subj-grid > .nb", { hasText: "Analiza matematyczna" }).first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), e.querySelector(".nb-ini")?.textContent]);
 const plakietka = (e) => { const av = e.querySelector(".dt-av"), c = getComputedStyle(av); return [getComputedStyle(av).getPropertyValue("--pc").trim(), av.textContent, c.backgroundColor, c.color]; };
+await go(p, "/materials"); pc.kafel = await p.locator("#subj-lista .dt-row", { hasText: "Analiza matematyczna" }).first().evaluate(plakietka);
 await go(p, "/"); pc.dzis = await p.locator(".dt-przed").evaluate(plakietka);
 await p.click('.dt-przed [aria-label="Zmień przedmiot"]'); pc.wybor = await p.locator("#layer .dt-row", { hasText: "Analiza matematyczna" }).evaluate(plakietka); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 await go(p, "/subject/" + A); pc.okladka = await p.locator("section.cover").first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), getComputedStyle(e.querySelector(".pat")).backgroundColor, getComputedStyle(e.querySelector(".pat")).backgroundImage]);
@@ -93,7 +93,7 @@ for (const w of [390, 360]) { await p.setViewportSize({ width: w, height: 844 })
 await p.setViewportSize({ width: 390, height: 844 });
 // każdy przedmiot kierunku ma własny pastel (do 10 przedmiotów), ciemne inicjały ≥ 7:1
 await go(p, "/materials");
-const pastele = await p.evaluate(() => [...document.querySelectorAll("#subj-grid > .nb")].filter((e) => e.style.getPropertyValue("--pc")).map((e) => [e.querySelector(".nb-ini")?.textContent, e.style.getPropertyValue("--pc").trim(), getComputedStyle(e.querySelector(".nb-top")).backgroundColor, getComputedStyle(e.querySelector(".nb-top")).color]));
+const pastele = await p.evaluate(() => [...document.querySelectorAll("#subj-lista .dt-av")].map((e) => { const c = getComputedStyle(e); return [e.textContent, c.getPropertyValue("--pc").trim(), c.backgroundColor, c.color]; }));
 ok("Przedmioty: każdy przedmiot ma inny pastel, inicjały ≥ 7:1", pastele.length >= 3 && new Set(pastele.map((x) => x[1])).size === Math.min(pastele.length, 10) && pastele.every((x) => cr(x[3], x[2]) >= 7), pastele);
 // przycisk dźwięku w grze ma ikonę
 await go(p, "/gry"); await p.locator("#gra-drabina .btn").click(); await p.locator(".gry").waitFor({ timeout: 15000 }); await p.waitForTimeout(600);
@@ -113,7 +113,7 @@ await p.context().close();
 
 // ---- ciemny zielony ----
 p = await open({ dark: true, hash: "/materials" });
-const dk = await p.evaluate(() => { const e = document.querySelector("#subj-grid > .nb > .nb-top"), c = getComputedStyle(e); return { bg: c.backgroundColor, col: c.color, line: getComputedStyle(document.documentElement).getPropertyValue("--line").trim().toUpperCase() }; });
+const dk = await p.evaluate(() => { const e = document.querySelector("#subj-lista .dt-av"), c = getComputedStyle(e); return { bg: c.backgroundColor, col: c.color, line: getComputedStyle(document.documentElement).getPropertyValue("--line").trim().toUpperCase() }; });
 ok("ciemny: kółko przedmiotu jest pastelowe z ciemnymi literami, linie zostają ciemne", cr(dk.col, dk.bg) >= 7 && lum(dk.bg) > 0.4 && dk.line === "#33493C", dk);
 await p.evaluate(() => { const d = document.createElement("div"); d.className = "lp-banner"; d.id = "t-baner"; d.textContent = "Ścieżka gotowa!"; d.style.animation = "none"; document.body.append(d); });
 const ban = await p.locator("#t-baner").evaluate((e) => { const c = getComputedStyle(e); return { bg: c.backgroundColor, col: c.color }; });

@@ -392,7 +392,7 @@ html:not([data-theme]) :is(.eyebrow, .sk-kick, .lp-kick, .st-krok, .st-nd, .tour
 html:not([data-theme]) :is(.eyebrow, .sr-sec h3, .why .lbl) { color: var(--accent-text); }
 html:not([data-theme]) :is(.typechip, .est-badge, .cls .dz-badge, .zal-when b, .syl-facts small, .datebox small) { text-transform: none; letter-spacing: 0; }
 html:not([data-theme]) .typechip { font-family: var(--f-head); font-weight: 700; white-space: nowrap; }
-html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .st-more-s, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .gry-mini-b > b, .pm-name > span, .th-hero-title, .tl-head, .list .item .t, .rk-name, .more-prof-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
+html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .gry-mini-b > b, .pm-name > span, .th-hero-title, .tl-head, .list .item .t, .rk-name, .more-prof-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
 html:not([data-theme]) :is(.st-count, .th-big, .sk-bignum, .g-ring, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
 
 :where(html:not([data-theme])) small { font-size: var(--fs-s); }

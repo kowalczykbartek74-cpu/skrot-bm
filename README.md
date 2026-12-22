@@ -33,8 +33,8 @@ Przygotowanie pod inne kierunki US (plan: „Skrót – plan wdrożenia na cały
 ## Układ strony
 Pięć zakładek, każda odpowiada na jedno pytanie ucznia (plan: „Skrót BM: plan przejrzystości”):
 - **Postęp do nauki** to jedna miara: „tematy do zaliczeń, które umiesz” (np. 3/14), liczona z zakresu najbliższego zaliczenia (`knowOf` w `index.html`). Temat umiesz po zdanym bilecie wyjścia lekcji albo gdy w mapie postępów jest „umiesz”. Karta „Twój postęp” na Dziś pokazuje tylko to (plus poziom, serię i cel dnia do zabawy); punkty kursu są w przedmiocie i w lekcji. Pod paskiem jest „Zaczęte: N” (temat otwarty, zaczęta lekcja, quiz albo fiszki, ale jeszcze nie „umiesz”), żeby wysiłek był widać. W hero przedmiotu punkty kursu, działy i „przerobione” są zwinięte (`ptsFold`), a prowadzący i prawdopodobny temat zajęć w „Prowadzący i temat zajęć”. Kółko na kafelku przedmiotu to lekcje (podpis „lekcji”). Terminy: licznik pod „Najbliższe” liczy 30 dni od dziś (`nextDaysCounts` w `terminy.js`). Wybór planu liczy miesiące do 11.07.2027 i daje „Najtaniej” planowi, który naprawdę wychodzi taniej (`planCompare` w `skrot-supabase.js`). Na Dziś miejsce w rankingu widać dopiero przy co najmniej 5 osobach; ukrytym pokazuje zaproszenie do rankingu.
-- **Dziś** – krótki ekran: karta „Teraz zrób to” z jednym przyciskiem (kolejność: zaliczenie ≤ 7 dni → zadanie ≤ 2 dni → fiszki do powtórki → nowy materiał → ostatnio otwarty), zajęcia dziś lub jutro i najbliższy termin. Hasło dnia i „Masz 3 minuty?” są niżej, w rzędzie „Na luzie” (`funRow`), pod zajęciami i terminem. „Twój postęp” i „Nowe od ostatniej wizyty” są zwinięte (`homeFold`, stan otwarcia w `bm-fold:*`).
-- **Przedmioty** – wyszukiwarka (przedmioty, materiały, pojęcia, terminy; skrót `/`) i siatka przedmiotów. Przedmiot ma zawsze 3 zakładki: **Ucz się · Ćwicz · Zaliczenie**. Materiał to 3 kroki: **Przeczytaj (Normalnie | Prościej) · Fiszki · Quiz**.
+- **Dziś** (od 22.12.2026) – jeden przedmiot z najbliższym zaliczeniem, następna lekcja z jednym przyciskiem, dwa kolejne zaliczenia (`startHome`, `dtKarta` w `index.html`, style `spokojna.css`). Poziom, monety, seria, zadania dnia i boss są w „Postępach i nagrodach” (`viewProfil`, Więcej → karta profilu). Dawne Dziś zostało tylko dla starszych testów: `localStorage bm-start-flag = "0"`.
+- **Przedmioty** – wyszukiwarka (przedmioty, materiały, pojęcia, terminy; skrót `/`) i lista w kolejności zaliczeń (`#subj-lista`, wiersz `dtWiersz`). Przedmiot ma 3 zakładki: **Lekcje · Ściąga · Zaliczenie** (dawne Ćwicz jest w Zaliczeniu; `tab: "cwicz"` dalej tam prowadzi). Przedmiot bez krótkich nazw i działów z paczki ma jeszcze stary wygląd (Ucz się · Ćwicz · Zaliczenie).
 - **Powtórki** – ile fiszek dziś, przycisk Zacznij, pod spodem mapa postępów.
 - **Terminy** – jedna lista „co i na kiedy” (zadania z Teams, terminy roku, daty zaliczeń) jako oś czasu: karta „Najbliższe”, chipsy rodzaju (zapamiętane w `skrot-termcat`), sekcje Po terminie / Ten tydzień / Następny tydzień / miesiące / Bez daty (dalsze niż 2 miesiące zwinięte), szczegóły w wysuwanym okienku, odhaczanie z „Cofnij”. Rzadsze akcje (kalendarz w telefonie, widok kalendarza, Zrobione) są w menu ⋯. Na komputerze (≥ 1024 px) dwie kolumny z mini-kalendarzem miesiąca. Logika bez DOM w `terminy.js` (strefa Europe/Warsaw, tydzień od poniedziałku, filtr grupy i labu, scalanie tego samego terminu wpisanego dla kilku grup w jedną kartę z tagami); testy: `node --test tests/*.test.js`. Starosta ma przełącznik Moja grupa | Cały rok (`skrot-termscope`). Zrzuty przed/po: `docs/terminy/`.
   Kolokwia i egzaminy mają pole **part** (`W` / `CW` / `LAB`, w oknie terminu „Część przedmiotu”): po nim „Przygotuj się” wybiera datę właściwej części. Stare wpisy bez pola dopasowuje słowo w tytule („wykład”, „ćwicz”, „lab”), potem data z opisu zaliczenia (`ZAL`). Terminy sprzed dołączenia osoby (`progress.joined`) trafiają do zwiniętej sekcji „Minione”, a nie „po terminie”.
@@ -210,12 +210,12 @@ Cała teoria jednego tematu jako tekstowa mapa myśli dla tych, którzy wolą na
 Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone przez Bartka 4.12.2026.
 
 **Ekran przedmiotu:**
-- karta „Teraz” z jednym przyciskiem;
-- zakładki Kurs · Ściąga · Ćwicz · Zaliczenie;
-- ścieżka bieżącego działu, inne działy zwinięte z nazwami tematów, materiały z prezentacji pod działami.
+- kolorowy pas: powrót, nazwa, data zaliczenia w jednym zdaniu i jeden zielony przycisk, który od razu otwiera karty następnej lekcji (`pas`, `glowny`);
+- zakładki Lekcje · Ściąga · Zaliczenie; bieżący dział otwarty, inne zwinięte, materiały z prezentacji pod działami;
+- Zaliczenie (`subjectZal` w `index.html`): każda data raz, próbny test jednym dotknięciem, pod nim krótki quiz, fiszki, plan i zwinięte szczegóły.
 
 **Lekcja:**
-- trzy etapy: Teoria → Trening → Bilet wyjścia;
+- ten sam pas, lista części (teoria → trening → sprawdzenie na koniec), pod nią ściąga, fiszki, quiz i cała lekcja tekstem;
 - rozgrzewka i zagadka są po teorii, na początku treningu.
 
 **Karty teorii:**

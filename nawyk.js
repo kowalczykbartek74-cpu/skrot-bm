@@ -901,7 +901,7 @@
     return h("section", { class: "panel sk-panel nw-linia", id: "nw-linia", "aria-label": PL.zadTytul }, zad, duet, zapr);
   }
   function odswiezLinie() {
-    const el = document.querySelector("#main .nw-linia"); if (!el) { if (A().S?.route?.view === "home" && ZAD.d?.ok) { try { A().render?.(); } catch (e) {} } return; }
+    const el = document.querySelector("#main .nw-linia"); if (!el) { if (["home", "profil"].includes(A().S?.route?.view) && ZAD.d?.ok) { try { A().render?.(); } catch (e) {} } return; }
     const nw = linia(); if (nw) el.replaceWith(nw); else el.remove();
   }
   // Dla ekranu końca karty (pętla 3): „Zadania dnia: 2/4 · +16” jako jeden wiersz albo null.
