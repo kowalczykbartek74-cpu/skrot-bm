@@ -18,13 +18,13 @@ const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
 const L = (c) => c.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
 const cr = (a, b) => { const x = L(rgb(a)), y = L(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-// ---------- K1: „Kup dostęp” na Dziś ma tło akcentu; najwyżej jeden ----------
-for (const konto of ["proba-koniec", "darmowe-bez"]) for (const ld of [true, false]) for (const dark of [false, true]) {
-  const p = await open({ konto: konto === "darmowe-bez" ? "proba-koniec" : konto, ld, dark, ls: konto === "darmowe-bez" ? { "skrot-proba-do": "" } : { "skrot-proba-do": "2026-11-14T10:00:00+01:00", "bm-proba-koniec-pokazane": "1" } });
+// ---------- K1: na Dziś jeden „Kup dostęp”, jako link w linii o dostępie (zielony przycisk należy do lekcji; etap 4 sprzedaży) ----------
+for (const konto of ["proba-koniec"]) for (const ld of [true, false]) for (const dark of [false, true]) {
+  const p = await open({ konto, ld, dark, ls: { "skrot-proba-do": "2026-11-14T10:00:00+01:00", "bm-proba-koniec-pokazane": "1" } });
   const k = await kupy(p);
   const tag = `${konto} ${ld ? "z blokiem lekcji" : "bez bloku lekcji"} ${dark ? "ciemny" : "jasny"}`;
   ok(`K1 ${tag}: na Dziś dokładnie jeden „Kup dostęp”`, k.length === 1, k);
-  ok(`K1 ${tag}: „Kup dostęp” ma tło akcentu (${dark ? "ciemny akcent" : "#1A7F45"}), nie szarą pigułkę, czytelny tekst, ≥ 44 px`, k.length && k.every((x) => x.bg === (dark ? "rgb(74, 222, 139)" : "rgb(26, 127, 69)") && cr(x.col, x.bg) >= 4.5 && x.h >= 44), k);
+  ok(`K1 ${tag}: „Kup dostęp” to czytelny link (≥ 4,5:1, ≥ 44 px)`, k.length && k.every((x) => /link/.test(x.cls) && cr(x.col, dark ? "rgb(15, 26, 20)" : "rgb(253, 249, 240)") >= 4.5 && x.h >= 43.5), k);
   ok(`K1 ${tag}: konsola bez błędów`, !p.errors.length, p.errors);
   await p.close();
 }
@@ -40,28 +40,14 @@ for (const konto of ["proba-koniec", "darmowe-bez"]) for (const ld of [true, fal
 // ---------- K2: jedna linia „Próba: jeszcze N dni · Kup dostęp” (22.12.2026, wcześniej pigułka) ----------
 const DO = "2026-11-19T17:00:00+01:00"; // czwartek 17:00 → start 16.11 17:00
 for (const [time, ile] of [["2026-11-17T10:00:00+01:00", "3 dni"], ["2026-11-18T10:00:00+01:00", "2 dni"], ["2026-11-19T13:00:00+01:00", "4 godz."]]) for (const dark of [false, true]) {
-  const p = await open({ konto: "proba", time, dark, ls: { "mock-proba-do": DO, [`bm-proba-ost-${time.slice(0, 10)}`]: "1" } });
+  const p = await open({ konto: "proba", time, dark, ls: { "mock-proba-do": DO } });
   const r = await p.evaluate(() => { const e = document.querySelector(".uxw-linia"); if (!e) return null; const r = e.getBoundingClientRect(), k = e.querySelector("button"), q = k.getBoundingClientRect(); return { txt: e.innerText.replace(/\s+/g, " ").trim(), top: r.top, bottom: r.bottom, ih: innerHeight, kh: q.height }; });
   ok(`K2 ${ile}${dark ? " ciemny" : ""}: „Próba: jeszcze ${ile}” i „Kup dostęp” ≥ 44 px w pierwszym ekranie`, r && r.txt.startsWith(`Próba: jeszcze ${ile}`) && /Kup dostęp/.test(r.txt) && r.top >= 0 && r.bottom <= r.ih && r.kh >= 43.5, r);
   await p.close();
 }
-{
-  // < 24 h: raz dziennie arkusz z podsumowaniem i planami (199 zł na górze)
-  const time = "2026-11-19T13:00:00+01:00";
-  const p = await open({ konto: "proba", time, ls: { "mock-proba-do": DO } });
-  await p.waitForSelector(".uxw-ost", { timeout: 6000 }).catch(() => {});
-  const sh = await p.evaluate(() => { const d = document.querySelector(".uxw-ost"); return d && { h2: d.querySelector("h2")?.textContent, txt: d.innerText, plany: [...d.querySelectorAll(".uxw-plan")].map((x) => x.innerText.replace(/\s+/g, " ")), prim: d.querySelectorAll(".btn.primary, .uxw-plan.on").length }; });
-  ok("K2 < 24 h: arkusz „Zostało 4 godz. próby” z dwoma planami, 199 zł pierwszy i zaznaczony", sh && sh.h2 === "Zostało 4 godz. próby" && sh.plany.length === 2 && /199 zł/.test(sh.plany[0]) && /35 zł/.test(sh.plany[1]), sh);
-  await p.reload(); await ready(p);
-  ok("K2 < 24 h: po przeładowaniu tego samego dnia arkusza nie ma", !(await p.locator(".uxw-ost").count()));
-  await p.close();
-  const p2 = await open({ konto: "proba", time: "2026-11-18T10:00:00+01:00", ls: { "mock-proba-do": DO } });
-  ok("K2 > 24 h: bez arkusza", !(await p2.locator(".uxw-ost").count()));
-  await p2.close();
-}
 for (const [konto, ls] of [["platne", {}], ["darmowe", {}], ["proba-koniec", { "bm-proba-koniec-pokazane": "1" }]]) {
   const p = await open({ konto, ls });
-  ok(`K2 konto ${konto}: bez linii próby`, !(await p.locator(".uxw-linia").count()));
+  ok(`K2 konto ${konto}: bez linii „Próba: …”`, !(await p.locator(".uxw-linia", { hasText: "Próba:" }).count()));
   await p.close();
 }
 {
@@ -113,26 +99,26 @@ for (const lang of ["pl", "en"]) {
 }
 {
   const p = await open({ konto: "platne", hash: "/ustawienia/konto", sel: "#main" });
-  ok("K4: konto płatne dalej „do końca 2. semestru”", /student@x\.pl · do końca 2\. semestru/.test(await p.locator("#main").innerText()));
+  ok("K4: konto płatne: „do 11 lipca 2027”", /student@x\.pl · do 11\s+lipca\s+2027/.test(await p.locator("#main").innerText()));
   await p.close();
 }
 
 // ---------- K5: błąd startu próby → okno z „Wybierz plan”, „Napisz do nas”, „Zamknij” ----------
 for (const [err, re] of [["wykorzystany", /Na tym koncie okres próbny już był\. Twoje postępy z próby czekają\. Dostęp: 199 zł do 11 lipca 2027 albo 35 zł \/ mies\./], ["urzadzenie", /Z tego telefonu ktoś już korzystał z próby\. Jeśli to Twój pierwszy raz, napisz do nas, włączymy ją ręcznie\./]]) {
   const p = await open({ konto: "darmowe", ls: { "mock-proba-blad": err } });
-  await p.click(".uxw-pasek-b"); await p.waitForTimeout(600);
+  await p.click(".uxw-linia .link"); await p.waitForTimeout(600);
   const m = await p.evaluate(() => { const d = document.querySelector(".uxw-blad"); return d && { txt: d.innerText, btn: [...d.querySelectorAll("button, a")].map((x) => ({ t: x.textContent.trim(), prim: x.classList.contains("primary"), href: x.getAttribute("href"), h: Math.round(x.getBoundingClientRect().height) })) }; });
   ok(`K5 ${err}: tekst z C2`, m && re.test(m.txt), m?.txt);
   ok(`K5 ${err}: przyciski „Wybierz plan” (główny), „Napisz do nas” (mailto z tematem), „Zamknij”, każdy ≥ 44 px`, m && m.btn[0]?.t === "Wybierz plan" && m.btn[0].prim && m.btn.some((x) => x.t === "Napisz do nas" && /^mailto:.+\?subject=Okres%20pr%C3%B3bny%20%E2%80%93%20student%40x\.pl/.test(x.href || "")) && m.btn.some((x) => x.t === "Zamknij") && m.btn.every((x) => x.h >= 44), m?.btn);
   const mail = await p.evaluate(() => { const a = document.querySelector(".uxw-blad a.btn"); const c = getComputedStyle(a); return { col: c.color, dec: c.textDecorationLine }; });
   ok(`K5 ${err}: „Napisz do nas” jak drugorzędny przycisk H2 (tusz #10231A, bez podkreślenia linku)`, mail.col === "rgb(16, 35, 26)" && mail.dec === "none", mail);
   await p.click(".uxw-blad .btn.primary"); await p.waitForTimeout(500);
-  ok(`K5 ${err}: „Wybierz plan” otwiera ekran zakupu z planami`, (await p.evaluate(() => location.hash === "#/dostep" && document.querySelectorAll(".pw-plany .uxw-plan").length === 2)));
+  ok(`K5 ${err}: „Wybierz plan” otwiera ekran zakupu z planami`, (await p.evaluate(() => location.hash === "#/dostep" && document.querySelectorAll(".zk-plan").length === 2)));
   await p.close();
 }
 {
   const p = await open({ konto: "darmowe", lang: "en", ls: { "mock-proba-blad": "urzadzenie" } });
-  await p.click(".uxw-pasek-b"); await p.waitForTimeout(600);
+  await p.click(".uxw-linia .link"); await p.waitForTimeout(600);
   const t = await p.locator(".uxw-blad").innerText().catch(() => "");
   ok("K5 EN: okno błędu po angielsku", /A trial was already used on this device\. If it’s your first time, write to us and we’ll turn it on manually\./.test(t) && /Choose a plan/.test(t) && /Write to us/.test(t) && /Close/.test(t), t);
   await p.close();

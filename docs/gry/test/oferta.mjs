@@ -18,8 +18,8 @@ const STARE = /oba semestry|both semesters|Cały rok nauki|whole year of study|k
 const b = await chromium.launch(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
 
 if (CZESC !== "quiz") for (const [lang, w, t] of [
-  ["pl", 360, { li: "10 przedmiotów 1. semestru", faq: "2. semestr: w przygotowaniu", sem: "Przedmioty 2. semestru są w przygotowaniu.", blik: "BLIK albo karta, odnawia się", jak: "tak samo w obu planach", okno: "Teraz są w nim lekcje z 1. semestru", h1: "Przygotuj się na" }],
-  ["en", 1280, { li: "10 semester 1 subjects", faq: "Semester 2: in preparation", sem: "Semester 2 subjects are in preparation.", blik: "BLIK or card, renews", jak: "the same in both plans", okno: "It has semester 1 lessons now", h1: "Get ready for" }]]) {
+  ["pl", 360, { li: "10 przedmiotów 1. semestru", faq: "2. semestr: w przygotowaniu", sem: "Przedmioty 2. semestru są w przygotowaniu.", blik: "BLIK albo karta, odnawia się", h1: "Pełny dostęp do", sem2: "Przedmioty 2. semestru: w przygotowaniu" }],
+  ["en", 1280, { li: "10 semester 1 subjects", faq: "Semester 2: in preparation", sem: "Semester 2 subjects are in preparation.", blik: "BLIK or card, renews", h1: "Full access to", sem2: "Semester 2 subjects: in preparation" }]]) {
   let p = await page(b, { konto: "brak", lang, w });
   await p.goto(BASE + "index.html");
   ok(`${lang}: wejście mówi o 1. semestrze`, await jest(p, "#weOferta", t.li), await txt(p, "#weOferta"));
@@ -30,15 +30,11 @@ if (CZESC !== "quiz") for (const [lang, w, t] of [
 
   p = await page(b, { konto: "darmowe", lang, w, ls: LS() });
   await p.goto(BASE + "index.html#/dostep");
-  ok(`${lang}: ekran zakupu: nagłówek`, await jest(p, ".pw h1", t.h1), await txt(p, ".pw h1"));
-  ok(`${lang}: ekran zakupu: 2. semestr w przygotowaniu`, await jest(p, ".pw-top .pw-pod", t.sem), await txt(p, ".pw-top"));
-  ok(`${lang}: plan miesięczny z BLIKIEM`, await jest(p, ".uxw-plan", t.blik), await txt(p, ".uxw-plany"));
-  ok(`${lang}: „Jak zapłacę” o obu planach`, (await txt(p, ".pw")).includes(t.jak));
-  ok(`${lang}: ekran zakupu bez starych obietnic, mieści się na szerokość`, !STARE.test(await txt(p, ".pw")) && await szer(p));
+  ok(`${lang}: ekran zakupu: nagłówek`, await jest(p, ".zk h1", t.h1), await txt(p, ".zk h1"));
+  ok(`${lang}: ekran zakupu: 2. semestr w przygotowaniu`, await jest(p, ".zk-czeka", t.sem2), await txt(p, ".zk-ma"));
+  ok(`${lang}: oba plany z BLIKIEM`, await p.locator(".zk-plan", { hasText: "BLIK" }).count() === 2 && await jest(p, ".zk-plan", t.blik), await txt(p, ".zk-plany"));
+  ok(`${lang}: ekran zakupu bez starych obietnic, mieści się na szerokość`, !STARE.test(await txt(p, ".zk")) && await szer(p));
   await shot(p, `dostep-${lang}-${w}`);
-  await p.click(".pw-kup-2", { timeout: 15000 });
-  ok(`${lang}: ostatnie okno przed płatnością mówi, co jest teraz`, await jest(p, ".modal p", t.okno), await txt(p, ".modal"));
-  await p.waitForTimeout(1200); await shot(p, `okno-${lang}-${w}`);
   ok(`${lang}: bez błędów w konsoli`, !p.errors.length, p.errors);
   await p.context().close();
 

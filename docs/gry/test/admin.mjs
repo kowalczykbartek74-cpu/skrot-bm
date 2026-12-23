@@ -58,8 +58,8 @@ async function zDrugimRocznikiem(p) {
   await q.context().route(/buy\.stripe\.com/, (rt) => { stripe.push(rt.request().url()); rt.fulfill({ contentType: "text/html", body: "<p>stripe</p>" }); });
   await q.goto(BASE + "index.html?z=ig-zarzadzanie"); await q.waitForTimeout(2200);
   await q.evaluate(() => window.skrot.buy("rok")); await q.waitForTimeout(500);
-  await q.locator(".modal input[type=checkbox]").nth(0).check(); await q.locator(".modal input[type=checkbox]").nth(1).check();
-  await q.click(".modal .btn.primary"); await q.waitForTimeout(1500);
+  await q.check("#zk-reg"); await q.check("#zk-teraz"); await q.click(".zk-form button[type=submit]"); // ekran zakupu (etap 4 sprzedaży)
+  for (let i = 0; i < 40 && !stripe.length; i++) await q.waitForTimeout(150);
   const ref = stripe.length ? new URL(stripe[0]).searchParams.get("client_reference_id") : null;
   ok("B: zakup: client_reference_id = konto____źródło (bez kodu)", ref === `${UID}____ig-zarzadzanie`, stripe);
   await q.context().close();

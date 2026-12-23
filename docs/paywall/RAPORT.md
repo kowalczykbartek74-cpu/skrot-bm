@@ -6,6 +6,15 @@ Wzór: rolka „What would you rate your paywall out of 10?” (instagram.com/re
 
 Gałąź `paywall/drabina` (worktree `~/skrot-bm-paywall`). **WDROŻONE 11.12.2026** na zdawalni.pl (main 6c4acce, po rebase na „Terminy i Kalendarz prościej” 6b0aa16; i18n `v=20261211-pw`). Sprawdzone na żywo: #/dostep, oba plany i przycisk na 1. ekranie telefonu.
 
+## Od 23.12.2026: zakup na jednym ekranie (etap 4 sprzedaży)
+
+Niżej jest opis z 11.12.2026. Od etapu 4 ekran wygląda inaczej:
+- co jest w środku, dwa plany (radio), obie zgody, kod polecający pod linkiem i „Zapłać 199 zł” są razem (`viewDostep`, `zkForm` w `index.html`, style `.zk` w `spokojna.css`); okno „Zanim zapłacisz” zniknęło, płatność i zapis zgód robi `skrot.zaplac`;
+- po końcu próby ten sam ekran ma nagłówek „Twoje 3 dni minęły” i otwiera się raz sam z Dziś; okna końca próby i „Zostało N godz.” usunięte;
+- tabela, pytania, licznik osób i miejsce na opinie usunięte z ekranu (najważniejsze odpowiedzi są przy planach i w Pomocy);
+- krok `kup` w sumach dziennych znaczy teraz „kliknięte Zapłać z obiema zgodami”, a nie „wybrany plan”, więc liczb sprzed 23.12.2026 nie porównujemy wprost;
+- testy: `docs/gry/test/zakup.mjs`, `docs/paywall/przeplyw.mjs`.
+
 ## Co się zmieniło
 
 - **Jeden ekran zakupu `#/dostep`** (`viewDostep` w index.html, logika w `dostep.js`). Prowadzi tu każda kłódka:

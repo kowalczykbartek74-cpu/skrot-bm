@@ -37,31 +37,7 @@ for (const [konto, ls] of [["darmowe", {}], ["proba-koniec", PK]]) for (const da
   await p.close();
 }
 
-// ---------- K2: skrot.buy() bez planu → ekran zakupu #/dostep (paywall 11.12.2026, docs/paywall/RAPORT.md) ----------
-for (const lang of ["pl", "en"]) {
-  const p = await open({ konto: "proba-koniec", ls: PK, lang });
-  await p.evaluate(() => window.skrot.buy()); await p.waitForTimeout(800);
-  const r = await p.evaluate(() => { const c = [...document.querySelectorAll(".pw-plany .uxw-plan")]; const k = document.querySelector(".pw-dol .btn.primary"); return { hash: location.hash, plany: c.map((x) => ({ p: x.dataset.plan, t: x.innerText.replace(/\s+/g, " "), on: x.getAttribute("aria-checked") })), kup: k && { t: k.textContent.trim(), h: Math.round(k.getBoundingClientRect().height), dol: Math.round(k.getBoundingClientRect().bottom) } }; });
-  ok(`K2 ${lang}: ekran #/dostep, karta 199 zł pierwsza i zaznaczona`, r.hash === "#/dostep" && r.plany[0]?.p === "rok" && r.plany[0].on === "true", r);
-  ok(`K2 ${lang}: na karcie 199 zł „${lang === "pl" ? "to ok. X zł miesięcznie" : "about X zł a month"}”`, (lang === "pl" ? /199 zł to ok\. \d+ zł miesięcznie/ : /199 zł about \d+ zł a month/).test(r.plany[0]?.t || ""), r.plany[0]);
-  ok(`K2 ${lang}: po próbie główny przycisk „Wybierz 199 zł” przyklejony na dole, ≥ 44 px, na pierwszym ekranie`, r.kup && /199/.test(r.kup.t) && r.kup.h >= 44 && r.kup.dol <= 844, r.kup);
-  await p.close();
-}
-
-// ---------- K3: przycisk płatności bez zgód ----------
-for (const lang of ["pl", "en"]) {
-  const p = await open({ konto: "proba-koniec", ls: PK, lang });
-  await p.evaluate(() => window.skrot.buy("rok")); await p.waitForTimeout(500);
-  const sel = ':is([aria-label="Zanim zapłacisz"], [aria-label="Before you pay"])';
-  const pay = p.locator(`${sel} .btn.primary`);
-  ok(`K3 ${lang}: przycisk płatności aktywny, przyciski okna ≥ 44 px`, !(await pay.isDisabled()) && (await p.evaluate((sel) => [...document.querySelectorAll(`${sel} .btn`)].every((x) => x.getBoundingClientRect().height >= 44), sel)));
-  await pay.click(); await p.waitForTimeout(200);
-  const r = await p.evaluate((sel) => { const m = document.querySelector(`${sel} .uxw-zgody[role=alert]`); return { msg: m && !m.hidden ? m.textContent : null, fokus: document.activeElement?.type, pierwszy: document.activeElement === document.querySelector(`${sel} input[type=checkbox]`) }; }, sel);
-  ok(`K3 ${lang}: komunikat role=alert „${lang === "pl" ? "Zaznacz obie zgody powyżej…" : "Tick both boxes above…"}” i fokus na pierwszym polu`, (lang === "pl" ? r.msg === "Zaznacz obie zgody powyżej, żeby przejść do płatności." : r.msg === "Tick both boxes above to continue to payment.") && r.pierwszy, r);
-  await p.locator(`${sel} input[type=checkbox]`).first().check(); await pay.click(); await p.waitForTimeout(200);
-  ok(`K3 ${lang}: po jednej zgodzie fokus przechodzi na drugą`, await p.evaluate((sel) => document.activeElement === document.querySelectorAll(`${sel} input[type=checkbox]`)[1], sel));
-  await p.close();
-}
+// K2 i K3 (ekran zakupu, zgody przed płatnością): zakup.mjs, od etapu 4 sprzedaży na jednym ekranie.
 
 // ---------- K4: SQL v54 i karta „+2 dni” ----------
 {
@@ -90,10 +66,10 @@ for (const lang of ["pl", "en"]) {
   const p = await open({ konto: "platne", lang });
   await p.evaluate(() => { window.skrot.plan = "miesiac"; window.skrot.manage(); }); await p.waitForTimeout(400);
   const r = await p.evaluate(() => { const d = document.querySelector(".uxw-porownanie"); return d && { t: d.innerText.replace(/\s+/g, " "), btn: [...d.querySelectorAll("button")].map((x) => ({ t: x.textContent, h: Math.round(x.getBoundingClientRect().height) })) }; });
-  ok(`K5 ${lang}: arkusz z porównaniem do lipca i 199 zł, „Przejdź na 199 zł” i portal (w tym anulowanie)`, r && (lang === "pl" ? /Płacąc co miesiąc, do lipca zapłacisz razem ok\. \d+ zł\. Plan do lipca kosztuje 199 zł\./.test(r.t) && r.btn.some((x) => x.t === "Przejdź na 199 zł") && r.btn.some((x) => /anulowanie/.test(x.t)) : /Paying monthly, you'll pay about \d+ zł in total until July/.test(r.t) && r.btn.some((x) => x.t === "Switch to 199 zł") && r.btn.some((x) => /cancelling/.test(x.t))) && r.btn.every((x) => x.h >= 44), r);
+  ok(`K5 ${lang}: arkusz z porównaniem do lipca i 199 zł, „Przejdź na 199 zł” i portal (w tym anulowanie)`, r && (lang === "pl" ? /Płacąc co miesiąc, do 11 lipca zapłacisz razem ok\. \d+ zł\. Plan do 11 lipca kosztuje 199 zł raz\./.test(r.t) && r.btn.some((x) => x.t === "Przejdź na 199 zł") && r.btn.some((x) => /anulowanie/.test(x.t)) : /Paying monthly, you will pay about \d+ zł in total by 11 July/.test(r.t) && r.btn.some((x) => x.t === "Switch to 199 zł") && r.btn.some((x) => /cancelling/.test(x.t))) && r.btn.every((x) => x.h >= 44), r);
   if (lang === "pl") {
     await p.click('.uxw-porownanie button:has-text("Przejdź na 199 zł")'); await p.waitForTimeout(500);
-    ok("K5: „Przejdź na 199 zł” → okno zgód planu 199 zł", await p.evaluate(() => /199/.test(document.querySelector('[aria-label="Zanim zapłacisz"] .btn.primary')?.textContent || "")));
+    ok("K5: „Przejdź na 199 zł” → ekran zakupu z planem 199 zł", await p.evaluate(() => /199/.test(document.querySelector(".zk-form button[type=submit]")?.textContent || "") && document.querySelectorAll(".zk-plan").length === 1));
   }
   await p.close();
 }

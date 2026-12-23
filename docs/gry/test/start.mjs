@@ -29,7 +29,7 @@ const karta = (p) => p.locator(".dt-karta").innerText();
 {
   const p = await open(), t = await karta(p);
   ok("bez pytań na start, bez okien i wycieczki", !(await p.locator(".st-start, .tour, #layer .scrim").count()));
-  ok("najbliższe zaliczenie wybiera przedmiot (logistyka, 12 stycznia)", /Logistyka/.test(t) && /Zapasy/.test(t) && /12 stycznia/.test(t) && /za 21 dni/.test(t), t);
+  ok("najbliższe zaliczenie wybiera przedmiot (logistyka, 12 stycznia)", /Logistyka/.test(t) && /Zapasy/.test(t) && /12 stycznia/.test(t) && /za\s21\sdni/.test(t), t);
   ok("jeden główny przycisk na ekranie", (await p.locator("main .btn.primary:visible").count()) === 1, await p.locator("main .btn.primary:visible").allInnerTexts());
   ok("na Dziś nie ma XP, monet ani rangi", !/XP|monet|ranga/i.test(await p.locator("main .greet").innerText()) && !(await p.locator("main .rk").count()));
   await p.click('.dt-przed [aria-label="Zmień przedmiot"]'); await p.waitForSelector(".dt-lista");

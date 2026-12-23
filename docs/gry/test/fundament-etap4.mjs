@@ -16,12 +16,12 @@ async function otworz({ rocznik = null, status = "platny", lang = "pl", w = 375,
 }
 async function zaplac(p) {
   await p.evaluate(() => window.skrot.buy("rok")); await p.waitForTimeout(800);
-  const modal = p.locator(".modal").last();
-  const txt = await modal.innerText().catch(() => "");
-  if (!/Zanim zapłacisz|Before you pay/.test(txt)) return { txt, url: null };
-  for (const c of await modal.locator("input[type=checkbox]").all()) await c.check();
-  await modal.locator("button", { hasText: /Przejdź do płatności|Go to payment/ }).click();
-  await p.waitForTimeout(1500);
+  const ekran = p.locator(".zk"); // plany, zgody i „Zapłać” na jednym ekranie (etap 4 sprzedaży)
+  const txt = await ekran.innerText().catch(() => "");
+  if (!/Zapłać|Pay /.test(txt)) return { txt, url: null };
+  for (const c of await ekran.locator(".zk-zgody input").all()) await c.check();
+  await ekran.locator("button[type=submit]").click();
+  for (let i = 0; i < 40 && !p.stripe; i++) await p.waitForTimeout(150); // zapis zgody i kroku idzie przed przejściem do Stripe
   return { txt, url: p.stripe };
 }
 const rpc = (p, fn) => p.evaluate((f) => (window.__rpc || []).filter((x) => x.fn === f || x[0] === f || x.name === f).length, fn);
@@ -29,7 +29,7 @@ const rpc = (p, fn) => p.evaluate((f) => (window.__rpc || []).filter((x) => x.fn
 // A. BM: bez sprawdzania rocznika, link i client_reference_id bez zmian
 let p = await otworz();
 let z = await zaplac(p);
-ok("A BM: okno „Zanim zapłacisz”", /Zanim zapłacisz/.test(z.txt), z.txt);
+ok("A BM: ekran zakupu ze zgodami", /Znam i akceptuję/.test(z.txt) && /Zapłać/.test(z.txt), z.txt);
 ok("A BM: link Stripe rok", z.url && z.url.startsWith("https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800"), z.url);
 ok("A BM: client_reference_id = samo konto (jak przed zmianą)", z.url && new URL(z.url).searchParams.get("client_reference_id") === UID, z.url);
 ok("A BM: strona nie pyta bazy o rocznik", (await rpc(p, "nauka_rocznik_do_kupienia")) === 0);
@@ -39,7 +39,7 @@ await p.context().close();
 // B. rocznik testowy ze statusem platny: ten sam link, rocznik jako 4. część
 p = await otworz({ rocznik: TEST_ID });
 z = await zaplac(p);
-ok("B testowy płatny: okno „Zanim zapłacisz”", /Zanim zapłacisz/.test(z.txt), z.txt);
+ok("B testowy płatny: ekran zakupu ze zgodami", /Znam i akceptuję/.test(z.txt) && /Zapłać/.test(z.txt), z.txt);
 ok("B testowy płatny: ten sam Payment Link", z.url && z.url.startsWith("https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800"), z.url);
 ok("B testowy płatny: client_reference_id z rocznikiem", z.url && new URL(z.url).searchParams.get("client_reference_id") === `${UID}______${TEST_ID}`, z.url);
 await p.context().close();
@@ -65,7 +65,7 @@ for (const [lang, w] of [["pl", 375], ["en", 375], ["pl", 1280], ["en", 1280]]) 
 // D. baza bez v45 (brak funkcji): kupno rocznika testowego jak dotąd (nie blokujemy)
 p = await otworz({ rocznik: TEST_ID, status: "oczekujacy", ls: { "mock-v45": "0" } });
 z = await zaplac(p);
-ok("D bez v45: płatność jak dotąd", /Zanim zapłacisz/.test(z.txt) && !!z.url, z);
+ok("D bez v45: płatność jak dotąd", /Zapłać/.test(z.txt) && !!z.url, z);
 await p.context().close();
 
 await b.close();

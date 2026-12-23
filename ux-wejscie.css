@@ -11,91 +11,25 @@ html:not([data-theme]) .btn.primary.uxw-lime:focus-visible { outline: 3px solid 
 
 html[data-green="dark"]:not([data-theme]).needlogin, html[data-green="dark"]:not([data-theme]).needlogin body { background: var(--h-paper); }
 
-/* ===== Arkusz „Włączyć teraz 3 dni?” (po pierwszym logowaniu) ===== */
-.uxw-sheet { text-align: left; }
-.uxw-sheet .uxw-face { display: flex; justify-content: center; }
-.uxw-sheet .uxw-face .stas-face { display: block; width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 4px var(--h-acc-soft, #DDF3D0); }
-.uxw-sheet h2, .uxw-sheet > p { text-align: center; }
-.uxw-sheet .uxw-actions { display: grid; gap: 8px; margin-top: 4px; }
-.uxw-sheet .btn.uxw-big { width: 100%; min-height: 52px; justify-content: center; }
-
-/* ===== Pigułka okresu próbnego na Dziś (nad panelem Stasia) ===== */
-.uxw-pasek { display: flex; align-items: center; gap: 10px; min-height: 52px; max-height: 56px; box-sizing: border-box; padding: 4px 4px 4px 14px; border-radius: 999px;
-  background: var(--h-acc-soft, #DDF3D0); color: var(--h-ink, #10231A); font-weight: 700; font-size: var(--fs-m); line-height: 1.25; }
-.uxw-pasek .uxw-ico { display: inline-flex; flex: none; color: var(--h-acc, #1A7F45); }
-.uxw-pasek .uxw-pasek-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.uxw-pasek .uxw-pasek-b { flex: none; min-height: 44px; min-width: 64px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--h-acc, #1A7F45); color: var(--h-acc-ink, #FFFFFF);
-  font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--h-acc-edge, #0F5A2F); }
-.uxw-pasek .uxw-pasek-b:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--h-acc-edge, #0F5A2F); }
-.uxw-pasek .uxw-pasek-b:focus-visible { outline: 3px solid var(--h-ink, #10231A); outline-offset: 2px; }
-
-/* ===== Ruch: wyłączany przez reduced-motion i „Mniej animacji” ===== */
-@media (prefers-reduced-motion: reduce) { .uxw-pasek, .uxw-pasek *, .uxw-sheet, .uxw-sheet * { animation: none !important; transition: none !important; } .uxw-pasek .uxw-pasek-b:active { transform: none; } }
-html.calm .uxw-pasek, html.calm .uxw-pasek *, html.calm .uxw-sheet, html.calm .uxw-sheet * { animation: none !important; transition: none !important; }
-html.calm .uxw-pasek .uxw-pasek-b:active { transform: none; }
-
-/* Komputer: nagłówek „Mniej szukania. Więcej / zdanych zaliczeń.” zawsze w 2 liniach (podział przed „zdanych”, także w EN),
-   żeby dochodzące po kolei czcionki nie zmieniały liczby linii i nie przesuwały panelu (CLS). */
-
-/* ===== Etap 2: widoczna próba i uczciwe przyciski zakupu ===== */
-/* Pasek „Masz jeszcze 3 dni” w jednej linii od 360 px; „Włącz” limonkowe jak cała ścieżka próby. */
-@media (max-width: 380px) { .uxw-pasek { gap: 8px; padding-left: 12px; font-size: var(--fs-s); } .uxw-pasek .uxw-pasek-b { padding: 0 14px; } }
-html:not([data-theme]) .uxw-pasek .uxw-pasek-b.uxw-lime { background: var(--h-lime); color: var(--h-lime-ink, #10231A); box-shadow: 0 3px 0 var(--h-lime-edge); }
-/* Pigułka „Próba · dzień X z 3 · do czw 17:00 · Plany”; w ostatnich 24 h kolor ostrzeżenia (tekst tuszem, ≥ 4,5:1). */
-.uxw-pasek.uxw-proba { background: var(--h-acc-soft, #DDF3D0); }
-.uxw-pasek.uxw-proba.warn { background: var(--h-orange-soft, #FFE8CC); box-shadow: inset 0 0 0 2px var(--h-orange, #B35400); }
-.uxw-pasek.uxw-proba.warn .uxw-ico { color: var(--h-orange, #B35400); }
-.uxw-pasek .uxw-pasek-link { flex: none; min-height: 44px; min-width: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--h-card, #FFFFFF); color: var(--h-ink, #10231A);
-  font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.uxw-pasek .uxw-pasek-link:focus-visible { outline: 3px solid var(--h-ink, #10231A); outline-offset: 2px; }
 /* przyciskZakupu(): „Wypróbuj 3 dni” (limonka) + link „Kup dostęp”; po próbie zielony „Kup dostęp” albo link „Zobacz plany”. */
 .uxw-zakup { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; vertical-align: middle; }
 .uxw-zakup .btn { min-height: 48px; padding: 0 20px; }
 .uxw-zakup .link { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; font-weight: 700; }
 /* Karty planu (arkusz ostatnich 24 h, ekran końca próby): 199 zł na górze i zaznaczony. */
-.uxw-plany { display: grid; gap: 10px; }
-.uxw-plan { display: grid; gap: 2px; width: 100%; min-height: 64px; padding: 14px 16px; text-align: left; font: inherit; cursor: pointer; border-radius: var(--r-l);
-  background: var(--h-card, #FFFFFF); color: var(--h-ink, #10231A); border: 2px solid var(--h-line, #E1E8DD); }
-.uxw-plan.on { background: var(--h-acc-soft, #DDF3D0); border-color: var(--h-acc, #1A7F45); }
-.uxw-plan .uxw-plan-t { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.uxw-plan .uxw-plan-tag { padding: 2px 10px; border-radius: 999px; background: var(--h-acc, #1A7F45); color: var(--h-acc-ink, #FFFFFF); font-size: var(--fs-xs); font-weight: 800; }
-.uxw-plan .uxw-plan-c { font-size: var(--fs-2xl); font-weight: 800; }
-.uxw-plan .uxw-plan-p { color: var(--h-muted, #3E5046); font-size: var(--fs-s); }
-.uxw-plan:focus-visible { outline: 3px solid var(--h-ink, #10231A); outline-offset: 2px; }
-.uxw-ost .uxw-ost-p { margin: 0; color: var(--h-muted, #3E5046); }
-:is(.uxw-ost, .uxw-blad) .btn.uxw-big { width: 100%; min-height: 52px; justify-content: center; text-align: center; }
-.uxw-blad .uxw-actions, .uxw-sheet .uxw-actions { display: grid; gap: 8px; }
+:is(.uxw-blad) .btn.uxw-big { width: 100%; min-height: 52px; justify-content: center; text-align: center; }
+.uxw-blad .uxw-actions { display: grid; gap: 8px; }
 /* Okna: fokus na nagłówku (bez grubego pierścienia), pierścień tylko przy klawiaturze. */
-:is(.uxw-sheet, .uxw-ost, .uxw-blad, .uxw-koniec) h2:focus { outline: none; }
-.uxw-sheet .uxw-face { margin-bottom: 8px; }
-@media (min-width: 900px) { .uxw-sheet .uxw-face .stas-face { width: 80px; height: 80px; } }
+:is(.uxw-blad) h2:focus { outline: none; }
 /* Powitanie próby: przyciski kroków ≥ 44 px. */
 .welcome-step .btn { min-height: 44px; }
-@media (prefers-reduced-motion: reduce) { .uxw-plan, .uxw-zakup * { transition: none !important; animation: none !important; } }
-html.calm .uxw-plan, html.calm .uxw-zakup * { transition: none !important; animation: none !important; }
-/* Kierunki „Wkrótce” na ekranie wejścia: podpis zawija się (bez poziomego przewijania przy 360 px), tag widoczny. */
+@media (prefers-reduced-motion: reduce) { .uxw-zakup * { transition: none !important; animation: none !important; } }
+html.calm .uxw-zakup * { transition: none !important; animation: none !important; }
 
-/* ===== Etap 2 · runda 2 ===== */
 /* „Napisz do nas” (link mailto w oknie błędu) wygląda jak drugorzędny przycisk H2, nie jak link przeglądarki. */
-html:not([data-theme]) :is(.uxw-blad, .uxw-ost, .uxw-koniec) a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
-html:not([data-theme]) :is(.uxw-blad, .uxw-ost, .uxw-koniec) a.btn:hover { border-color: var(--h-acc); }
-html:not([data-theme]) :is(.uxw-blad, .uxw-ost, .uxw-koniec) a.btn:focus-visible { outline: 3px solid var(--h-ink); outline-offset: 2px; }
-/* Pigułka próby: data i godzina nie rozdzielają się między linie; w ostatnich 24 h pozostały czas pogrubiony. */
-.uxw-pasek .uxw-nowrap { white-space: nowrap; }
-.uxw-pasek.warn .uxw-pasek-t b { font-weight: 800; }
-/* Pasek po próbie / bez dostępu nad panelem: „Kup dostęp” w kolorze akcentu (jedyny na Dziś). */
-.uxw-pasek:is(.uxw-po, .uxw-pelny) { background: var(--h-card, #FFFFFF); box-shadow: 0 0 0 2px var(--h-line); font-size: var(--fs-s); }
-.uxw-pasek.uxw-po { box-shadow: inset 0 0 0 2px var(--h-orange, #B35400); background: var(--h-orange-soft, #FFE8CC); }
-.uxw-pasek:is(.uxw-po, .uxw-pelny) .uxw-ico { color: var(--h-muted, #3E5046); }
-html:not([data-theme]) .uxw-pasek .btn.primary.uxw-pasek-kup { flex: none; min-height: 44px; padding: 0 16px; white-space: nowrap; }
-/* Kafelki postępu w arkuszach (lekcje · fiszki · XP). */
-.uxw-staty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.uxw-stat { display: grid; justify-items: center; gap: 2px; padding: 10px 4px; border-radius: var(--r-m); background: var(--h-acc-soft, #DDF3D0); color: var(--h-ink, #10231A); }
-.uxw-stat b { font-size: var(--fs-2xl); font-weight: 800; line-height: 1.1; }
-.uxw-stat small { font-size: var(--fs-s); color: var(--h-ink, #10231A); }
-/* Ekran kierunków: gotowe kierunki z zielonym tagiem „Dostępne” (na górze listy). */
+html:not([data-theme]) :is(.uxw-blad) a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+html:not([data-theme]) :is(.uxw-blad) a.btn:hover { border-color: var(--h-acc); }
+html:not([data-theme]) :is(.uxw-blad) a.btn:focus-visible { outline: 3px solid var(--h-ink); outline-offset: 2px; }
 
-/* ===== Etap 3: koniec próby jako wydarzenie ===== */
 /* Przełącznik „Przypomnij mi mailem…” w powitaniu próby: cały wiersz to cel dotyku (≥ 44 px), gałka jak przełączniki H2. */
 .uxw-przyp-box { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); background: var(--h-acc-soft, #DDF3D0); }
 .uxw-przyp { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; font-weight: 700; color: var(--h-ink, #10231A); }
@@ -108,35 +42,18 @@ html:not([data-theme]) .uxw-pasek .btn.primary.uxw-pasek-kup { flex: none; min-h
 .uxw-przyp .uxw-sw-in:focus-visible + .uxw-sw { outline: 3px solid var(--h-ink, #10231A); outline-offset: 2px; }
 .uxw-przyp-note { margin: 0; font-size: var(--fs-s); color: var(--h-muted, #3E5046); }
 .uxw-przyp-msg { margin: 0; font-size: var(--fs-s); font-weight: 700; color: var(--h-ink, #10231A); }
-/* Ekran „Twoje 3 dni minęły”. */
-.uxw-koniec .uxw-koniec-t { margin: 0; font: 600 var(--fs-3xl)/1.15 var(--dz-head, var(--lg-head, "Onest")), system-ui, sans-serif; letter-spacing: -.02em; color: var(--h-ink, #10231A); }
-.uxw-koniec h2 { font-size: var(--fs-l); }
-.uxw-koniec .uxw-termin { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: var(--r-m); background: var(--h-orange-soft, #FFE8CC); color: var(--h-ink, #10231A); font-weight: 700; }
-.uxw-koniec .uxw-termin .uxw-ico { display: inline-flex; color: var(--h-orange, #B35400); }
-.uxw-koniec .uxw-koniec-note { margin: 0; font-size: var(--fs-s); color: var(--h-muted, #3E5046); text-align: center; }
-.uxw-koniec .btn.uxw-big { width: 100%; min-height: 52px; justify-content: center; }
-/* Paski po próbie / bez dostępu: cena nigdy nie urywa się wielokropkiem (2 linie zamiast tego). */
-.uxw-pasek:is(.uxw-po, .uxw-pelny) .uxw-pasek-t { display: block; overflow: visible; -webkit-line-clamp: unset; text-overflow: clip; line-height: 1.25; }
-@media (max-width: 380px) { .uxw-pasek:is(.uxw-po, .uxw-pelny) { font-size: var(--fs-s); padding-left: 14px; } .uxw-pasek:is(.uxw-po, .uxw-pelny) .uxw-ico { display: none; } }
+
 /* Ekran kierunków: „Dostępne” w karcie (nie nad jej krawędzią), jak „Wkrótce”. */
 
 @media (prefers-reduced-motion: reduce) { .uxw-przyp .uxw-sw, .uxw-przyp .uxw-sw::after { transition: none !important; } }
 html.calm .uxw-przyp .uxw-sw, html.calm .uxw-przyp .uxw-sw::after { transition: none !important; }
 
-/* ===== Etap 3 · poprawki po rundzie 1 ===== */
-/* Główny przycisk arkusza przyklejony na dole (w zasięgu kciuka także przy 360×640). */
-:is(.uxw-ost, .uxw-koniec) .uxw-dol { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); display: grid; gap: 6px; margin: 0 -18px calc(-20px - env(safe-area-inset-bottom, 0px)); padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--h-raised, #FFFFFF); box-shadow: 0 -10px 20px -14px rgba(16,35,26,.35); }
-@media (min-width: 640px) { :is(.uxw-ost, .uxw-koniec) .uxw-dol { margin: 0 -22px -22px; padding: 12px 22px 18px; bottom: -22px; } }
-.uxw-koniec .uxw-koniec-sub { margin: 0; font-weight: 700; color: var(--h-ink, #10231A); }
-.uxw-koniec h2 { font-size: var(--fs-2xl); }
-.uxw-plan[aria-checked="false"] .uxw-plan-c { color: var(--h-ink, #10231A); }
 /* Tor wyłączonego przełącznika z obwódką ≥ 3:1 do tła (WCAG 1.4.11). */
 .uxw-przyp .uxw-sw { box-shadow: inset 0 0 0 2px var(--h-muted, #3E5046); }
 .uxw-przyp .uxw-sw-in:checked + .uxw-sw { box-shadow: none; }
 /* „Wybierz plan”: „Zamknij” ≥ 44 px. */
 .modal:has(.plan-card) .btn { min-height: 44px; }
 
-/* ===== Etap 4: paywall, odzyskiwanie, zaufanie ===== */
 /* Paywall lekcji: liczby lekcji i spis sekcji (same tytuły), przyciski w kolumnie na telefonie. */
 .uxw-paywall .uxw-lekcja-info { margin: 0; font-weight: 700; color: var(--h-ink, #10231A); }
 .uxw-spis { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -155,14 +72,12 @@ html:not([data-theme]) .uxw-bonus .btn.primary.uxw-kup { justify-self: start; mi
 .uxw-porownanie .uxw-porownanie-p { margin: 0; font-size: var(--fs-s); color: var(--h-muted, #3E5046); }
 .uxw-porownanie .uxw-actions { display: grid; gap: 8px; }
 .uxw-porownanie .btn.uxw-big { width: 100%; min-height: 52px; justify-content: center; }
-/* Logowanie: licznik osób z rocznika (tylko od 15). */
 
 /* Linki „Regulamin · Prywatność” w stopce paywalla: cel dotyku 44 px bez zmiany wyglądu zdania. */
 .paywall .foot-note a.link { display: inline-block; padding: 13px 0; margin: -13px 0; }
 
-/* ===== Etap 4 · poprawki po rundzie 1 ===== */
 /* Wszystkie przyciski paywalla i okna „Zanim zapłacisz” ≥ 44 px na każdej szerokości. */
-.uxw-paywall .uxw-paywall-act .btn, .modal:has(.uxw-zgody) .btn { min-height: 48px; }
+.uxw-paywall .uxw-paywall-act .btn { min-height: 48px; }
 /* Spis lekcji: nagłówek i ikona kłódki zamiast pustego kwadratu (nie wygląda jak pola wyboru). */
 .uxw-spis-h { margin: 4px 0 -4px; font-weight: 800; color: var(--h-ink, #10231A); }
 .uxw-spis li { background: var(--h-card, #FFFFFF); box-shadow: inset 0 0 0 1px var(--h-line, #E1E8DD); }
@@ -173,15 +88,4 @@ html:not([data-theme]) .uxw-bonus .btn.primary.uxw-kup { justify-self: start; mi
 /* Spis lekcji jako zwykła lista (nie pigułki jak przyciski). */
 .uxw-spis li { background: none; box-shadow: none; border-radius: 0; padding: 6px 4px 6px 26px; color: var(--h-ink, #10231A); border-bottom: 1px solid var(--h-line, #E1E8DD); }
 .uxw-spis li::before { left: 4px; }
-
-/* ===== Przyjaźniej jak Kombinuj (28.11.2026): ekran wejścia – Baloo 2 w nagłówkach, kremowe tło,
-   karty z grubszym dołem do wciśnięcia, okrągłe kolorowe ikony kierunków. Ciemny wariant ma własne kolory wyżej. ===== */
-
-/* Motyw, 1.12.2026: pola i podpisy, które brały chłodny kolor z krytycznego stylu w linii 1 index.html. */
-
-/* ===== Zachęta (7.12.2026): licznik sesji US. Fiszka i przykładowa lekcja usunięte 9.12.2026. ===== */
-
-/* bez samotnego słowa w ostatniej linii wstępu */
-
-/* Telefon: pastylka „Sesja zimowa za N dni” w zielonym panelu i kreska pod „zdanych”. */
 

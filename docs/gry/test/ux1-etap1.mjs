@@ -21,15 +21,15 @@ const vis = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filt
 for (const [w, h, dark] of [[390, 844, false], [360, 640, false], [390, 844, true]]) {
   const p = await page(b, { konto: "darmowe", w, h, ls: { "skrot-green": dark ? "dark" : "light" } });
   await p.goto(BASE + "index.html"); await ready(p);
-  const bar = (await vis(p, ".uxw-pasek"))[0];
+  const bar = (await vis(p, ".uxw-linia"))[0];
   const ih = await p.evaluate(() => innerHeight);
-  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: bez znacznika pasek „Masz jeszcze 3 dni za darmo · Włącz” w pierwszym ekranie Dziś (≤ 56 px)`, bar && /Masz jeszcze 3 dni za darmo/.test(bar.t) && /Włącz/.test(bar.t) && bar.bottom <= ih && bar.h <= 56, bar);
-  const btn = await p.evaluate(() => { const e = document.querySelector(".uxw-pasek-b"); const r = e?.getBoundingClientRect(); return r && { w: r.width, h: r.height }; });
-  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: „Włącz” ≥ 44×44 px`, btn && btn.w >= 44 && btn.h >= 44, btn);
-  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: bez arkusza (brak znacznika)`, !(await p.locator(".uxw-sheet").count()));
+  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: linia „3 dni za darmo, bez karty · Włącz próbę” w pierwszym ekranie Dziś (≤ 56 px)`, bar && /3 dni za darmo, bez karty/.test(bar.t) && /Włącz próbę/.test(bar.t) && bar.bottom <= ih && bar.h <= 56, bar);
+  const btn = await p.evaluate(() => { const e = document.querySelector(".uxw-linia .link"); const r = e?.getBoundingClientRect(); return r && { w: r.width, h: r.height }; });
+  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: „Włącz próbę” ≥ 44×44 px`, btn && btn.w >= 44 && btn.h >= 44, btn);
+  ok(`K3 ${w}×${h}${dark ? " ciemny" : ""}: bez okna na wierzchu`, !(await p.locator("#layer .scrim").count()));
   if (w === 390 && !dark) {
-    await p.click(".uxw-pasek-b"); await p.waitForTimeout(3500);
-    ok("K3: „Włącz” na pasku → próba", (await p.evaluate(() => localStorage.getItem("mock-konto"))) === "proba");
+    await p.click(".uxw-linia .link"); await p.waitForTimeout(3500);
+    ok("K3: „Włącz próbę” → próba", (await p.evaluate(() => localStorage.getItem("mock-konto"))) === "proba");
   }
   await p.close();
 }

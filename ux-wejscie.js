@@ -50,9 +50,6 @@
   let kupZajety = false;
   const kupWolny = () => !naDzis() || !kupZajety;
   const kupZajmij = () => { if (naDzis()) kupZajety = true; };
-  const dzienKlucz = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  const DNI_PL = ["nd", "pn", "wt", "śr", "czw", "pt", "sob"], DNI_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const hhmm = (d) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 
   // Okres próbny: dzień X z N (liczony od trialUntil − N dni), koniec „czw 17:00”, ile godzin zostało.
   function proba() {
@@ -60,35 +57,7 @@
     if (isNaN(koniec)) return null;
     const teraz = Date.now(), ms = koniec.getTime() - teraz, start = koniec.getTime() - n * 864e5;
     const dzien = Math.min(n, Math.max(1, Math.floor((teraz - start) / 864e5) + 1));
-    return { n, dzien, koniec, ms, godz: Math.max(1, Math.ceil(ms / 36e5)), ost: ms > 0 && ms < 864e5, wd: (EN() ? DNI_EN : DNI_PL)[koniec.getDay()], czas: hhmm(koniec) };
-  }
-  // Postęp z okresu próbnego (te same dane co profil): lekcje zrobione od startu próby, fiszki, XP, seria.
-  function postep(odMs = 0, doMs = Infinity) {
-    const P = A().S?.progress || {};
-    const lekcje = Object.values(P.done || {}).filter((t) => +t >= odMs && +t <= doMs).length;
-    const fiszki = Object.keys(P.srs || {}).length, xp = P.xp?.t || 0, seria = P.streak?.n || 0;
-    return { lekcje, fiszki, xp, seria, zero: !lekcje && !fiszki && !xp };
-  }
-  const zl = (x) => `${x} zł`;
-  const miesiecznie = () => { const c = SK().planCompare?.() || { months: 8 }; return Math.round(199 / Math.max(1, c.months)); };
-  // Dwie karty planu jako wybór (radio): 199 zł na górze i zaznaczony; pod nimi jeden przycisk „Wybierz …” kupuje zaznaczony plan.
-  // Zwraca [karty, przycisk] – przycisk trafia na dół arkusza (przyklejony, w zasięgu kciuka).
-  function planKarty(zamknij) {
-    const sk = SK(), m = miesiecznie(), taniej = sk.planCompare?.().yearCheaper !== false; // „Najtaniej” tylko tam, gdzie naprawdę taniej
-    let wybor = "rok";
-    const kup = el("button", { type: "button", class: "btn primary uxw-big uxw-kup", onclick: () => { zamknij?.(); sk.buy?.(wybor); } }, "Wybierz 199 zł");
-    const karty = [];
-    const karta = (plan, tytul, cena, pod, tag) => {
-      const b = el("button", { type: "button", role: "radio", "aria-checked": String(plan === wybor), class: "uxw-plan" + (plan === wybor ? " on" : ""), "data-plan": plan, onclick: () => {
-        wybor = plan; karty.forEach((x) => { const on = x.dataset.plan === plan; x.classList.toggle("on", on); x.setAttribute("aria-checked", String(on)); });
-        kup.textContent = plan === "rok" ? "Wybierz 199 zł" : "Wybierz 35 zł / mies."; } },
-        el("span", { class: "uxw-plan-t" }, el("b", { text: tytul }), tag ? el("span", { class: "uxw-plan-tag", text: tag }) : null),
-        el("span", { class: "uxw-plan-c", text: cena }), el("span", { class: "uxw-plan-p", text: pod }));
-      karty.push(b); return b;
-    };
-    return [el("div", { class: "uxw-plany", role: "radiogroup", "aria-label": "Plan" },
-      karta("rok", "Do końca 2. semestru", "199 zł", `to ok. ${m} zł miesięcznie · jednorazowo, BLIK, bez odnawiania`, taniej ? "Najtaniej" : null),
-      karta("miesiac", "Co miesiąc", "35 zł / mies.", "BLIK albo karta, odnawia się co miesiąc, anulujesz w każdej chwili", taniej ? null : "Najtaniej")), kup];
+    return { n, dzien, koniec, ms, godz: Math.max(1, Math.ceil(ms / 36e5)), ost: ms > 0 && ms < 864e5 };
   }
   // Okno w stylu aplikacji (jak info w skrot-supabase.js): scrim + modal, Esc i klik obok zamykają.
   function okno(cls, label, build) {
@@ -103,58 +72,21 @@
     return box;
   }
 
-  // ---------- ostatnie 24 h próby: raz dziennie arkusz z podsumowaniem i planami ----------
-  function ostatnieGodziny(force) {
-    const p = proba(); if (!p || !p.ost) return null;
-    const klucz = `bm-proba-ost-${dzienKlucz()}`;
-    if (!force && ls.get(klucz)) return null;
-    ls.set(klucz, "1");
-    const pp = postep(p.koniec.getTime() - p.n * 864e5, p.koniec.getTime());
-    return okno("uxw-ost", "Okres próbny", (zamknij) => [
-      el("span", { class: "eyebrow", text: "Okres próbny" }),
-      el("h2", { style: "margin:0", text: `Zostało ${p.godz} godz. próby` }),
-      el("p", { class: "uxw-ost-p", text: `Próba kończy się ${p.wd} o ${p.czas}. Po zakupie wszystko, co zrobisz, zostaje na koncie.` }),
-      statyProby(pp),
-      ...(([karty, kup]) => [karty, el("div", { class: "uxw-dol" }, kup, el("button", { type: "button", class: "btn ghost uxw-big", onclick: zamknij }, "Później"))])(planKarty(zamknij))]);
-  }
-  let ostZaplanowane = false;
-  // Odmiana: 1 lekcja, 2–4 lekcje, 5+ lekcji (12–14 też „lekcji”).
-  const odm = (n, a, b, c) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
-  // Kafelki postępu tylko dla tego, co student naprawdę zrobił (zera nie pokazujemy).
-  const statyProby = (pp) => {
-    const k = [[pp.lekcje, odm(pp.lekcje, "lekcja", "lekcje", "lekcji")], [pp.fiszki, odm(pp.fiszki, "fiszka", "fiszki", "fiszek")], [pp.xp, "XP"], [pp.seria, odm(pp.seria, "dzień serii", "dni serii", "dni serii")]].filter(([n]) => n > 0);
-    return k.length ? el("div", { class: "uxw-staty", style: `grid-template-columns:repeat(${k.length},1fr)` }, k.map(([n, t]) => el("span", { class: "uxw-stat" }, el("b", { text: String(n) }), el("small", { text: t })))) : null;
-  };
-
-  // ---------- pigułka okresu próbnego nad panelem Stasia (Dziś) ----------
+  // ---------- jedna linia o dostępie na Dziś: stan i jeden link (zielony przycisk na Dziś należy do lekcji) ----------
   function pasekProby() {
     icoReg();
     kupZajety = false;
-    const sk = SK(), st = stan();
-    if (st === "darmowe-proba") {
-      const d = sk.trialDays || 3;
-      return el("section", { class: "uxw-pasek uxw-mozna", "aria-label": "Okres próbny" },
-        ico("ticket", 20),
-        el("span", { class: "uxw-pasek-t", text: `Masz jeszcze ${d} dni za darmo` }),
-        // EN jak w C1 („Start”); „Włącz” ma w słowniku ogólne „Turn on”, więc tłumaczymy tu (data-noi18n).
-        el("button", { type: "button", class: "uxw-pasek-b uxw-lime", "data-noi18n": "", onclick: () => sk.startTrial?.() }, EN() ? "Start" : "Włącz"));
-    }
+    const sk = SK(), st = stan(), d = sk.trialDays || 3;
+    const linia = (t, napis, fn) => el("p", { class: "uxw-linia" }, el("span", { text: t }), el("button", { type: "button", class: "link", onclick: fn }, napis)), kup = () => sk.buy?.();
+    if (st === "darmowe-proba") return linia(EN() ? `${d} days free, no card` : `${d} dni za darmo, bez karty`, "Włącz próbę", () => sk.startTrial?.());
     if (st === "proba") {
       const p = proba(); if (!p) return null;
-      if (p.ost && !ostZaplanowane) { ostZaplanowane = true; setTimeout(() => { if (!document.querySelector("#layer .scrim, .tour")) ostatnieGodziny(); else ostZaplanowane = false; }, 1200); }
       const n = Math.max(1, p.n - p.dzien + 1);
-      return el("p", { class: "uxw-linia" }, el("span", { text: p.ost ? (EN() ? `Trial: ${p.godz} h left` : `Próba: jeszcze ${p.godz} godz.`) : EN() ? `Trial: ${n} ${n === 1 ? "day" : "days"} left` : `Próba: jeszcze ${n} ${n === 1 ? "dzień" : "dni"}` }),
-        el("button", { type: "button", class: "link", onclick: () => sk.buy?.() }, "Kup dostęp"));
+      return linia(p.ost ? (EN() ? `Trial: ${p.godz} h left` : `Próba: jeszcze ${p.godz} godz.`) : EN() ? `Trial: ${n} ${n === 1 ? "day" : "days"} left` : `Próba: jeszcze ${n} ${n === 1 ? "dzień" : "dni"}`, "Kup dostęp", kup);
     }
     if (st === "darmowe" && SK().rocznikStatus && SK().rocznikStatus(window.SKROT_ROCZNIK?.id) !== "platny") return null;
     if (st === "po-probie") { const k = bonusKarta(); if (k) return k; }
-    if (st === "po-probie" || st === "darmowe") {
-      kupZajmij();
-      return el("section", { class: "uxw-pasek " + (st === "po-probie" ? "uxw-po" : "uxw-pelny"), "aria-label": st === "po-probie" ? "Okres próbny minął" : "Pełny dostęp" },
-        ico("lock", 20),
-        el("span", { class: "uxw-pasek-t", text: st === "po-probie" ? "Próba minęła · 199 zł do 11 lipca 2027 albo 35 zł / mies." : "Pełny dostęp · 199 zł do 11 lipca 2027 albo 35 zł / mies." }),
-        el("button", { type: "button", class: (naDzis() ? "btn primary" : "btn") + " uxw-kup uxw-pasek-kup", onclick: () => sk.buy?.() }, "Kup dostęp")); // ux-6: poza Dziś drugorzędny; na Dziś akcent zostaje (decyzja pętli 1, do-decyzji.md pkt 3)
-    }
+    if (st === "po-probie" || st === "darmowe") { kupZajmij(); return linia("Masz darmową część", "Kup dostęp", kup); }
     return null;
   }
 
@@ -175,37 +107,6 @@
     return el("div", { class: "uxw-przyp-box" },
       el("label", { class: "uxw-przyp" }, el("span", { class: "uxw-przyp-t", text: "Przypomnij mi mailem dzień przed końcem próby" }), inp, el("span", { class: "uxw-sw", "aria-hidden": "true" })),
       el("p", { class: "uxw-przyp-note", text: "Jeden mail. Nic nie pobieramy samo." }), msg);
-  }
-
-  // ---------- jednorazowy ekran „Twoje 3 dni minęły” (tryStart w index.html, raz: bm-proba-koniec-pokazane) ----------
-  function najblizszyTermin() {
-    const app = A();
-    const d = app.dtNajblizsze?.(); if (d) return d; // ta sama data co na Dziś
-    let t = null; try { t = (app.termItems?.() || []).filter((x) => !x.done && x.n != null && x.n >= 0 && ["kolokwium", "egzamin"].includes(x.kind)).sort((a, b) => a.n - b.n)[0] || null; } catch { t = null; }
-    if (!t) return null;
-    const subj = (app.subjects?.() || []).find((x) => x.id === t.sid);
-    return { n: t.n, kind: t.kind, nazwa: subj ? (EN() ? subj.en || subj.pl : subj.pl) : (t.title || "") };
-  }
-  function koniecProby() {
-    const sk = SK(), n = sk.trialDays || 3;
-    const koniec = Date.parse(ls.get("skrot-proba-do") || ""), od = koniec - n * 864e5;
-    const pp = postep(od > 0 ? od : 0, koniec > 0 ? koniec : Infinity), t = najblizszyTermin();
-    const kiedy = t ? (t.n === 0 ? "dziś" : t.n === 1 ? "jutro" : `za ${t.n} dni`) : "";
-    const termin = t ? `${t.co || (t.kind === "egzamin" ? "Egzamin" : "Kolokwium")} · ${t.nazwa} · ${kiedy}` : null;
-    const [karty, kup] = planKarty(null);
-    const box = okno("uxw-koniec", `Twoje ${n} dni minęły`, (zamknij) => {
-      kup.addEventListener("click", zamknij, { once: true });
-      return [
-        el("h2", { id: "uxw-koniec-h", style: "margin:0", text: `Twoje ${n} dni minęły` }),
-        el("p", { class: "uxw-koniec-sub", text: pp.zero ? (t ? "Nie było kiedy? Najbliższe zaliczenie jeszcze przed Tobą:" : "Nie było kiedy? Materiały czekają, a postępy liczą się od pierwszej lekcji.") : `Przez ${n} dni:` }),
-        pp.zero ? null : statyProby(pp),
-        termin ? el("p", { class: "uxw-termin" }, ico("ux1-clock", 18), el("span", { text: termin })) : null,
-        karty,
-        el("p", { class: "uxw-koniec-note", text: "Twoje postępy zostały na koncie: fiszki, wpisy i XP. Po zakupie wszystko zostaje." }),
-        el("div", { class: "uxw-dol" }, kup, el("button", { type: "button", class: "btn ghost uxw-big", onclick: zamknij }, "Zostaję przy darmowych próbkach"))];
-    });
-    box.setAttribute("aria-labelledby", "uxw-koniec-h"); box.removeAttribute("aria-label");
-    return box;
   }
 
   // ---------- etap 4: „+2 dni przed kolokwium” (raz na konto, po próbie, kolokwium ≤ 7 dni; SQL v54) ----------
@@ -233,7 +134,7 @@
     return okno("uxw-porownanie", "Subskrypcja", (zamknij) => [
       el("span", { class: "eyebrow", text: "Plan miesięczny" }),
       el("h2", { style: "margin:0", text: "Twoja subskrypcja" }),
-      el("p", { style: "margin:0", text: `Płacąc co miesiąc, do lipca zapłacisz razem ok. ${suma} zł. Plan do lipca kosztuje 199 zł.` }),
+      el("p", { style: "margin:0", text: `Płacąc co miesiąc, do 11 lipca zapłacisz razem ok. ${suma} zł. Plan do 11 lipca kosztuje 199 zł raz.` }),
       suma > 199 ? el("p", { class: "uxw-porownanie-p", text: "Po zakupie 199 zł anuluj subskrypcję w portalu, żeby nie płacić co miesiąc. Opłacony miesiąc i tak działa do końca." }) : null,
       el("div", { class: "uxw-actions" },
         el("button", { type: "button", class: "btn primary uxw-big", onclick: () => { zamknij(); rok(); } }, "Przejdź na 199 zł"),
@@ -284,7 +185,7 @@
         el("button", { type: "button", class: "btn ghost uxw-big", onclick: zamknij }, "Zamknij"))]);
   }
 
-  window.ZD_WEJSCIE = Object.assign(window.ZD_WEJSCIE || {}, { pasekProby, przyciskZakupu, stan, kupNaDzis, bladProby, ostatnieGodziny, planKarty, postep, proba, przelacznikPrzypomnienia, koniecProby, porownaniePlanow });
+  window.ZD_WEJSCIE = Object.assign(window.ZD_WEJSCIE || {}, { pasekProby, przyciskZakupu, stan, kupNaDzis, bladProby, proba, przelacznikPrzypomnienia, porownaniePlanow });
   // Aplikacja mogła narysować ekran, zanim ten plik się wczytał (ładuje się na końcu strony): wtedy rysujemy ją jeszcze raz,
   // żeby pigułka próby i przyciski zakupu z tej pętli zastąpiły zapasowe.
   try { if (window.ZD_APP?.render && window.ZD_APP.S?.ready) window.ZD_APP.render(); } catch {}

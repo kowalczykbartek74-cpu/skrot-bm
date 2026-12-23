@@ -3,23 +3,6 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const D = require("../dostep.js");
 
-test("nagłówek: najbliższe kolokwium z datą, sesja szacowana, bez danych ogólny", () => {
-  const k = D.naglowek({ przedmiot: "Analiza matematyczna", rodzaj: "kolokwium", data: "2026-11-20", dni: 14 }, {});
-  assert.equal(k.h1, "Przygotuj się na kolokwium 20 listopada");
-  assert.equal(k.nad, "Analiza matematyczna · za 14 dni");
-  assert.match(k.pod, /14 dni/);
-  assert.equal(D.naglowek({ przedmiot: "Logistyka", rodzaj: "egzamin", data: "2027-01-02", dni: 1 }, {}).h1, "Przygotuj się na egzamin 2 stycznia");
-  assert.match(D.naglowek({ przedmiot: "Logistyka", rodzaj: "egzamin", data: "2027-01-02", dni: 1 }, {}).pod, /Próbny test/);
-  assert.equal(D.naglowek({ przedmiot: "Logistyka", rodzaj: "egzamin", data: "2027-01-02", dni: 3 }, {}, true).h1, "Get ready for your exam on January 2");
-  assert.equal(D.naglowek({ przedmiot: "Logistyka", data: "2027-01-25", dni: 80, est: true }, {}).h1, "Przygotuj się na sesję");
-  // Bez daty, po terminie albo bez preferencji: ogólny nagłówek z nazwą kierunku.
-  for (const f of [null, { przedmiot: "X", data: null, dni: null }, { przedmiot: "X", data: "2026-11-01", dni: -2 }]) {
-    const g = D.naglowek(f, { kierunek: "Business Management · 1. rok" });
-    assert.equal(g.h1, "Wszystkie lekcje w jednym miejscu");
-    assert.equal(g.nad, "Business Management · 1. rok");
-  }
-});
-
 test("skąd: krótki napis bez polskich liter, zgodny ze wzorem w bazie", () => {
   assert.equal(D.skadZ("Kalendarz w telefonie"), "kalendarz-w-telefonie");
   assert.equal(D.skadZ("Zgłaszanie błędów"), "zglaszanie-bledow");
@@ -40,8 +23,4 @@ test("zdarzenie: każdy krok i źródło raz dziennie, zły krok odrzucony, nowy
   assert.equal(D.zdarzenie(null, "2026-12-11", "klik", "x"), null);
   assert.equal(D.zdarzenie("{zepsute", "2026-12-11", "zakup", "x").args.p_krok, "zakup");
   assert.equal(D.zdarzenie(null, "", "otwarty", "x"), null);
-});
-
-test("opinie: tylko prawdziwe, każda z tekstem i podpisem", () => {
-  for (const o of D.OPINIE) assert.ok(o.tekst && o.kto, JSON.stringify(o));
 });

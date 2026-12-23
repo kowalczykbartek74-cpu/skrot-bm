@@ -9,7 +9,7 @@
     key: "sb_publishable_lVORMiTz9DlQaekBlfKf3Q_qPbKDHxb",
     // Stripe LIVE (konto skrotbm). Webhook: Stripe → Workbench → skrotbm-supabase.
     plans: {
-      rok: { link: "https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800", price: "199 zł" },        // jednorazowo, do końca 2. semestru
+      rok: { link: "https://buy.stripe.com/5kQ00keXo1Nv3QfgXlao800", price: "199 zł" },        // jednorazowo, do 11 lipca 2027
       miesiac: { link: "https://buy.stripe.com/bJecN66qS63L4Uj7mLao801", price: "35 zł / mies." }, // subskrypcja, anulowanie w portalu
     },
     portalLink: "https://billing.stripe.com/p/login/5kQ00keXo1Nv3QfgXlao800", // portal klienta Stripe: anulowanie i karta
@@ -510,7 +510,7 @@
   skrot.mojeStart = async () => { await ready; const { data, error } = await sb.rpc("nauka_moje_start"); if (error) throw rpcErr(error); return data; };
   // ---------- kody polecające (supabase/skrot-v17-polecenia.sql) ----------
   // Kod zakłada osoba z opłaconym dostępem; kto wpisze go przy zakupie planu 199 zł, daje właścicielowi 30 zł (po 14 dniach).
-  // Kod z linku skrotbm.pl/?kod=KOD pamiętamy 30 dni (POLEC_LS) i wpisujemy w okno „Zanim zapłacisz”.
+  // Kod z linku skrotbm.pl/?kod=KOD pamiętamy 30 dni (POLEC_LS) i wpisujemy na ekranie zakupu.
   const POLEC_LS = "skrot-kod";
   const polecNorm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/gi, "l").toUpperCase().replace(/[^A-Z0-9]/g, "");
   skrot.polecNorm = polecNorm;
@@ -1265,7 +1265,7 @@
   };
   skrot.manage = () => {
     if (skrot.plan !== "miesiac" || !window.ZD_WEJSCIE?.porownaniePlanow) return portal();
-    window.ZD_WEJSCIE.porownaniePlanow({ portal, rok: () => goPay("rok"), cmp: planCompare() });
+    window.ZD_WEJSCIE.porownaniePlanow({ portal, rok: () => skrot.openPaywall?.("rok"), cmp: planCompare() });
   };
   // Przed płatnością: akceptacja regulaminu i zgoda na natychmiastowe dostarczenie Treści
   // (utrata prawa odstąpienia, art. 38 ust. 1 pkt 13 ustawy o prawach konsumenta, regulamin § 5).
@@ -1274,9 +1274,11 @@
   const CONSENT_V = "2026-12-22";
   const CONSENT_TERMS = "Znam i akceptuję Regulamin oraz Politykę prywatności.";
   const CONSENT_NOW = "Chcę, żeby dostęp do Treści zaczął działać od razu po zapłacie, przed upływem 14 dni na odstąpienie od umowy. Wiem, że przez to tracę prawo odstąpienia od umowy.";
-  const recordConsent = async (plan) => {
+  // naEkranie = to, co było przy zaznaczonych polach. Po polsku to te same zdania; na angielskiej stronie zapisujemy oba brzmienia.
+  const recordConsent = async (plan, naEkranie) => {
+    const tresc = `${CONSENT_TERMS}\n${CONSENT_NOW}`;
     try {
-      const call = sb.rpc("nauka_zgoda", { p_plan: plan, p_tresc: `${CONSENT_TERMS}\n${CONSENT_NOW}`, p_wersja: CONSENT_V, p_ua: navigator.userAgent || null });
+      const call = sb.rpc("nauka_zgoda", { p_plan: plan, p_tresc: naEkranie && naEkranie !== tresc ? `${tresc}\n\nNa ekranie:\n${naEkranie}` : tresc, p_wersja: CONSENT_V, p_ua: navigator.userAgent || null });
       const res = await Promise.race([call, new Promise((r) => setTimeout(() => r({ error: { message: "timeout" } }), 5000))]);
       if (res?.error || res?.data?.ok === false) throw new Error(res?.error?.message || res?.data?.code || "error");
       return true;
@@ -1323,72 +1325,36 @@
         el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, btn, el("button", { type: "button", class: "btn ghost", onclick: close, text: "Zamknij" }))));
     layer.append(scrim);
   }
-  const goPay = async (plan) => {
-    const cfg = CONFIG.plans[plan];
-    const link = cfg?.link;
-    if (!link) return info("Płatności startują wkrótce", "Kupno dostępu ruszy wkrótce. Spróbuj później albo napisz na zdawalni.support@gmail.com.");
-    if (PG) return info("Podgląd", "W podglądzie nie da się kupić dostępu. Nic nie zostało zapisane.");
-    if (!(await rocznikDoKupienia())) return listaOczekujacych();
-    const layer = document.getElementById("layer") || document.body;
-    const close = () => { scrim.remove(); document.removeEventListener("keydown", onKey); };
-    const onKey = (e) => { if (e.key === "Escape") close(); };
-    const row = (box, ...kids) => el("label", { style: "display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:var(--fs-m);line-height:1.45" }, box, el("span", {}, ...kids));
-    const box = () => el("input", { type: "checkbox", style: "flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--accent,#1A7F45)", onchange: () => sync() });
-    const terms = box(), now = box();
-    // ux-1 (etap 4, K3): przycisk zawsze aktywny; bez obu zgód mówi, czego brakuje, i przenosi fokus na pierwsze puste pole.
-    const pay = el("button", { type: "button", class: "btn primary" }, `Przejdź do płatności (${cfg.price})`);
-    const zgodyMsg = el("p", { class: "notice err uxw-zgody", role: "alert", style: "margin:0", hidden: "" });
-    const sync = () => { pay.disabled = false; if (terms.checked && now.checked) zgodyMsg.hidden = true; };
+  // Płatność z ekranu zakupu (index.html → viewDostep). Zgody sprawdza ekran, a ich tekst jest tutaj: ten sam widać i ten sam idzie do bazy.
+  // Zwraca null, gdy przeglądarka przechodzi do Stripe (albo do logowania czy listy), a { pole, tekst }, gdy trzeba coś poprawić.
+  const KOD_ERR = { brak: "Nie ma takiego kodu. Sprawdź pisownię albo zostaw pole puste.", wlasny: "To Twój własny kod. Własnym kodem nie można polecić samego siebie.",
+    juz_polecony: "Na tym koncie kod polecający był już użyty. Możesz zapłacić bez kodu.", nieaktywny: "Ten kod już nie działa. Możesz zapłacić bez kodu." };
+  skrot.zgodaOdRazu = CONSENT_NOW;
+  skrot.zaplac = async (plan, wpisany, naEkranie) => {
+    const link = CONFIG.plans[plan]?.link;
+    if (!link) return { tekst: "Płatność chwilowo nie działa. Napisz na zdawalni.support@gmail.com." };
+    if (PG) return { tekst: "W podglądzie nie da się kupić dostępu. Nic nie zostało zapisane." };
+    if (skrot.state !== "in") { ls.set("skrot-buy", plan); skrot.openLogin("Zaloguj się. Dostęp przypiszemy do tego adresu."); return null; }
+    if (!(await rocznikDoKupienia())) { listaOczekujacych(); return null; }
     // Kod polecający: tylko plan jednorazowy (199 zł). Cena się nie zmienia; nagrodę dostaje właściciel kodu.
-    const KOD_ERR = { brak: "Nie ma takiego kodu. Sprawdź pisownię albo zostaw pole puste.", wlasny: "To Twój własny kod. Własnym kodem nie można polecić samego siebie.",
-      juz_polecony: "Na tym koncie kod polecający był już użyty. Możesz zapłacić bez kodu.", nieaktywny: "Ten kod już nie działa. Możesz zapłacić bez kodu." };
-    const kodIn = plan === "rok" ? el("input", { class: "input", id: "skrot-ref-code", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", maxlength: "24", placeholder: "np. BARTEK", value: skrot.polecZapamietany() || null, oninput: () => { kodMsg.hidden = true; } }) : null;
-    const kodMsg = el("p", { class: "notice err", role: "alert", style: "margin:0;font-size:var(--fs-s)", hidden: "" });
-    const kodBox = kodIn ? el("label", { style: "display:grid;gap:6px;font-size:var(--fs-m)" },
-      el("span", { style: "display:flex;gap:6px;align-items:baseline;flex-wrap:wrap" }, el("b", { text: "Kod polecający" }), el("span", { class: "muted", text: "(nieobowiązkowy)" })),
-      kodIn, kodMsg,
-      el("small", { class: "muted", text: "Masz kod od znajomego z roku? Wpisz go. Cena się nie zmienia." })) : null;
-    pay.addEventListener("click", async () => {
-      if (!(terms.checked && now.checked)) { zgodyMsg.textContent = "Zaznacz obie zgody powyżej, żeby przejść do płatności."; zgodyMsg.hidden = false; (terms.checked ? now : terms).focus(); return; }
-      pay.disabled = true;
-      let kod = kodIn ? polecNorm(kodIn.value) : "";
-      if (kod) {
-        pay.textContent = "Sprawdzam kod…";
-        let r = null;
-        try { r = await polecRpc("nauka_polec_sprawdz", { p_kod: kod }); } catch (e) { r = e?.code === "no_sql" ? { ok: false, code: "off" } : { ok: false, code: "error" }; }
-        if (r?.code === "off") kod = "";
-        else if (!r?.ok) {
-          if (["brak", "nieaktywny"].includes(r?.code) && kod === skrot.polecZapamietany()) ls.set(POLEC_LS, null);
-          kodMsg.textContent = KOD_ERR[r?.code] || "Nie udało się sprawdzić kodu. Spróbuj za chwilę albo zostaw pole puste.";
-          kodMsg.hidden = false; kodIn.focus();
-          pay.textContent = `Przejdź do płatności (${cfg.price})`; sync();
-          return;
-        } else kod = r.kod || kod;
-      }
-      pay.textContent = "Przechodzę do płatności…";
-      await recordConsent(plan);
-      const u = new URL(link);
-      // Źródło wejścia (etap 11) jako trzecia część: „<konto>__<KOD>__<źródło>”; webhook dopisuje je do zakupu.
-      // Rocznik inny niż BM jako czwarta część (v45): zakup daje dostęp do tego rocznika (te same Payment Links).
-      u.searchParams.set("client_reference_id", ADM ? ADM.refStripe(skrot.uid, kod, ADM.zrodloWizyty(), ROK_ID) : kod ? `${skrot.uid}__${kod}` : skrot.uid);
-      u.searchParams.set("prefilled_email", skrot.email);
-      location.href = u.toString();
-    });
-    const scrim = el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) close(); } },
-      el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Zanim zapłacisz" },
-        el("h2", { style: "margin:0;font-family:var(--f-display)", text: "Zanim zapłacisz" }),
-        el("p", { class: "muted", style: "margin:0", text: plan === "rok" ? "Plan do końca 2. semestru, płatność jednorazowa. Teraz są w nim lekcje z 1. semestru, przedmioty 2. semestru są w przygotowaniu." : "Plan miesięczny, odnawia się co miesiąc do anulowania." }),
-        row(terms, "Znam i akceptuję ", el("a", { class: "link", href: "regulamin.html", target: "_blank", rel: "noopener" }, "Regulamin"), " oraz ", el("a", { class: "link", href: "prywatnosc.html", target: "_blank", rel: "noopener" }, "Politykę prywatności"), "."),
-        row(now, CONSENT_NOW),
-        kodBox,
-        // ux-1: przejście z planu miesięcznego na 199 zł – subskrypcji nikt nie anuluje automatycznie (bez podwójnej opłaty).
-        plan === "rok" && skrot.plan === "miesiac" ? el("p", { class: "notice", style: "margin:0", text: "Pamiętaj: po zakupie anuluj subskrypcję 35 zł w portalu płatności (Więcej → Konto i dostęp → Zarządzaj subskrypcją)." }) : null,
-        zgodyMsg,
-        el("p", { class: "foot-note", style: "margin:0", text: "Zaznaczenie zgody zapisujemy razem z datą i adresem e-mail konta." }),
-        el("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, pay, el("button", { type: "button", class: "btn ghost", onclick: close }, "Anuluj"))));
-    layer.append(scrim);
-    document.addEventListener("keydown", onKey);
-    setTimeout(() => terms.focus(), 30);
+    let kod = plan === "rok" ? polecNorm(wpisany || "") : "";
+    if (kod) {
+      let r = null;
+      try { r = await polecRpc("nauka_polec_sprawdz", { p_kod: kod }); } catch (e) { r = e?.code === "no_sql" ? { ok: false, code: "off" } : { ok: false, code: "error" }; }
+      if (r?.code === "off") kod = "";
+      else if (!r?.ok) {
+        if (["brak", "nieaktywny"].includes(r?.code) && kod === skrot.polecZapamietany()) ls.set(POLEC_LS, null);
+        return { pole: "kod", tekst: KOD_ERR[r?.code] || "Nie udało się sprawdzić kodu. Spróbuj za chwilę albo zostaw pole puste." };
+      } else kod = r.kod || kod;
+    }
+    await recordConsent(plan, naEkranie);
+    const u = new URL(link);
+    // Źródło wejścia (etap 11) jako trzecia część: „<konto>__<KOD>__<źródło>”; webhook dopisuje je do zakupu.
+    // Rocznik inny niż BM jako czwarta część (v45): zakup daje dostęp do tego rocznika (te same Payment Links).
+    u.searchParams.set("client_reference_id", ADM ? ADM.refStripe(skrot.uid, kod, ADM.zrodloWizyty(), ROK_ID) : kod ? `${skrot.uid}__${kod}` : skrot.uid);
+    u.searchParams.set("prefilled_email", skrot.email);
+    location.href = u.toString();
+    return null;
   };
   // Porównanie planów liczone z dzisiejszej daty: ile miesięcy zostało do końca planu „do końca 2. semestru”
   // i ile kosztowałby ten czas w planie miesięcznym. „Najtaniej” dostaje ten plan, który naprawdę wychodzi taniej.
@@ -1411,14 +1377,8 @@
       }
       return info("Masz już dostęp", skrot.until ? `Twój dostęp jest ważny do ${plDate(skrot.until)}.` : "Twój dostęp jest aktywny.");
     }
-    // Bez wybranego planu: ekran zakupu #/dostep (index.html → viewDostep); tam wybór planu woła buy("rok" | "miesiac").
-    if (!(plan && CONFIG.plans[plan]) && skrot.openPaywall) return skrot.openPaywall();
-    if (skrot.state !== "in") {
-      ls.set("skrot-buy", plan && CONFIG.plans[plan] ? plan : "1");
-      return skrot.openLogin("Najpierw zaloguj się e-mailem: dostęp przypiszemy do tego adresu. Po wpisaniu kodu z maila wybierzesz plan i przejdziesz do płatności.");
-    }
-    if (plan && CONFIG.plans[plan]) return goPay(plan);
-    goPay("rok");
+    // Plan, zgody i przycisk są na jednym ekranie: #/dostep (index.html → viewDostep). plan = zaznaczony od razu.
+    skrot.openPaywall?.(CONFIG.plans[plan] ? plan : null);
   };
 
   // ---------- okres próbny: 3 dni pełnego dostępu, raz na konto (supabase/skrot-v16-proba.sql) ----------

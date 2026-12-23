@@ -23,9 +23,9 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   const tag = String(w);
   const p = await page(b, { konto: "darmowe", w, h: hgt });
   await p.goto(BASE + "index.html#/"); await p.waitForTimeout(2500);
-  // Pętla UX-1 (etap 1, K3): próbę na Dziś proponuje pigułka „Masz jeszcze 3 dni za darmo · Włącz” nad panelem (zamiast dolnej karty).
-  const btn = p.locator(".uxw-pasek .uxw-pasek-b", { hasText: "Włącz" });
-  ok(`${tag} darmowe: na Dziś pasek „Masz jeszcze 3 dni za darmo” z jednym przyciskiem „Włącz”`, (await btn.count()) === 1 && (await txt(p, ".uxw-pasek")).startsWith("Masz jeszcze 3 dni za darmo"), await txt(p, ".uxw-pasek"));
+  // Próbę na Dziś proponuje jedna linia (.uxw-linia, etap 4 sprzedaży).
+  const btn = p.locator(".uxw-linia .link", { hasText: "Włącz próbę" });
+  ok(`${tag} darmowe: na Dziś linia „3 dni za darmo, bez karty” z jednym linkiem „Włącz próbę”`, (await btn.count()) === 1 && (await txt(p, ".uxw-linia")).startsWith("3 dni za darmo, bez karty"), await txt(p, ".uxw-linia"));
   ok(`${tag} darmowe: gry zablokowane (rp.start → no_access)`, (await p.evaluate(() => window.skrot.rp.start("frun")))?.code === "no_access");
   if (w === 390) { await p.evaluate(() => scrollTo(0, 0)); await shot(p, `proba-przed-${tag}`); }
   await btn.click(); await p.waitForLoadState("load"); await p.waitForTimeout(3500);
@@ -53,10 +53,10 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
 {
   const p = await page(b, { konto: "proba-koniec" });
   await p.goto(BASE + "index.html#/"); await p.waitForTimeout(2500);
-  // Pętla UX-1 (etap 2): na Dziś „Pełny dostęp · … · Kup dostęp” to pasek nad panelem (.uxw-pasek), a nie dolna karta.
-  const bar = (await txt(p, ".uxw-pasek")) || (await txt(p, ".buybar"));
+  // Po próbie strona raz otwiera ekran zakupu „Twoje 3 dni minęły” (zakup.mjs).
+  const bar = await txt(p, ".zk");
   const r = await p.evaluate(() => window.skrot.rp.start("frun"));
-  ok("koniec: pasek „Pełny dostęp”, bez „Wypróbuj”, gry zablokowane", /^(Pełny dostęp|Próba minęła)/.test(bar) && !bar.includes("Wypróbuj") && r?.code === "no_access", { bar, r });
+  ok("koniec: ekran „Twoje 3 dni minęły”, bez próby, gry zablokowane", /Twoje 3 dni minęły/.test(bar) && !/Zacznij 3 dni/.test(bar) && r?.code === "no_access", { bar, r });
   await p.evaluate(() => scrollTo(0, 0)); await shot(p, "proba-koniec-390");
   await done(p, "proba koniec");
 }
