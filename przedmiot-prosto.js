@@ -370,6 +370,16 @@
 
   // ---------- schematy (ten sam interfejs co wykres(): { el, set(v 0–1) → odczyt, ruch }) ----------
   // proces: kroki po kolei (uklad: pion | os | piramida), przypadek dostaje wartość w każdym kroku;
+  // Długie słowo w wąskiej kolumnie: miękkie łączniki między sylabami, żeby łamało się „Jednoszcze-blowy”, a nie „Jednoszczeblow|y”.
+  const SAM = "aeiouyąęó", dziel = (s) => String(s).replace(/([(/])(?=\p{L})/gu, (m) => (m === "/" ? "/\u200b" : "\u200b(")).replace(/[\p{L}\u00ad]{8,}/gu, (w) => {
+    if (w.includes("\u00ad")) return w;
+    const m = w.toLowerCase(), v = (i) => SAM.includes(m[i]); let o = "", od = 0;
+    for (let i = 3; i <= w.length - 3; i++) if (v(i) === false && v(i + 1) && i - od >= 2 && [...m.slice(od, i)].some((z) => SAM.includes(z))) {
+      let c = i; while (c > od + 1 && /^(sz|cz|rz|ch|dz|dź|dż|th|sh|ph|st|pr|br|bl|pl|tr|dr|kr|gr|cr|cl|fl|gl|kl|zg|sp)/.test(m.slice(c - 1, c + 1)) && !v(c - 1)) c--;
+      if (c - od >= 2 && c >= 3) { o += w.slice(od, c) + "\u00ad"; od = c; }
+    }
+    return o + w.slice(od);
+  });
   // porownanie: wiersz po wierszu, na końcu przypadek trafia do kolumny `cel`;
   // drzewo: pytania tak/nie, przypadek odpowiada (`odpowiedzi`) i dochodzi do wyniku;
   // macierz: 2×2, przypadek idzie `droga` ([x, y] 0–1), świeci ćwiartka, w której jest.
@@ -397,7 +407,7 @@
       const C = g.kolumny, R = g.wiersze, n = R.length + (chip ? 1 : 0), kol = `repeat(${C.length}, minmax(0, 1fr))`;
       const wiersz = (cls, kom) => h("div", { class: cls, style: `grid-template-columns:${kol}` }, kom);
       const rz = R.map((r) => h("div", { class: "pp-por-r", role: "row" }, h("span", { class: "pp-por-t", role: "rowheader", text: L(r.t) }), wiersz("pp-por-c", r.w.map((c, j) => h("span", { role: "cell", "data-k": j, text: L(c) })))));
-      el.append(h("div", { class: "pp-por", role: "table" }, wiersz("pp-por-h", C.map((c, j) => h("b", { role: "columnheader", "data-k": j, text: L(c) }))), rz),
+      el.append(h("div", { class: "pp-por", role: "table" }, wiersz("pp-por-h", C.map((c, j) => h("b", { role: "columnheader", "data-k": j, text: dziel(L(c)) }))), rz),
         ...(chip ? [h("div", { class: "pp-cel" }, chip, h("span", { class: "pp-celk" }))] : []));
       set = (v) => {
         const k = krok(v, n), traf = chip && k === n;
