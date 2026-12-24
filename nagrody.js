@@ -322,7 +322,8 @@ html.calm .sk-node.ux5-chest .sk-dot { animation: none !important; }
     // „Trzy dni” to pierwszy stopień (brąz) Serii: ten sam kafel otwiera arkusz Serii, nie jest osobną odznaką.
     const seria = ODZ.find((b) => b.id === "seria");
     const start = [ODZ.find((b) => b.id === "start1"), { ...seria, pl: "Trzy dni", progi: [3], ids: ["seria3"], jak: "Ucz się 3 dni z rzędu.", arkusz: seria, podpis: "brąz Serii" }, ...ODZ.filter((b) => ["pow1", "boss1", "cel3"].includes(b.id))];
-    const nauka = ODZ.filter((b) => b.sek === "nauka"), gry = gryOdz();
+    const nauka = ODZ.filter((b) => b.sek === "nauka");
+    const gry = gryOdz().filter((b) => b.id !== "mistrz" || A().S?.progress?.odznaki?.mistrz != null); // test Przewodnika usunięty 24.12.2026: odznakę widzi tylko ten, kto ją ma
     const ileStart = start.filter((b) => stan(b).got).length;
     return h("section", { class: "panel sk-panel ux5-odznaki", "aria-label": "Odznaki" },
       h("div", { class: "ux5-odz-head" }, h("h2", { text: "Odznaki" }), h("span", { class: "muted num", text: `Na start: ${ileStart}/5` })),

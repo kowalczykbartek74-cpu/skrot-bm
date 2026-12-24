@@ -76,8 +76,8 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   ok("mało osób: bez „lepiej niż”", !/Lepiej niż/.test(await p.locator(".rk-me").innerText()));
   // Ustawienia pseudonimu są na ekranie Rankingu (jedno miejsce rankingu, Więcej ma tylko wiersz „Ranking kierunku”).
   ok("Ranking → przycisk ustawień z opisem", /Bartek B · widoczny/.test(await p.locator("button", { hasText: "Pseudonim:" }).innerText()));
-  await go(p, "more");
-  ok("Więcej → „Ranking kierunku” ze stanem (miejsce od 5 osób, inaczej punkty)", /#3 w tym tygodniu|90 pkt w tym tygodniu/.test(await p.locator(".more-tile", { hasText: "Ranking kierunku" }).innerText()), await p.locator(".more-tile", { hasText: "Ranking kierunku" }).innerText());
+  await go(p, "profil");
+  ok("Postępy → „Ranking kierunku” ze stanem (miejsce od 5 osób, inaczej punkty)", /#3 w tym tygodniu|90 pkt w tym tygodniu/.test(await p.locator(".ps-w", { hasText: "Ranking kierunku" }).innerText()), await p.locator(".ps-w", { hasText: "Ranking kierunku" }).innerText());
   await go(p, "ranking");
   await p.locator("button", { hasText: "Pseudonim:" }).click(); await p.waitForTimeout(500);
   ok("okno ustawień: pseudonim, „zmiana raz na 7 dni”, przełącznik", (await p.locator("#rk-set-nick").inputValue()) === "Bartek B" && (await p.getByText("zmiana raz na 7 dni").count()) === 1 && (await p.locator('.modal [role="switch"]').getAttribute("aria-checked")) === "true");
@@ -89,17 +89,17 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   await p.context().close();
   const q = await page(b, { ls: { "mock-nick": "Bartek B", "mock-vis": "1" } });
   await go(q, "home", 1200);
-  ok("Dziś: brak zapytania o ranking (jest tylko w Więcej)", (await calls(q, "nauka_ranking")).length === 0);
+  ok("Dziś: brak zapytania o ranking (jest tylko w Postępach)", (await calls(q, "nauka_ranking")).length === 0);
   await q.waitForTimeout(3300);
   ok("Dziś: bez linii rankingu", (await q.getByText(/na kierunku w tym tygodniu/).count()) === 0);
-  await go(q, "more"); await q.waitForTimeout(3300);
+  await go(q, "profil"); await q.waitForTimeout(3300);
   await shot(q, "e2-dzis");
-  for (let i = 0; i < 3; i++) { await q.evaluate(() => window.dispatchEvent(new Event("resize"))); await go(q, "home", 200); await go(q, "more", 200); }
-  ok("Więcej: ranking pobrany raz na sesję", (await calls(q, "nauka_ranking")).length === 1);
+  for (let i = 0; i < 3; i++) { await q.evaluate(() => window.dispatchEvent(new Event("resize"))); await go(q, "home", 200); await go(q, "profil", 200); }
+  ok("Postępy: ranking pobrany raz na sesję", (await calls(q, "nauka_ranking")).length === 1);
   await go(q, "gry");
   await q.waitForTimeout(400);
   ok("Graj: rekordy tygodnia", /Rekordy tygodnia \(Fruń\)/.test(await q.locator(".gry-rek").innerText().catch(() => "")) && /Ty: 27/.test(await q.locator(".gry-rek").innerText().catch(() => "")));
-  ok("zero błędów (Więcej/Dziś/Graj)", !q.errors.length, q.errors);
+  ok("zero błędów (Postępy/Dziś/Graj)", !q.errors.length, q.errors);
   await q.context().close();
 }
 // 5. starosta: panel „Gry i ranking”, usunięcie pseudonimu; darmowe: paywall

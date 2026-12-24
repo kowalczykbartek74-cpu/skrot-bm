@@ -34,32 +34,25 @@ const LS = { "bm-group": "C112", "bm-sub": "A", "mock-progress": JSON.stringify(
 const p = await page(b, { konto: "platne", ls: LS });
 await p.clock.setFixedTime(CZAS);
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-const hint = await p.locator(".hint").first().innerText().catch(() => "");
-ok("Powtórki: podpowiedź o OWI z powodem", /Industrial property/.test(hint) && /OWI: (kolokwium|zaliczenie wykładu) za 19 dni/.test(hint) && /słabo w quizach/.test(hint), hint);
-ok("Powtórki: nie zaczyna od Debt management", !/Najważniejsze teraz: powtórki z Debt/.test(hint), hint);
+const hint = await p.locator(".rv-karta").innerText().catch(() => ""); // etap 5 (24.12.2026): karta podaje tylko „Najpierw: <tematy>”, powód decyduje o kolejności
+ok("Powtórki: najpierw temat z OWI", /Najpierw: Industrial property/.test(hint), hint);
+ok("Powtórki: nie zaczyna od Debt management", !/Najpierw: Debt/.test(hint), hint);
 // start powtórki → pierwsza karta
-await p.getByRole("button", { name: /Powtórz teraz|Zacznij|Start/ }).first().click(); await p.waitForTimeout(1500);
+await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(1500);
 const first = await p.locator(".lp-root, .lp, [class*=lp-card]").first().innerText().catch(() => "");
 ok("pierwsza karta w powtórce: OWI (IND)", /IND: pojęcie/.test(first) && !/DEBT|WARE/.test(first.split("\n").slice(0, 12).join(" ")), first.slice(0, 400));
 await shot(p, "polaczenia2-powtorka");
 await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 
-// Dziś: Staś proponuje OWI (najsłabszy temat z najbliższego zaliczenia), „Inny temat” zmienia propozycję
-await p.goto(BASE + "index.html#/"); await p.waitForTimeout(1500);
-const stas = await p.locator(".stas-card").innerText().catch(() => "");
-ok("Staś na Dziś: OWI, industrial property", /Ochrona własności intelektualnej/.test(stas) && /industrial property/i.test(stas) && /OWI: (kolokwium|zaliczenie wykładu) za 19 dni/.test(stas), stas);
-await p.locator(".stas-card").getByRole("button", { name: "Inny temat ↻" }).click(); await p.waitForTimeout(300);
-const stas2 = await p.locator(".stas-card").innerText().catch(() => "");
-ok("Staś: Inny temat daje kolejny (OWI basic)", /Basic principles of intellectual property law/.test(stas2), stas2);
-await shot(p, "polaczenia2-stas");
+// Karty Stasia nie ma już na Dziś (ekran ma jedną lekcję); Staś jest w Powtórkach → „Powtórz w grze”.
 ok("bez błędów w konsoli", !p.errors.length, p.errors);
 
 // EN
 const en = await page(b, { konto: "platne", lang: "en", ls: LS });
 await en.clock.setFixedTime(CZAS);
 await en.goto(BASE + "index.html#/review"); await en.waitForTimeout(2500);
-const hintEn = await en.locator(".hint").first().innerText().catch(() => "");
-ok("EN: powód po angielsku", /IP Protection/.test(hintEn) && /in 19 days/.test(hintEn) && !/Najważniejsze|słabo/.test(hintEn), hintEn);
+const hintEn = await en.locator(".rv-karta").innerText().catch(() => "");
+ok("EN: karta po angielsku", /First: Industrial property/.test(hintEn) && !/[ąćęłńóśźż]/i.test(hintEn), hintEn);
 ok("EN: bez błędów", !en.errors.length, en.errors);
 
 await b.close();

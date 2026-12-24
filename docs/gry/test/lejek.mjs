@@ -143,7 +143,7 @@ for (const [w, h] of [[375, 812], [1280, 900]]) {
   const p = await page(b, { konto: "platne", ls: { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { group: "C111", sub: "A", rew: { "z:m1:0": [[day, 0]] } } }) } });
   await p.clock.install({ time: new Date(now) });
   await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-  await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.waitForTimeout(900);
+  await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(900);
   const opts = p.locator(".lp-opts .opt");
   for (let i = 0; i < await opts.count(); i++) if ((await opts.nth(i).textContent()).includes("Pierwsza")) { await opts.nth(i).click(); break; }
   await p.waitForTimeout(500);

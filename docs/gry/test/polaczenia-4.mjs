@@ -52,7 +52,7 @@ const stan = await p.evaluate(async () => { try { return await window.skrot.sb.r
 ok("monety są (2 dobre = 20 pkt = 2 🪙)", /"saldo":2\b/.test(JSON.stringify(stan)) || /"saldo":2\b/.test(JSON.stringify(st)), { st, stan });
 // fiszki z pojęć w powtórce: karta ma treść
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-await p.getByRole("button", { name: /^Zaczynamy/ }).first().click(); await p.waitForTimeout(1500);
+await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(1500);
 const card = await p.evaluate(() => document.body.innerText);
 ok("powtórka: karta z pojęciem po zajęciach", /PO ZAJĘCIACH · POJĘCIA EN → PL/i.test(card) && /supply chain|inventory/.test(card), card.slice(-300));
 await p.keyboard.press("Escape"); await p.waitForTimeout(300);

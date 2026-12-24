@@ -11,7 +11,7 @@ const fr = s.locator(".tel-pv iframe");
 ok("ramka 390 px", (await fr.evaluate((e) => e.clientWidth)) === 390);
 const f = s.frameLocator(".tel-pv iframe");
 await f.locator("h1.ptitle").first().waitFor({ timeout: 15000 });
-ok("w ramce strona się pokazuje (nie wybita)", await f.locator("h1.ptitle", { hasText: "Więcej" }).count() === 1);
+ok("w ramce strona się pokazuje (nie wybita)", await f.locator("h1.ptitle", { hasText: "Konto" }).count() === 1);
 ok("w ramce szerokość okna = 390", (await s.frames()[1].evaluate(() => innerWidth)) === 390);
 ok("w ramce bez wiersza podglądu", (await f.locator(".more-row", { hasText: "Podgląd telefonu" }).count()) === 0);
 await shot(s, "podglad-telefonu");

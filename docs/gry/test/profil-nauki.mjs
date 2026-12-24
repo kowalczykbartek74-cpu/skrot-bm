@@ -21,10 +21,11 @@ await p.clock.install({ time: new Date("2026-11-03T18:00:00+01:00") });
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
 ok("learner.js wczytany", await p.evaluate(() => !!window.SkrotLearner?.memory?.reviewStoredCard), "");
 // Przejrzyście (7.12.2026): zamiast mapy pudełek prognoza „Najbliższe 7 dni” (dni, nie pudełka 1/3/7).
+await p.locator("#rv-tydzien > summary").click(); await p.waitForTimeout(400); // prognoza jest zwinięta od 24.12.2026
 const wk = await p.locator(".rv-week").innerText({ timeout: 3000 }).catch(() => "");
 ok("prognoza fiszek: dni tygodnia, nie pudełka 1/3/7", /dziś/.test(wk) && /jutro/.test(wk) && !/pudeł|60 dni/i.test(wk), wk);
 await shot(p, "pn-powtorki");
-await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.waitForTimeout(800);
+await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(800);
 await shot(p, "pn-player");
 // Spacja odwraca kartę, klawisz 3 = „Pamiętam”.
 for (let i = 0; i < 2; i++) {
@@ -42,9 +43,9 @@ ok("zdarzenia review_graded w kolejce", q.filter((e) => e.typ === "review_graded
 
 // ---- Profil nauki: test bez gry pamięciowej, wynik, panel
 // Odtwarzacz powtórek zostaje otwarty po samej zmianie adresu: pełne przeładowanie.
-await p.goto(BASE + "index.html#/more"); await p.reload(); await p.waitForTimeout(2000);
+await p.goto(BASE + "index.html#/ustawienia"); await p.reload(); await p.waitForTimeout(2000);
 await p.getByRole("button", { name: /Profil nauki/ }).click(); await p.waitForTimeout(800);
-ok("Więcej → Profil nauki: start testu", /#\/learn$/.test(p.url()) && /ok\. 6 minut/.test(await p.locator("main").innerText()), await p.locator("main").innerText());
+ok("Ustawienia → Profil nauki: start testu", /#\/learn$/.test(p.url()) && /ok\. 6 minut/.test(await p.locator("main").innerText()), await p.locator("main").innerText());
 await p.getByRole("button", { name: "Zaczynamy" }).click();
 await p.getByRole("radio", { name: "23:00", exact: true }).click();
 await p.getByRole("radio", { name: "Po południu" }).click();

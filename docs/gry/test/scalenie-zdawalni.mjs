@@ -20,7 +20,7 @@ const keys = fl.map((f) => "L1:" + hashStr(f.q));
 const srsOf = (p) => p.evaluate((u) => JSON.parse(localStorage.getItem("mock-progress") || "{}")[u]?.srs || {}, UID);
 async function oceniaj(p, klawisz, n = 1) {
   await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-  await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.waitForTimeout(800);
+  await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(800);
   for (let i = 0; i < n; i++) { await p.getByRole("button", { name: "Odwróć kartę" }).click(); await p.waitForTimeout(250); await p.keyboard.press(klawisz); await p.waitForTimeout(400); }
   await p.clock.runFor(3500);
 }
@@ -33,7 +33,7 @@ async function oceniaj(p, klawisz, n = 1) {
   const p = await page(b, { konto: "platne", ls: { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { srs } }) } });
   await p.clock.install({ time: new Date("2026-11-03T18:00:00+01:00") });
   await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-  const hero = await p.locator(".rv-hero").innerText();
+  const hero = await p.locator(".rv-karta").innerText();
   ok("A: limit dnia 30 zaległych + 20 nowych (FSRS i stare karty)", /50\s*fisz/.test(hero), hero);
   await shot(p, "scal-limit");
   if (p.errors.length) ok("A: bez błędów w konsoli", false, p.errors);

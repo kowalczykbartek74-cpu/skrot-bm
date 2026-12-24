@@ -13,9 +13,9 @@ const getProg = (p) => p.evaluate((u) => JSON.parse(localStorage.getItem("mock-p
 const p = await page(b, { konto: "platne", ls: LS });
 await p.clock.setFixedTime(new Date("2026-11-04T12:00:00+01:00"));
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(2500);
-const row = p.locator("article.tl", { hasText: "Projekt grupowy" });
+const row = p.locator(".tr-w", { hasText: "Projekt grupowy" });
 // Terminy prościej (11.12.2026): „Plan projektu” jest w oknie terminu (po dotknięciu wiersza), a nie strzałką w wierszu.
-await row.locator(".tl-main").click(); await p.waitForTimeout(500);
+await row.locator(".dt-row").click(); await p.waitForTimeout(500);
 ok("Terminy: okno projektu ma „Plan projektu”", (await p.getByRole("button", { name: "Plan projektu" }).count()) === 1, await row.innerText().catch(() => ""));
 await p.getByRole("button", { name: "Plan projektu" }).click(); await p.waitForTimeout(800);
 ok("„Plan projektu” otwiera ekran projektu", /#\/projekt\/tp1$/.test(p.url()), p.url());

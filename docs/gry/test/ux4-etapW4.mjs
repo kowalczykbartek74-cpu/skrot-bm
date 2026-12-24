@@ -4,7 +4,7 @@ import { chromium, OUT, open, goto, emoji, poziomo, kontrast, tester } from "./u
 const { ok, end } = tester();
 const ROOT = new URL("../../../", import.meta.url).pathname;
 const b = await chromium.launch();
-const EKRANY = ["more", "ustawienia/wyglad", "ustawienia/przypomnienia", "ustawienia/konto", "ustawienia/pomoc", "guide", "terms", "calendar", "glossary", "materials"];
+const EKRANY = ["more", "ustawienia/wyglad", "ustawienia/przypomnienia", "ustawienia/konto", "ustawienia/pomoc", "review", "gry", "profil", "terms", "calendar", "glossary", "materials"];
 // ---------- K1: brak emoji jako ikon (zielone motywy, jasny i ciemny, PL i EN, konto płatne i starosta) ----------
 for (const [konto, dark, lang, w] of [["platne", false, "pl", 390], ["platne", true, "pl", 360], ["starosta", false, "en", 390], ["platne", false, "pl", 1280]]) {
   const p = await open(b, { konto, w, h: 844, lang, ls: { "skrot-green": dark ? "dark" : "light" } });
@@ -17,7 +17,7 @@ for (const [konto, dark, lang, w] of [["platne", false, "pl", 390], ["platne", t
     if (w <= 390 && (await poziomo(p))) zle.push(`${h}: poziome przewijanie`);
   }
   const tag = `${konto} ${w}${dark ? " ciemny" : ""} ${lang}`;
-  ok(`K1 ${tag}: bez emoji jako ikon na Więcej, Ustawieniach, Przewodniku, Terminach, Kalendarzu, Słowniczku, Przedmiotach`, zle.length === 0, zle);
+  ok(`K1 ${tag}: bez emoji jako ikon w Koncie, Ustawieniach, Powtórkach, Grach, Postępach, Terminach, Kalendarzu, Słowniczku, Przedmiotach`, zle.length === 0, zle);
   ok(`K1 ${tag}: bez błędów konsoli`, p.errors.length === 0, p.errors);
   await p.close();
 }
@@ -68,7 +68,7 @@ ok(`K3 własne ikony z prefiksem ux4- (${wlasne.length})`, wlasne.length >= 10 &
   ok("K3 H2_ICO ma wspólne i własne ikony; coin i flame bez zmian", /M13 2L4 14h7l-1 8 9-12h-7z/.test(h2.bolt || "") && /rect x="5" y="11"/.test(h2.lock || "") && h2.ux4 >= 10 && h2.coin && h2.flame, h2);
   await goto(p, "more", 1300);
   await p.screenshot({ path: `${OUT}/w4-wiecej.png`, fullPage: true });
-  const k = await kontrast(p); ok("K3 Więcej: kontrast AA", k.out.length === 0, k.out);
+  const k = await kontrast(p); ok("K3 Konto: kontrast AA", k.out.length === 0, k.out);
   await p.close();
 }
 // emoji w dodanym kodzie (poza komentarzami i zachowaniem zastępczym bez ikony-ux.js) – część automatyczna (kontrola.mjs) też to liczy

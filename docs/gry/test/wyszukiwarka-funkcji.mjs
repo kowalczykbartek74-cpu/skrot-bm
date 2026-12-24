@@ -27,7 +27,7 @@ t = await q(p, "kalendarz telefon xyz"); ok("2 z 3 słów pasują → wynik zami
 t = await q(p, "tramwaj"); ok("„tramwaj” → 5 minut · w drodze", t[0] === "5 minut · w drodze", t);
 t = await q(p, "google"); ok("„google” → Kalendarz w telefonie", t[0] === "Kalendarz w telefonie", t);
 t = await q(p, "dark mode"); ok("po angielsku „dark mode”", t[0] === "Tryb ciemny i jasny", t);
-t = await q(p, "przewodnik"); ok("przewodnik: najpierw funkcja, potem rozdziały", t[0] === "Przewodnik po stronie" && t.some((x) => /^Przewodnik: /.test(x)), t);
+t = await q(p, "przewodnik"); ok("przewodnik: nic nie proponujemy (usunięty 24.12.2026)", !t.some((x) => /^Przewodnik/.test(x)), t);
 t = await q(p, "starosta"); ok("student nie widzi narzędzi starosty", !t.some((x) => /starosty/i.test(x)), t);
 
 t = await q(p, "xyzqw");
@@ -76,7 +76,7 @@ ok("darmowe: bez błędów w konsoli", g.errors.length === 0, g.errors);
 // ---- angielski
 const e = await page(b, { konto: "platne", lang: "en" });
 await open(e, "#/more");
-ok("EN: placeholder po angielsku", /^Search$/.test(await e.locator("#more-q").getAttribute("placeholder")));
+ok("EN: placeholder po angielsku", /^Search, e\.g\./.test(await e.locator("#more-q").getAttribute("placeholder")));
 t = await q(e, "average");
 ok("EN: „average” → Grade average calculator", t[0] === "Grade average calculator", t);
 t = await q(e, "calendar");

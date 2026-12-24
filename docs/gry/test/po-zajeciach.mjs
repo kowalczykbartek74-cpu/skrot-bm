@@ -75,8 +75,8 @@ ok("Dziś: karta oznaczona ✓ przeczytane", /✓ przeczytane/.test(await p.loca
 // przedmiot → przycisk w okładce, Więcej → wpis
 await p.goto(BASE + "index.html#/subject/analiza-matematyczna"); await p.waitForTimeout(1200);
 ok("przedmiot: przycisk ⚡", (await p.locator(".po-cover-btn").count()) === 1, "");
-await p.goto(BASE + "index.html#/more"); await p.waitForTimeout(1200);
-ok("Więcej: wpis Po zajęciach", (await p.getByText("5 minut · po zajęciach").count()) >= 1, "");
+await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(1200); await p.locator(".ps-w", { hasText: "5 minut" }).click(); await p.waitForTimeout(400);
+ok("Powtórki → 5 minut: wpis Po zajęciach", (await p.locator("#layer").getByText("Po zajęciach").count()) >= 1, "");
 // 14:00: Analiza (do 13:30) już po, ZZL jeszcze trwa, więc lista „Dziś masz…” pokazuje dzisiejsze zajęcia z linkiem ⚡
 const q = await page(b, { konto: "platne", ls: { "mock-docs": JSON.stringify({ meta }) } });
 await q.clock.setFixedTime(new Date("2026-11-06T14:00:00+01:00"));

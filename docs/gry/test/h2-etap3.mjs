@@ -48,7 +48,7 @@ for (const th of ["riwiera", "pink"]) {
   await p.close();
 }
 const f = await open(b);
-const v = await fps(f, async () => { for (const k of ["materials", "review", "terms", "calendar", "home"]) { await f.locator(`.navbtn[data-key="${k}"]`).click(); await f.waitForTimeout(250); } });
+const v = await fps(f, async () => { for (const k of ["materials", "review", "terms", "home"]) { await f.locator(`.navbtn[data-key="${k}"]`).click(); await f.waitForTimeout(250); } });
 console.log("   fps przy CPU 4× (przełączanie 5 zakładek):", v);
 ok("płynność przy przełączaniu zakładek: ≥ 45 fps przy CPU 4×", v >= 45, v);
 await f.close();

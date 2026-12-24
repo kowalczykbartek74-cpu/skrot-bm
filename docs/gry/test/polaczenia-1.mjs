@@ -18,8 +18,11 @@ const LS = { "bm-group": "C112", "bm-sub": "A", "bm-calmode": "month" };
 
 async function cal(p, day) {
   await p.goto(BASE + "index.html#/calendar"); await p.waitForTimeout(900);
-  await p.locator(".cal .day:not(.out)").filter({ has: p.locator(".num", { hasText: new RegExp(`^${day}$`) }) }).first().click(); await p.waitForTimeout(300);
-  return p.locator("section.hub .panel", { has: p.locator("h2", { hasText: /^(Zajęcia|Classes)$/ }) });
+  const dz = p.locator(".cal .day:not(.out)").filter({ has: p.locator(".num", { hasText: new RegExp(`^${day}$`) }) }).first();
+  if ((await dz.getAttribute("aria-pressed")) !== "true") { await dz.click(); await p.waitForTimeout(300); }
+  const box = p.locator(".cal-dayp .cal-day"), wiecej = box.locator('.cal-day-f .link[aria-expanded="false"]'); // karta dnia od 11.12.2026; sale i tematy po „Więcej szczegółów”
+  if (await wiecej.count()) { await wiecej.click(); await p.waitForTimeout(300); }
+  return box;
 }
 async function topicOn(p, day) {
   const box = await cal(p, day);

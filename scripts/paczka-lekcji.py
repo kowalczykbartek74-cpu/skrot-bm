@@ -87,4 +87,4 @@ for m in P["materials"].values():
     po[m["subjectId"]] = po.get(m["subjectId"], 0) + 1
 print(f"Paczka: {os.path.relpath(OUT, ROOT)} · {len(lekcje)} lekcji ({', '.join(f'{k}: {v}' for k, v in po.items())}) · "
       f"{os.path.getsize(OUT) // 1024} KB · Prościej: {len(P['materialSimple'])} · Dlaczego?: {len(P['quizWhy'])}" + (f"\nPominięte: {', '.join(pominiete)}" if pominiete else ""))
-print("Wgranie: zdawalni.pl → Więcej → „Edytuję rocznik”: " + K["kierunek"]["pl"] + " → Więcej → Panel AI → „Paczka lekcji”.")
+print("Wgranie: zdawalni.pl → Konto → „Edytuję rocznik”: " + K["kierunek"]["pl"] + " → Konto → Panel AI → „Paczka lekcji”.")

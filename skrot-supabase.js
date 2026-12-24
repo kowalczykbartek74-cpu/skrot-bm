@@ -1186,7 +1186,7 @@
     body.append(
       el("h2", { style: "margin:0;font-family:var(--f-display)", text: opts.offer ? "Ustawić hasło?" : skrot.hasPassword ? "Zmień hasło" : "Hasło do logowania" }),
       el("p", { class: "muted", style: "margin:0", text: opts.offer
-        ? "Z hasłem zalogujesz się od razu, bez czekania na maila z kodem. Możesz to zrobić też później w Więcej → Hasło do logowania."
+        ? "Z hasłem zalogujesz się od razu, bez czekania na maila z kodem. Możesz to zrobić też później: Konto → Ustawienia → Konto."
         : skrot.hasPassword ? "Wpisz nowe hasło. Stare przestanie działać." : "Ustaw hasło, a zalogujesz się e-mailem i hasłem, bez czekania na kod. Kod z maila dalej będzie działał." }),
       el("form", { style: "display:grid;gap:12px", onsubmit: async (e) => {
         e.preventDefault();

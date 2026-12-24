@@ -26,8 +26,8 @@ const p = await page(b, { konto: "platne", ls: LS });
 await p.clock.setFixedTime(CZAS);
 p.on("dialog", (d) => d.accept());
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(2500);
-const t0 = await p.locator("article.tl", { hasText: "OWI" }).first().innerText().catch(() => "");
-ok("przed: Terminy OWI 23 lis, data szacowana", /23 lis/.test(t0) && /Data szacowana/i.test(t0), t0);
+const t0 = await p.locator(".tr-w", { hasText: "Ochrona własności" }).first().innerText().catch(() => "");
+ok("przed: Terminy OWI „ok. 23 listopada” (data szacowana)", /ok\. 23 listopada/.test(t0), t0);
 
 // ---- własna data w Przygotuj się
 await p.goto(BASE + `index.html#/exam/${OWI}`); await p.waitForTimeout(1200);
@@ -35,18 +35,18 @@ await p.locator('input[type=date][aria-label="Data zaliczenia"]').fill("2026-11-
 const hero = await p.locator(".sk-exam").innerText();
 ok("plan: 26 dni do 30.11", /26/.test(hero) && /30 lis/.test(hero), hero.slice(0, 300));
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(900);
-const t1 = await p.locator("article.tl", { hasText: "OWI" }).allInnerTexts();
-ok("Terminy: OWI 30 lis z „Twoja data”, bez daty szacowanej", t1.length === 1 && /30 lis/.test(t1[0]) && /Twoja data/i.test(t1[0]) && !/Data szacowana/i.test(t1[0]), t1);
+const t1 = await p.locator(".tr-w", { hasText: "Ochrona własności" }).allInnerTexts();
+ok("Terminy: OWI 30 lis z „Twoja data”, bez daty szacowanej", t1.length === 1 && /30 lis/.test(t1[0]) && /Twoja data/i.test(t1[0]) && !/ok\. 30/.test(t1[0]), t1);
 await p.goto(BASE + "index.html#/calendar"); await p.waitForTimeout(900);
 const cell = (d) => p.locator(".cal .day:not(.out)").filter({ has: p.locator(".num", { hasText: new RegExp(`^${d}$`) }) }).first();
-const c30 = await cell(30).innerText(), c23 = await cell(23).innerText();
-ok("Kalendarz: zaliczenie OWI 30.11, nie 23.11", /Ochrona własności|OWI/.test(c30) && !/Ochrona własności/.test(c23), { c30, c23 });
-const c4 = await cell(4).innerText();
-ok("Kalendarz: dziś dzień planu (📘 OWI)", /📘 OWI/.test(c4), c4);
+// od 11.12.2026 siatka ma kropki, a treść dnia jest w karcie pod nią
+const dzien = async (d) => { await cell(d).click(); await p.waitForTimeout(400); return p.locator(".cal-dayp .cal-day").innerText().catch(() => ""); };
+const c30 = await dzien(30), c23 = await dzien(23);
+ok("Kalendarz: zaliczenie OWI 30.11, nie 23.11", /Ochrona własności|OWI/.test(c30) && /zalicz|kolokw/i.test(c30) && !/(zalicz|kolokw)[^\n]*\n?[^\n]*(Ochrona własności|OWI)/i.test(c23), { c30, c23 });
 await cell(4).click(); await p.waitForTimeout(300);
-const selDay = await p.locator("section.hub .panel").first().innerText();
+const selDay = await p.locator(".cal-dayp .cal-day").innerText();
 ok("Kalendarz: wpis „Plan nauki” w wybranym dniu", /Plan nauki/i.test(selDay) && /OWI/.test(selDay), selDay);
-await p.locator("section.hub .panel").first().locator("button.myev.plan").first().click(); await p.waitForTimeout(500);
+await p.locator(".cal-dayp .cal-day .ag-plan").first().click(); await p.waitForTimeout(500);
 ok("dotknięcie otwiera plan OWI", /#\/exam\/ochrona/.test(p.url()), p.url());
 // ---- Dziś: krok planu, fiszki jako druga karta
 await p.goto(BASE + "index.html#/"); await p.waitForTimeout(1200);
@@ -60,7 +60,7 @@ ok("postęp: własna data i dni planu do kalendarza w telefonie", pr1.exams?.[`$
 
 // ---- Mój wpis: kolokwium z Makroekonomii
 await p.goto(BASE + "index.html#/calendar"); await p.waitForTimeout(700);
-await p.getByRole("button", { name: "+ Mój wpis" }).click(); await p.waitForTimeout(300);
+await p.getByRole("button", { name: /^Dodaj własny wpis/ }).click(); await p.waitForTimeout(300);
 await p.locator(".modal").getByRole("button", { name: "Zaliczenie / kolokwium" }).click();
 await p.locator("#me-subject").selectOption("makroekonomia"); await p.waitForTimeout(150);
 const partSeg = await p.locator(".modal .field", { hasText: "Część przedmiotu" }).innerText().catch(() => "");
@@ -70,8 +70,8 @@ const pr2 = await getProg(p);
 const mk = Object.entries(pr2.exams || {}).find(([k]) => k.startsWith("makroekonomia-"));
 ok("Mój wpis typu kolokwium ustawia datę zaliczenia (jedno miejsce)", mk?.[1]?.date === "2026-12-02" && !(pr2.myEvents || []).some((e) => e.date === "2026-12-02"), { mk, my: pr2.myEvents, partSeg });
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(800);
-const tm = await p.locator("article.tl", { hasText: "Makroekonomia" }).allInnerTexts();
-ok("Terminy: Makroekonomia 2 gru, Twoja data", tm.some((x) => /2 gru/.test(x) && /Twoja data/i.test(x)), tm);
+const tm = await p.locator(".tr-w", { hasText: "Makroekonomia" }).allInnerTexts();
+ok("Terminy: Makroekonomia 2 gru, Twoja data", tm.some((x) => /2 grudnia/.test(x) && /Twoja data/i.test(x)), tm);
 ok("bez błędów w konsoli", !p.errors.length, p.errors);
 
 // ---- EN + 375 px
@@ -82,7 +82,8 @@ const nowEn = await en.locator(".sk-now").innerText().catch(() => "");
 ok("EN: Today's plan + Your date", /Today's plan: /.test(nowEn) && /Your date/i.test(nowEn) && !/według planu/.test(nowEn), nowEn);
 ok("375 px: bez poziomego przewijania", (await en.evaluate(() => document.documentElement.scrollWidth)) <= 375, "");
 await en.goto(BASE + "index.html#/calendar"); await en.waitForTimeout(900);
-ok("EN: kalendarz bez błędów, legenda Study plan", /Study plan/.test(await en.locator("main").innerText()) && !en.errors.length, en.errors);
+await en.locator(".cal .day:not(.out)").filter({ has: en.locator(".num", { hasText: /^4$/ }) }).first().click(); await en.waitForTimeout(400);
+ok("EN: kalendarz bez błędów, w karcie dnia Study plan", /Study plan/.test(await en.locator("main").innerText()) && !en.errors.length, en.errors);
 await shot(en, "polaczenia3-en");
 
 await b.close();

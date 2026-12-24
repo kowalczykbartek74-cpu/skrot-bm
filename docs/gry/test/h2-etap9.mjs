@@ -9,18 +9,17 @@ const cr = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b
 const noH = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 for (const dark of [false, true]) for (const w of [360, 1280]) {
   const n = `${dark ? "ciemny" : "jasny"}-${w}`;
-  let p = await open(b, { dark, w, h: w > 500 ? 900 : 740, hash: "/more", konto: "platne" });
+  let p = await open(b, { dark, w, h: w > 500 ? 900 : 740, hash: "/ustawienia/wyglad", konto: "platne" }); // od 24.12.2026 wiersze .more-row są w Ustawieniach; Konto: etap5-sprzedaz.mjs
   await p.screenshot({ path: `${OUT}/h2e9-${n}-wiecej.png`, fullPage: true });
   const rows = await p.locator("main :is(.more-row, .more-tile)").evaluateAll((rs) => rs.map((r) => { const c = getComputedStyle(r), t = r.querySelector(".more-txt > span, .more-tile-t") || r; return { bb: c.borderBottomWidth, col: getComputedStyle(t).color, bg: c.backgroundColor, ic: getComputedStyle(r.querySelector(".ico") || r).backgroundColor }; }));
-  ok(`${n}: wiersze i kafle Więcej czytelne (3D albo płaskie z Wygląd pro; przezroczyste tło sprawdza kontrola AA)`, rows.length > 6 && rows.every((r) => ["4px", "2px", "0px"].includes(r.bb) && (r.bg === "rgba(0, 0, 0, 0)" || cr(r.col, r.bg) >= 4.5)) /* Wygląd pro: płaskie wiersze */, rows.filter((r) => !["4px", "2px", "0px"].includes(r.bb) || (r.bg !== "rgba(0, 0, 0, 0)" && cr(r.col, r.bg) < 4.5)).slice(0, 3));
+  ok(`${n}: wiersze i kafle Więcej czytelne (3D albo płaskie z Wygląd pro; przezroczyste tło sprawdza kontrola AA)`, rows.length >= 6 && rows.every((r) => ["4px", "2px", "0px"].includes(r.bb) && (r.bg === "rgba(0, 0, 0, 0)" || cr(r.col, r.bg) >= 4.5)) /* Wygląd pro: płaskie wiersze */, rows.filter((r) => !["4px", "2px", "0px"].includes(r.bb) || (r.bg !== "rgba(0, 0, 0, 0)" && cr(r.col, r.bg) < 4.5)).slice(0, 3));
   ok(`${n}: ikony w co najmniej 3 kolorach`, new Set(rows.map((r) => r.ic)).size >= 3, [...new Set(rows.map((r) => r.ic))]);
   const edge = await p.locator("main .more-row").first().evaluate((e) => [getComputedStyle(e).borderBottomColor, getComputedStyle(document.body).backgroundColor, getComputedStyle(e).backgroundColor]);
   ok(`${n}: dolny brzeg 3D odcina się od tła i karty (≥ 1,4:1)`, (edge[2] === "rgba(0, 0, 0, 0)" || (cr(edge[0], edge[1]) >= 1.4 && cr(edge[0], edge[2]) >= 1.3)), edge); /* Wygląd pro: wiersz bez tła i brzegu */
-  if (w < 500) { const H = await p.evaluate(() => document.documentElement.scrollHeight); ok(`${n}: Więcej na telefonie krótsze (≤ 2150 px)`, H <= 2150, H);
+  if (w < 500) { const H = await p.evaluate(() => document.documentElement.scrollHeight); ok(`${n}: Ustawienia na telefonie krótsze (≤ 2350 px)`, H <= 2350, H);
     const clip = await p.locator("main .more-row .more-txt small, main .more-tile small").evaluateAll((es) => es.filter((e) => e.scrollHeight > e.clientHeight + 2).map((e) => e.textContent));
     ok(`${n}: opisy w Więcej nie ucięte`, clip.length === 0, clip);
-    const tl = await p.locator(".more-tile-t").evaluateAll((ts) => ts.map((t) => Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight || 20))));
-    ok(`${n}: tytuły kafli najwyżej w 2 liniach`, tl.every((x) => x <= 2), tl); }
+ }
   ok(`${n}: Więcej bez poziomego przewijania`, await noH(p), "");
   ok(`${n}: Więcej bez błędów`, p.errors.length === 0, p.errors);
   await p.close();
@@ -44,7 +43,7 @@ for (const dark of [false, true]) for (const w of [360, 1280]) {
   await p.close();
 }
 for (const th of ["riwiera", "pink"]) {
-  const p = await open(b, { theme: th, hash: "/more" });
+  const p = await open(b, { theme: th, hash: "/ustawienia/wyglad" });
   const bb = await p.locator("main .more-row").first().evaluate((e) => getComputedStyle(e).borderBottomWidth).catch(() => "brak");
   ok(`motyw ${th}: Więcej bez stylu H2`, bb !== "4px", bb);
   await p.close();

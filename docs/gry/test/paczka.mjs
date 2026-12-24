@@ -24,9 +24,9 @@ const PACZKA = (o = {}) => JSON.stringify({
 // A: Więcej → wiersz → bez paczki → założenie
 for (const [w, hh] of [[375, 812], [1280, 900]]) {
   const p = await page(b, { konto: "platne", w, h: hh });
-  await p.goto(BASE + "index.html#/more"); await p.waitForTimeout(2500);
-  const row = p.locator(".more-row", { hasText: "Paczka i duet" });
-  ok(`${w} A: wiersz „Paczka i duet” w Więcej`, (await row.count()) === 1 && /ucz się ze znajomymi/.test(await row.innerText()), await p.locator("main").innerText().then((t) => t.slice(0, 300)));
+  await p.goto(BASE + "index.html#/profil"); await p.waitForTimeout(2500);
+  const row = p.locator(".ps-w", { hasText: "Paczka i duet" });
+  ok(`${w} A: wiersz „Paczka i duet” w Postępach`, (await row.count()) === 1 && /ucz się ze znajomymi/.test(await row.innerText()), await p.locator("main").innerText().then((t) => t.slice(0, 300)));
   await row.click(); await p.waitForTimeout(800);
   ok(`${w} A: adres #/paczka`, (await p.evaluate(() => location.hash)) === "#/paczka");
   const t = await p.locator("main").innerText();

@@ -15,8 +15,8 @@ for (const [lang, w] of [["pl", 390], ["en", 360], ["pl", 1280]]) {
   ok(`${lang} ${w}: bez poziomego przewijania`, await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "");
   await shot(p, `dzis-prosciej-${lang}-${w}`);
   if (lang === "pl" && w === 390) {
-    await p.goto(BASE + "index.html#/more"); await p.waitForTimeout(1200);
-    ok("Więcej: kafelek „5 minut · w drodze” zostaje", /5 minut · w drodze/.test(await p.locator("#main").innerText()), "");
+    await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(1200);
+    ok("Powtórki: „5 minut” (także w drodze) zostaje", /5 minut\s+po zajęciach, w drodze albo przed snem/.test(await p.locator("#main").innerText()), "");
     await p.goto(BASE + "index.html#/jazda"); await p.waitForTimeout(1000);
     ok("#/jazda dalej działa", /Ile jedziesz/.test(await p.locator("#main").innerText()), "");
   }

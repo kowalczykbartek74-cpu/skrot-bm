@@ -26,6 +26,7 @@ await p.goto(BASE + "index.html#/subject/logistyka"); await p.waitForTimeout(800
 const subj = await p.locator("main").innerText();
 ok("strona przedmiotu: jedna miara Opanowanie %, bez „= lekcje + materiały”", /Opanowanie\s*\d+%/.test(subj) && !/tematy? = \d+ lekcj/.test(subj), subj.slice(0, 900));
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(900);
+await p.locator("#rv-mapa > summary").click(); await p.waitForTimeout(500); // mapa tematów jest zwinięta od 24.12.2026
 const row = p.locator(".pm-row", { hasText: "Logistyka" });
 const rowTxt = await row.innerText();
 ok("mapa: umiesz 1 z 4 tematów, dodatkowe 2 osobno", /umiesz: 1 z 4 tematów/.test(rowTxt) && /dodatkowe: 2/.test(rowTxt) && (await row.locator(".pm-sq.extra").count()) === 2, rowTxt);
@@ -35,6 +36,7 @@ ok("bez błędów", !p.errors.length, p.errors);
 const en = await page(b, { konto: "platne", lang: "en", w: 375, h: 800, ls: LS });
 await en.clock.setFixedTime(new Date("2026-11-04T12:00:00+01:00"));
 await en.goto(BASE + "index.html#/review"); await en.waitForTimeout(2500);
+await en.locator("#rv-mapa > summary").click(); await en.waitForTimeout(500);
 ok("EN: you know 1 of 4 topics, extra: 2", /you know: 1 of 4 topics/.test(await en.locator(".pm-row", { hasText: "Logistics" }).innerText().catch(() => "")) && (await en.evaluate(() => document.documentElement.scrollWidth)) <= 375, await en.locator(".pm-row").first().innerText().catch(() => ""));
 await b.close();
 for (const w of wyniki) console.log(w.join(" "));

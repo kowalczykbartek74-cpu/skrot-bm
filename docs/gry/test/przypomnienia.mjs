@@ -93,7 +93,7 @@ for (const lang of ["pl", "en"]) for (const [w, hh] of [[375, 812], [1280, 900]]
     await set.locator('button[role=switch]').click(); await p.waitForTimeout(600);
     ok("C: wyłączenie → zapis i pola nieaktywne", (await calls(p)).some((x) => x.fn === "ustaw" && x.p.wlaczone === false) && await p.locator("#pz-godz").isDisabled());
     await p.goto(BASE + "index.html#/more"); await p.waitForTimeout(1500);
-    ok("C: wiersz „Przypomnienia” w Więcej", (await p.locator("button.more-row", { hasText: "Przypomnienia" }).count()) === 1);
+    ok("C: w Koncie wiersz „Ustawienia” z przypomnieniami", (await p.locator(".kt .ps-w", { hasText: "Ustawienia" }).filter({ hasText: "przypomnienia" }).count()) === 1);
   }
   ok(`${w} ${lang} C: bez błędów w konsoli`, !p.errors.length, p.errors);
   await p.context().close();

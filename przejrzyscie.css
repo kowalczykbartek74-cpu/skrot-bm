@@ -25,36 +25,14 @@ html.calm .rv-col i { animation: none; }
 .pm-av { display: none; }
 
 /* ---------- Powtórki w zielonych motywach: ciemna karta „na dziś” jak panel Stasia na Dziś (#133B2A), limonkowa liczba i przycisk ---------- */
-html:not([data-theme]) main[data-view="review"] .rv-hero.rv2:not(.calm) {
-  background: #133B2A; color: #FFFFFF; border: 0; border-radius: var(--r-l); padding: 22px 20px 18px; gap: 10px;
-  box-shadow: 0 2px 4px rgba(16, 35, 26, .12), 0 22px 44px -20px rgba(16, 35, 26, .6);
-}
-html[data-green="dark"]:not([data-theme]) main[data-view="review"] .rv-hero.rv2:not(.calm) { box-shadow: inset 0 0 0 1px #1D4A36, 0 22px 44px -20px rgba(0, 0, 0, .85); }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-bignum { color: #FFFFFF; align-items: baseline; gap: 2px 12px; font-family: var(--f-head); font-size: var(--fs-xl); }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-bignum b { color: #CDF25E; font-size: 3.5rem; line-height: .9; font-family: var(--f-head); }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv2-sub { margin: 0; color: #E3F1E8; font-size: var(--fs-m); }
-html:not([data-theme]) main[data-view="review"] .rv2 .rv2-first { margin: 0; padding: 10px 14px; border-radius: var(--r-m); background: #1D4A36; color: #E3F1E8; font-size: var(--fs-s); }
-html:not([data-theme]) main[data-view="review"] .rv2 .rv2-first b { color: #FFFFFF; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start { margin-top: 4px; width: 100%; min-height: 54px; font-size: var(--fs-l); background: #CDF25E; border-color: #CDF25E; color: #10231A; box-shadow: 0 5px 0 #8FB52A; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start:hover:not(:disabled) { background: #D9F77F; border-color: #D9F77F; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .sk-start:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 3px; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-meta { border-top: 2px solid #1D4A36; padding-top: 12px; color: #FFFFFF; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-meta :is(span, b) { color: #FFFFFF; }
-html:not([data-theme]) main[data-view="review"] .rv2:not(.calm) .rv-classic { color: #CDF25E; text-decoration: underline; text-underline-offset: 3px; }
 /* nic na dziś: zwykła biała karta, jedno zdanie */
 /* spokojny stan (wszystko zrobione) zostaje w limonce z motywu: to nagroda (DESIGN: limonka tylko na start i nagrody) */
-html:not([data-theme]) main[data-view="review"] .rv2-done { margin: 0; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-l); line-height: 1.3; color: var(--h-ink); }
 /* prognoza: słupki w kolorze krawędzi (≥ 3:1 na bieli), dziś zielony */
 html:not([data-theme]) .rv-week .rv-col { border-bottom-color: var(--h-edge); }
 html:not([data-theme]) .rv-week .rv-col i { background: var(--h-edge); }
 html:not([data-theme]) .rv-week .rv-bar.rv-today .rv-col i { background: var(--h-acc); }
 html:not([data-theme]) .rv-week .rv-bar b { color: var(--h-ink); }
 /* gry: jeden rząd czterech małych kafli zamiast dwóch rzędów dużych */
-html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b { padding: 10px 4px 8px; gap: 4px; }
-html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b b { font-size: var(--fs-s); }
-html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b small { display: none; }
-@media (min-width: 720px) { html:not([data-theme]) main[data-view="review"] .gry-strip .gry-mini-b small { display: block; } }
 /* mapa: kółko z inicjałami przedmiotu (pastel), nazwa bez ucinania, licznik po prawej, kwadraty pod spodem */
 html:not([data-theme]) .rv-map .pm-name .dot { display: none; }
 html:not([data-theme]) .rv-map .pm-av { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--pc); color: #10231A; font: 800 var(--fs-xs)/1 var(--f-head); box-shadow: inset 0 -3px 0 rgba(16, 35, 26, .14); }
@@ -71,78 +49,26 @@ html:not([data-theme]) .rv-map .pm-legend { color: var(--h-ink); } /* odstępy j
 /* ---------- Terminy (zielone motywy): płaskie wiersze z ramką 2 px, ikona rodzaju zamiast pustego miejsca, liczniki o jasnym znaczeniu ---------- */
 html:not([data-theme]) { --x-amber: #7A3E00; --x-red-ink: #FFFFFF; }
 html[data-green="dark"]:not([data-theme]) { --x-amber: #FFB066; --x-red-ink: #1A0B0A; }
-html:not([data-theme]) main[data-view="terms"] .tl { border: 2px solid var(--h-line); box-shadow: none; padding: 12px 14px; gap: 4px 12px; align-items: center; }
-html:not([data-theme]) main[data-view="terms"] .tl:hover { border-color: var(--h-edge); }
-html:not([data-theme]) main[data-view="terms"] .tl:focus-within { box-shadow: 0 0 0 3px var(--accent-soft); }
-html:not([data-theme]) main[data-view="terms"] .tl:has(> .tl-kind) { grid-template-columns: auto minmax(0, 1fr) auto; }
-html:not([data-theme]) main[data-view="terms"] .tl:has(> .tl-kind) > .tl-kind { display: grid; visibility: visible; place-items: center; width: 32px; height: 32px; margin: 0; border: 0; border-radius: 50%; background: var(--tc); color: #FFFFFF; }
 .tl-kind .ico, .tl-kind svg { width: 18px; height: 18px; }
-html:not([data-theme]) main[data-view="terms"] .tl-tick { width: 32px; height: 32px; border-color: var(--h-field); }
-html:not([data-theme]) main[data-view="terms"] .tl-title { font-size: var(--fs-m); color: var(--h-ink); }
-html:not([data-theme]) main[data-view="terms"] .tl-meta { color: var(--h-muted); }
 /* licznik: po terminie = pełna czerwień, do 3 dni = czerwona ramka, do tygodnia = bursztynowa ramka, dalej = zwykły tekst */
-html:not([data-theme]) .tl-count { background: transparent; border: 2px solid transparent; color: var(--h-muted); font-family: var(--f-head); font-weight: 800; padding: 1px 10px; }
-html:not([data-theme]) .tl-count.u-late { background: var(--h-red); border-color: var(--h-red); color: var(--x-red-ink); }
-html:not([data-theme]) .tl-count.u-red { border-color: var(--h-red); color: var(--h-red); background: var(--h-card); }
-html:not([data-theme]) .tl-count.u-amber { border-color: var(--x-amber); color: var(--x-amber); background: var(--h-card); }
-html:not([data-theme]) main[data-view="terms"] .tl-prep { width: 36px; height: 36px; border: 2px solid var(--h-ink); color: var(--h-ink); background: var(--h-card); }
-html:not([data-theme]) main[data-view="terms"] .tl-prep:hover { background: var(--h-ink); color: var(--h-paper); }
 /* nagłówki sekcji: większe, „Po terminie” na czerwono */
-html:not([data-theme]) main[data-view="terms"] .tl-head { font-size: var(--fs-l); color: var(--h-ink); }
-html:not([data-theme]) main[data-view="terms"] .k-late > .tl-head { color: var(--h-red); }
 /* karta najbliższego terminu: ciemne kółko z limonkową liczbą (jak panel Stasia), tytuł w Baloo */
-html:not([data-theme]) main[data-view="terms"] .th-hero { box-shadow: 0 14px 30px -22px rgba(60, 45, 10, .45); padding-left: 16px; }
-html:not([data-theme]) main[data-view="terms"] .th-big { background: #133B2A; color: #FFFFFF; box-shadow: none; }
-html:not([data-theme]) main[data-view="terms"] .th-big b { color: #CDF25E; }
-html:not([data-theme]) main[data-view="terms"] .th-big span { color: #FFFFFF; }
-html:not([data-theme]) main[data-view="terms"] .th-hero-title { font-family: var(--f-head); font-size: var(--fs-xl); line-height: 1.15; color: var(--h-ink); }
-html:not([data-theme]) main[data-view="terms"] .th-hero-meta { color: var(--h-muted); }
-html:not([data-theme]) main[data-view="terms"] .th-month { color: var(--h-ink); border-top: 2px solid var(--h-line); }
 /* filtry: wybrany = ciemny; na telefonie jeden rząd przewijany w bok zamiast dwóch rzędów */
-html:not([data-theme]) .tchip[aria-pressed="true"] { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-paper); }
-html:not([data-theme]) .tchip[aria-pressed="true"] :is(b, span) { color: inherit; }
-@media (max-width: 1023px) {
-  html:not([data-theme]) main[data-view="terms"] .tchips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding: 2px 16px 8px; scrollbar-width: none; overscroll-behavior-x: contain; }
-  html:not([data-theme]) main[data-view="terms"] .tchips::-webkit-scrollbar { display: none; }
-  html:not([data-theme]) main[data-view="terms"] .tchip { flex: none; }
-}
 
 /* ---------- Kalendarz: pasek 2 tygodni = wybór dnia (wszystkie motywy) ---------- */
-.ag-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 4px; }
-.ag-sd { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 64px; padding: 6px 0 7px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
-.ag-sd-dow { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }
-.ag-sd b { font-size: var(--fs-l); line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ag-sd-dots { display: flex; gap: 3px; height: 8px; }
 .ag-sd-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .ag-sd-dots i.x { background: var(--bad); }
-.ag-sd.is-off { background: var(--sunk); }
-.ag-sd.is-today { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.ag-sd.is-today .ag-sd-dow { color: inherit; }
-.ag-sd.is-today .ag-sd-dots i { box-shadow: 0 0 0 1.5px var(--surface); }
 /* Krótszy kalendarz (9.12.2026): wybrany dzień paska (pod spodem jego karta); dziś zostaje ciemne */
-.ag-sd.is-sel:not(.is-today) { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
-.ag-sd.is-today.is-sel { box-shadow: 0 0 0 3px var(--accent-soft, transparent); }
 /* nagłówek: tytuł, przełącznik i przyciski w jednym zawijanym wierszu; na telefonie: tytuł + „Mój wpis”, niżej widok + „Do telefonu” */
-.cal-top { flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.cal-top-t { flex: 1 1 auto; min-width: 0; }
 @media (max-width: 600px) {
-  .cal-top-add { order: 1; }
-  .cal-top .cal-mode { order: 2; align-self: center; margin-right: auto; }
-  .cal-top-tel { order: 3; }
   /* kratki miesiąca na telefonie niższe (na wąskim ekranie i tak mają tylko kreski wpisów) */
   .cal .day { min-height: 56px; }
 }
 
 /* ---------- Kalendarz w zielonych motywach ---------- */
-html:not([data-theme]) main[data-view="calendar"] .ag-sd { border: 2px solid var(--h-line); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-off { background: var(--sunk); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-today { background: var(--h-ink); border-color: var(--h-ink); color: var(--h-paper); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.has-exam:not(.is-today) { border-color: var(--h-red); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-sel:not(.is-today) { border-color: var(--h-acc); background: var(--h-acc-soft); box-shadow: none; }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.is-today.is-sel { box-shadow: 0 0 0 3px var(--h-acc-soft); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i { background: var(--h-acc); }
 html:not([data-theme]) main[data-view="calendar"] .ag-sd-dots i.x { background: var(--h-red); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd-dow { color: inherit; }
 html:not([data-theme]) main[data-view="calendar"] .ag-day { border: 2px solid var(--h-line); border-radius: var(--r-m); padding: 12px 14px; gap: 8px; }
 html:not([data-theme]) main[data-view="calendar"] .ag-day.today { border-color: var(--h-ink); }
 html:not([data-theme]) main[data-view="calendar"] .ag-head b { font-family: var(--f-head); font-size: var(--fs-m); font-weight: 800; color: var(--h-ink); }
@@ -228,7 +154,7 @@ details.zal-note { padding-block: 2px 4px; }
 
 /* ===== Kalendarz spokojniej (11.12.2026): filtry (są też legendą kropek), w kratkach same kropki, karta dnia dopiero po dotknięciu dnia. ===== */
 .cal-f { display: flex; flex-wrap: wrap; gap: 8px; }
-.cal-fb { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 var(--fs-s)/1.2 var(--f-head, inherit); cursor: pointer; }
+.cal-fb { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 700 var(--fs-s)/1.2 var(--f-head, inherit); cursor: pointer; }
 .cal-fb i { box-sizing: border-box; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
 .cal-fb.f-zal i { background: var(--bad); }
 .cal-fb.f-moje i { background: transparent; border: 2.5px solid #1F6FA3; }
@@ -256,7 +182,6 @@ html:not([data-theme]) main[data-view="calendar"] .cal-fb { border: 2px solid va
 html:not([data-theme]) main[data-view="calendar"] .cal-fb[aria-pressed="false"] { background: transparent; border-style: dashed; color: var(--h-muted); }
 html:not([data-theme]) main[data-view="calendar"] .cal-fb.f-zal i { background: var(--h-red); }
 html:not([data-theme]) main[data-view="calendar"] .cal-fb:not(.f-zal):not(.f-moje) i { background: var(--h-acc); }
-html:not([data-theme]) main[data-view="calendar"] .ag-sd.has-exam:not(.is-today):not(.is-sel) { border-color: var(--h-line); }
 html:not([data-theme]) main[data-view="calendar"] .cal-day.is-empty { border-color: var(--h-line); color: var(--h-muted); }
 html:not([data-theme]) main[data-view="calendar"] .cal-day-f { border-top: 2px solid var(--h-line); }
 html:not([data-theme]) main[data-view="calendar"] .cal-day.ag-day { background: var(--h-card); }
@@ -264,29 +189,8 @@ html:not([data-theme]) main[data-view="calendar"] .cal-day.ag-day { background: 
   .cal-f { gap: 4px; } /* 390 px: cztery w jednym rzędzie; węższy ekran albo EN: zawija się do dwóch */
   .cal-fb { justify-content: center; padding: 6px 9px; gap: 5px; font-size: var(--fs-xs); white-space: nowrap; }
   /* „Do telefonu” na telefonie jako zwykły link: mniej przycisków nad kalendarzem */
-  main[data-view="calendar"] .cal-top-tel { min-height: 44px; padding: 0 4px; border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; color: var(--accent-text, inherit); text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* ===== Terminy prościej (11.12.2026): zakładki, ikona rodzaju w pastelowym kółku, sekcja = jedna karta z wierszami. ===== */
-.tl-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--tc) 16%, var(--surface)); color: var(--tc); }
-.tl-ico .ico, .tl-ico svg { width: 20px; height: 20px; }
-.tl { align-items: center; }
-.th-tabs .tab { display: inline-flex; align-items: baseline; gap: 6px; }
-.th-tabs .tab .c { margin: 0; }
-/* zielone motywy */
-html:not([data-theme]) main[data-view="terms"] .tl-ico { background: #D6F0DB; color: #0E5A30; }
-html:not([data-theme]) main[data-view="terms"] .tl-ico.k-zal { background: #FCE7B8; color: #6B4100; }
-html:not([data-theme]) main[data-view="terms"] .tl-ico.k-egz { background: #FBD5CF; color: #8F1D14; }
-html:not([data-theme]) main[data-view="terms"] .tl-ico.k-proj { background: #E2DAFA; color: #47378A; }
-html:not([data-theme]) main[data-view="terms"] .tl-ico.k-inne { background: #CFE8F5; color: #1B5676; }
-html:not([data-theme]) main[data-view="terms"] .tl.done .tl-ico { filter: grayscale(1); opacity: .7; }
-html:not([data-theme]) main[data-view="terms"] .tl-list { gap: 0; border: 2px solid var(--h-line); border-bottom-width: 4px; border-radius: var(--r-l); background: var(--h-card); overflow: hidden; }
-html:not([data-theme]) main[data-view="terms"] .tl-list > .tl { border: 0; border-radius: 0; background: transparent; }
-html:not([data-theme]) main[data-view="terms"] .tl-list > .tl + .tl { border-top: 2px solid var(--h-line); }
-html:not([data-theme]) main[data-view="terms"] .tl-main::after { border-radius: 0; }
-html:not([data-theme]) main[data-view="terms"] .tl-tick:not([aria-pressed="true"]) { color: var(--h-line); } /* blady „✓” podpowiada, że kółko się odhacza */
-@media (max-width: 600px) {
-  .th-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
-  .th-tabs .tab { flex-direction: column; align-items: center; gap: 0; padding: 8px 2px; font-size: var(--fs-s); white-space: normal; text-align: center; line-height: 1.2; }
-}
+/* zielone motywy */ /* blady „✓” podpowiada, że kółko się odhacza */
 html:not([data-theme]) main[data-view="calendar"] .cal .day.today:not(.sel) { background: var(--h-card); } /* dziś już nie jest domyślnie wybrane, więc potrzebuje własnego tła */

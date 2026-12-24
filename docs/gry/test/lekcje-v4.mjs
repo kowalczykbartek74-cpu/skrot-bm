@@ -63,8 +63,8 @@ ok("mapa kursu: 60% i ✓", /60%/.test(await P.locator(".sk-course").innerText()
 
 // 3. Powtórki: 9 kart (4 fiszki + 5 pytań), jedna zła odpowiedź wraca i zostaje poprawiona
 await P.evaluate(() => { location.hash = "#/review"; }); await P.waitForTimeout(1200);
-ok("Powtórki: 9 na dziś", /9\s*fisz/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
-await P.getByRole("button", { name: /Zaczynamy/ }).click(); await P.waitForTimeout(1500);
+ok("Powtórki: 9 na dziś", /9\s*fisz/.test(await P.locator(".rv-karta").innerText()), await P.locator(".rv-karta").innerText());
+await P.locator(".rv-karta .ps-btn").click(); await P.waitForTimeout(1500);
 let seen = { mc: 0, fl: 0, again: 0 }, wrongDone = false, guard = 0, shotMc = false;
 while (guard++ < 30) {
   const card = P.locator(".lp-card");
@@ -105,7 +105,7 @@ ok("mapa kursu: 80% i ✓✓", /80%/.test(await P.locator(".sk-course").innerTex
 await shotX(P, "v4-mapa");
 // ten sam dzień drugi raz: nic się nie zmienia
 await P.evaluate(() => { location.hash = "#/review"; }); await P.waitForTimeout(800);
-ok("na dziś koniec", /Na dziś zrobione/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
+ok("na dziś koniec", /Na dziś koniec/.test(await P.locator(".rv-karta").innerText()), await P.locator(".rv-karta").innerText());
 
 // 5. nowa lekcja: bilet zdany 2/3 → wszystko do powtórek od jutra, zła odpowiedź z biletu od razu w pudełku 1
 await P.evaluate(() => { location.hash = "#/material/L2"; }); await P.waitForTimeout(1500);
@@ -130,7 +130,7 @@ const l2q = [...lesson.sections.map((s) => s.check), mc("L2 exit 1", 0), mc("L2 
 const today = pr.srs[l2q[0]]?.[1] - 1;
 ok("bilet zdany: pytania i fiszki od jutra, zła z biletu w pudełku 1", pr.mastery?.L2?.ok && pr.srs[l2q[3]]?.[0] === 1 && pr.srs[l2q[3]][1] === today + 1 && [0, 1, 2, 4].every((i) => pr.srs[l2q[i]]?.[0] === 0 && pr.srs[l2q[i]][1] === today + 1) && fl.every((f) => pr.srs["L2:" + hashStr("L2 " + f.q)]?.[0] === 0), { m: pr.mastery?.L2, s: l2q.map((k) => pr.srs[k]) });
 await P.evaluate(() => { location.hash = "#/review"; }); await P.waitForTimeout(800);
-ok("nowe karty z lekcji nie czekają dziś", /Na dziś zrobione/.test(await P.locator(".rv-hero").innerText()), await P.locator(".rv-hero").innerText());
+ok("nowe karty z lekcji nie czekają dziś", /Na dziś koniec/.test(await P.locator(".rv-karta").innerText()), await P.locator(".rv-karta").innerText());
 
 // 6. etap B: L4 (nieparzysta) ma haczyk z biletu, rozgrzewkę z poprzedniej lekcji (L2), „Zgaduję” wysyła pytanie do pudełka 1,
 // a ekran końca porównuje haczyk z wynikiem biletu. L5 (parzysta, A/B) jest bez haczyka.
@@ -216,7 +216,7 @@ await P.clock.setFixedTime(new Date(NOW + DAY));
 await P.goto(BASE + "index.html#/review"); await P.waitForTimeout(2500);
 const modalTxt = await P.locator("#layer .modal").innerText().catch(() => "");
 if (modalTxt) { console.log("okno po starcie:", modalTxt.slice(0, 120)); await P.keyboard.press("Escape"); await P.waitForTimeout(300); }
-await P.getByRole("button", { name: /Zaczynamy/ }).click(); await P.waitForTimeout(1500);
+await P.locator(".rv-karta .ps-btn").click(); await P.waitForTimeout(1500);
 let rvTypes = [], rvNum = "", rvDist = ""; guard = 0;
 while (guard++ < 60) {
   const card = P.locator(".lp-card"); if (!(await card.count())) { const d = P.locator(".lp-done-screen"); if (await d.count() && !/Zrobione/.test(await d.innerText())) { await P.locator(".lp-cta").click(); await P.waitForTimeout(600); continue; } break; }

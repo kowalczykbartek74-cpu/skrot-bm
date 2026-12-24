@@ -42,9 +42,9 @@ const Z = [
     sukces: async (p) => (await widac(p, /PKB i inflacja/)) && !/#\/subject/.test(p.url()) },
   { id: "Z4", konto: "platne", limit: 4, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /Ochrona własności/); return 2; },
     sukces: async (p) => (await widac(p, /20 lis/)) && (await widac(p, /Zakres|prawo autorskie/)) },
-  { id: "Z5", konto: "platne", stan: "termin-prawo-3dni", w: 360, h: 640, limit: 5, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /^Przygotuj się$/); await klik(p, /^Rozpocznij próbny test/); return 6; },
+  { id: "Z5", konto: "platne", stan: "termin-prawo-3dni", w: 360, h: 640, limit: 5, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /Prawo/); await klik(p, /^Przygotuj się$/); await klik(p, /^Rozpocznij próbny test/); return 6; },
     sukces: async (p) => p.evaluate(() => !!document.querySelector("#layer .q, .exam, [class*=exam]") || /Pytanie 1|1 \/ \d+|1 z \d+/i.test(document.body.innerText)) },
-  { id: "Z6", konto: "platne", stan: "fiszki", limit: 3, sciezka: async (p) => { await klik(p, /^Powtórki/); await klik(p, /^Zaczynamy/); return 2; },
+  { id: "Z6", konto: "platne", stan: "fiszki", limit: 3, sciezka: async (p) => { await klik(p, /^Powtórki/); await klik(p, /^Powtórz$/); return 2; },
     sukces: async (p) => widac(p, /PKB: pojęcie/) },
   { id: "Z7", konto: "platne", limit: 4, sciezka: async (p) => { await klik(p, /^Przedmioty/); await wpisz(p, /Szukaj/i, "opportunity cost"); return 2; },
     sukces: async (p) => widac(p, /koszt alternatywny|koszt utraconych/i) },
@@ -52,17 +52,17 @@ const Z = [
     sukces: async (p) => (await widac(p, /Całki oznaczone/)) && (await widac(p, /1 z 2|umiesz|Opanowanie/i)) },
   { id: "Z9", konto: "platne", stan: "saldo", limit: 5, sciezka: async (p) => { await klik(p, /^Monety/); return 1; },
     sukces: async (p) => widac(p, /Sklep/) },
-  { id: "Z10", konto: "platne", stan: "grupa-C112", limit: 4, sciezka: async (p) => { await klik(p, /^Więcej$/); await klik(p, /Ranking/); return 2; },
+  { id: "Z10", konto: "platne", stan: "grupa-C112", limit: 4, sciezka: async (p) => { await klik(p, /^Konto$/); await klik(p, /^Postępy i nagrody/); await klik(p, /^Ranking kierunku/); return 3; },
     sukces: async (p) => widac(p, /C11[123]/) },
-  { id: "Z11", konto: "platne", limit: 6, sciezka: async (p) => { await klik(p, /^Więcej$/); await klik(p, /^Język strony/); const en = /Today|Subjects/.test(await txt(p)); await klik(p, /^Site language/); p.__en = en; return 3; },
-    sukces: async (p) => p.__en && /Dziś|Więcej/.test(await txt(p)) },
-  { id: "Z12", konto: "platne", w: 1280, h: 900, limit: 6, sciezka: async (p) => { await klik(p, /^Więcej$/); await klik(p, /^Wygląd/); await klik(p, /^Zielony ciemny/); await klik(p, /Mniej animacji/); return 6; },
+  { id: "Z11", konto: "platne", limit: 6, sciezka: async (p) => { await klik(p, /^Konto$/); await klik(p, /^Ustawienia/); await klik(p, /^Język strony/); const en = /Today|Subjects/.test(await txt(p)); await klik(p, /^Site language/); p.__en = en; return 3; },
+    sukces: async (p) => p.__en && /Dziś|Konto/.test(await txt(p)) },
+  { id: "Z12", konto: "platne", w: 1280, h: 900, limit: 6, sciezka: async (p) => { await klik(p, /^Konto$/); await klik(p, /^Ustawienia/); await klik(p, /^Zielony ciemny/); await klik(p, /Mniej animacji/); return 6; },
     sukces: async (p) => p.evaluate(() => document.documentElement.classList.contains("calm") && document.documentElement.dataset.green === "dark") },
   { id: "Z13", konto: "proba-koniec", limit: 4, sciezka: async (p) => { await klik(p, /^Wybierz 199 zł$/); await klik(p, /akceptuję Regulamin/i); await klik(p, /dostęp do Treści zaczął/i); await klik(p, /^Przejdź do płatności/); }, // po próbie od razu ekran „Twoje 3 dni minęły” z planami
     sukces: async (p) => !!p.__stripe },
-  { id: "Z14", konto: "platne", limit: 5, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /^Więcej opcji$/); await klik(p, /kalendarza w telefonie/i); return 3; },
+  { id: "Z14", konto: "platne", limit: 5, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /^Kalendarz w telefonie/); return 2; },
     sukces: async (p) => widac(p, /webcal|\.ics|Skopiuj|Google|iPhone|Android/i) },
-  { id: "Z15", konto: "platne", limit: 4, sciezka: async (p) => { await klik(p, /^Więcej$/); await klik(p, /^Pomoc/); return 3; },
+  { id: "Z15", konto: "platne", limit: 4, sciezka: async (p) => { await klik(p, /^Konto$/); await klik(p, /^Pomoc/); return 3; },
     sukces: async (p) => widac(p, /zdawalni\.support@gmail\.com|Napisz do nas/) },
   { id: "Z16", konto: "starosta", limit: 6, sciezka: async (p) => { await klik(p, /^Terminy/); await klik(p, /Kolokwium: Logistyka/); await klik(p, /^Edytuj termin$/); await p.locator("#dl-date").fill("2026-12-15"); p.__k++; await klik(p, /^Zapisz$/); return 8; },
     sukces: async (p) => p.evaluate(() => /15 gru/.test(document.body.innerText)) },
@@ -77,7 +77,7 @@ const Z = [
     sukces: async (p) => p.evaluate(() => !document.querySelector("#layer").firstElementChild && location.hash === "#/") },
 ];
 
-const tylko = process.argv.slice(2);
+const tylko = [...process.argv.slice(2), ...(process.env.CZESC || "").split(",").filter(Boolean)];
 const b = await chromium.launch();
 let pass = 0, fail = 0;
 for (const z of Z.filter((z) => !tylko.length || tylko.includes(z.id))) {

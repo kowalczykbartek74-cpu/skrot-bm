@@ -156,7 +156,7 @@ Wzory (własne SVG): liście lilii i kwiat lotosu zamiast kratki, „malowane”
 
 ## Motyw „Łąka” (nagroda za poziom 5)
 
-Włączany w Więcej → Ty, odblokowuje się na poziomie 5 „Ogarnięty” (1000 XP); próg to stała `MEADOW_LV` w `index.html`.
+Włączany w Konto → Ustawienia → Ogólne, odblokowuje się na poziomie 5 „Ogarnięty” (1000 XP); próg to stała `MEADOW_LV` w `index.html`.
 Na podstawie zdjęć: złota godzina, mgła z promieniami słońca, owce na wzgórzach, dmuchawce.
 
 | Zmienna | Kolor | Do czego |

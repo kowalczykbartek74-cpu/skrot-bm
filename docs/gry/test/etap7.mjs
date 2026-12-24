@@ -106,13 +106,9 @@ const BASE_LS = { "mock-haslo-nr": "12", "mock-haslo-seria": "2", "mock-haslo-st
   await p.evaluate(() => scrollTo(0, 0)); await shot(p, "e7-koniec-390-pl");
   await p.locator(".hd-end").scrollIntoViewIfNeeded(); await shot(p, "e7-koniec-karta-390-pl");
   // wejścia po rozwiązaniu
-  await open(p, "home"); await p.waitForTimeout(400);
-  ok("Dziś po rozwiązaniu: mała linia „✓ Hasło dnia 4/6 · 🔥 3”", (await p.locator(".hd-home").count()) === 0 && /✓ Hasło dnia 4\/6 · 🔥 3/.test(await p.locator(".hd-home-done").textContent()));
   await open(p, "gry"); await p.waitForTimeout(400);
   ok("Graj po rozwiązaniu: kafelek z chipem „4/6”", (await p.locator("#gra-haslo .chip").textContent()) === "4/6");
-  await open(p, "more"); await p.waitForTimeout(300);
-  ok("Więcej → Nauka: wiersz „Hasło dnia” z wynikiem", /Hasło dnia\s*4\/6 · 🔥 3/.test(await p.locator(".more-tile", { hasText: "Hasło dnia" }).innerText()));
-  await p.locator(".more-tile", { hasText: "Hasło dnia" }).click(); await p.waitForTimeout(400);
+  await p.locator("#gra-haslo .btn").click(); await p.waitForTimeout(400);
   await p.getByRole("button", { name: /PKB i inflacja/ }).click(); await p.waitForTimeout(400);
   ok("„Z materiału” otwiera materiał", (await p.evaluate(() => location.hash)) === "#/material/m1");
   ok("zero błędów (pełna gra)", !p.errors.length, p.errors);
@@ -123,21 +119,14 @@ const BASE_LS = { "mock-haslo-nr": "12", "mock-haslo-seria": "2", "mock-haslo-st
 {
   const p = await page(b, { ls: BASE_LS });
   await p.goto(BASE + "index.html"); await p.waitForTimeout(1200);
-  ok("Dziś: rp.haslo() nie od razu (leniwie)", !(await calls(p, "nauka_haslo_dzis")).length);
-  await p.waitForTimeout(1600);
-  const card = p.locator(".hd-home");
-  ok("Dziś: karta sk-row-big „Hasło dnia #12 – 7 liter, Makroekonomia” z chipem „nowe”", (await card.count()) === 1 && /Hasło dnia #12/.test(await card.textContent()) && /7 liter · Makroekonomia/.test(await card.textContent()) && (await card.locator(".chip").textContent()) === "nowe" && (await card.getAttribute("class")).includes("sk-row-big"));
-  // Od 30.10.2026: Hasło dnia i gra są w rzędzie „Na luzie”, pod zajęciami i najbliższym terminem; Hasło pierwsze w rzędzie.
-  ok("Dziś: karta w „Na luzie” pod zajęciami, przed grą", await card.evaluate((e) => { const row = e.closest(".fun-row"), hub = document.querySelector(".home-hub"), g = document.querySelector(".gry-home"); return !!row && (!hub || !!(hub.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) && (!g || !!(e.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
-  await shot(p, "e7-dzis-390-pl");
-  await card.click(); await p.waitForTimeout(400);
-  ok("karta → #/haslo", (await p.evaluate(() => location.hash)) === "#/haslo");
+  ok("Dziś: bez karty Hasła dnia", !(await p.locator(".hd-home, .hd-home-done").count()));
+  await open(p, "gry"); await p.waitForTimeout(1200);
+  await p.locator("#gra-haslo .btn").click(); await p.waitForTimeout(400);
+  ok("Graj → #/haslo", (await p.evaluate(() => location.hash)) === "#/haslo");
   await p.locator(".back").click(); await p.waitForTimeout(1200);
   ok("„← Graj” wraca do Graj; kafelek „Hasło dnia” z chipem „nowe”", (await p.evaluate(() => location.hash)) === "#/gry" && (await p.locator("#gra-haslo .chip").textContent()) === "nowe");
   await p.locator("#gra-haslo .gry-tile-art").scrollIntoViewIfNeeded(); await shot(p, "e7-graj-390-pl");
-  await open(p, "more"); await p.waitForTimeout(300);
-  ok("Więcej → Nauka: wiersz „Hasło dnia #12 · 7 liter”", /#12 · 7 liter/.test(await p.locator(".more-tile", { hasText: "Hasło dnia" }).innerText()));
-  ok("rp.haslo() raz na sesję (Dziś → Graj → Więcej)", (await calls(p, "nauka_haslo_dzis")).length === 1, (await calls(p, "nauka_haslo_dzis")).length);
+  ok("rp.haslo() raz na sesję (Graj → Hasło → Graj)", (await calls(p, "nauka_haslo_dzis")).length === 1, (await calls(p, "nauka_haslo_dzis")).length);
   ok("zero błędów (wejścia)", !p.errors.length, p.errors);
   await p.context().close();
 }
@@ -190,8 +179,6 @@ for (const [nazwa, ls, konto] of [["no_words", { "mock-haslo-slowo": "" }, "plat
   ok(`${nazwa}: Dziś bez karty${star ? ", notka dla starosty" : ""}`, !(await p.locator(".hd-home, .hd-home-done").count()) && (await p.getByText(note).count()) === (star ? 1 : 0));
   await open(p, "gry"); await p.waitForTimeout(500);
   ok(`${nazwa}: Graj bez kafelka${star ? " (notka)" : ""}`, !(await p.locator("#gra-haslo").count()) && (await p.getByText(note).count()) === (star ? 1 : 0) && (await p.locator("#gra-frun").count()) === 1);
-  await open(p, "more"); await p.waitForTimeout(300);
-  ok(`${nazwa}: Więcej bez wiersza`, !(await p.locator(".more-tile", { hasText: "Hasło dnia" }).count()));
   await open(p, "haslo");
   ok(`${nazwa}: #/haslo pokazuje notkę zamiast planszy`, !(await p.locator(".hd-board").count()) && (await p.locator(".hd-view .notice").textContent()) === (nazwa === "brak v15" ? "Gry i ranking nie są jeszcze włączone na serwerze." : note));
   ok(`${nazwa}: zero błędów`, !p.errors.length, p.errors);

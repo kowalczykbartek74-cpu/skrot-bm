@@ -24,16 +24,17 @@ for (const dark of [false, true]) {
   const n = dark ? "ciemny" : "jasny";
   const p = await open(dark);
   await p.screenshot({ path: `${OUT}/h2e5-${n}-powtorki.png`, fullPage: true });
-  // Przejrzyście (7.12.2026): ciemna karta bez nadtytułu, limonkowa liczba i przycisk start; pudełka zastąpiła prognoza 7 dni.
-  const hero = await p.locator(".rv-hero").evaluate((e) => { const c = getComputedStyle(e), b = e.querySelector(".sk-bignum b"), ey = e.querySelector(".eyebrow"), st = e.querySelector(".sk-start"), sc = st && getComputedStyle(st); return { bg: c.backgroundColor, num: b && getComputedStyle(b).color, ey: !!ey, n: b?.textContent, btn: sc && [sc.color, sc.backgroundColor] }; });
-  ok(`${n}: karta „Dziś do powtórki” bez nadtytułu, liczba i przycisk czytelne`, !hero.ey && cr(hero.num, hero.bg) >= 4.5 && hero.btn && cr(hero.btn[0], hero.btn[1]) >= 4.5, hero);
-  const wk = await p.locator(".rv-week").evaluate((e) => { const bars = [...e.querySelectorAll(".rv-bar")], bg = getComputedStyle(e).backgroundColor;
+  // Etap 5 (24.12.2026): karta .rv-karta: liczba fiszek w nagłówku i jeden przycisk „Powtórz”.
+  const hero = await p.locator(".rv-karta").evaluate((e) => { const tlo = (x) => { for (; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (!/, 0\)$|transparent/.test(c)) return c; } return "rgb(255, 255, 255)"; }; const b = e.querySelector("h2"), ey = e.querySelector(".eyebrow"), st = e.querySelector(".ps-btn"); return { bg: tlo(e), num: b && getComputedStyle(b).color, ey: !!ey, n: b?.textContent, btn: st && [getComputedStyle(st).color, tlo(st)], ile: e.querySelectorAll("button").length }; });
+  ok(`${n}: karta „Dziś do powtórki” bez nadtytułu, liczba i przycisk czytelne`, !hero.ey && hero.ile === 1 && /^6 fiszek na dziś$/.test(hero.n) && cr(hero.num, hero.bg) >= 4.5 && hero.btn && cr(hero.btn[0], hero.btn[1]) >= 4.5, hero);
+  await p.locator("#rv-tydzien > summary").click(); await p.waitForTimeout(400); // prognoza jest zwinięta od 24.12.2026
+  const wk = await p.locator(".rv-week").evaluate((e) => { let t = e; while (t.parentElement && /, 0\)$|transparent/.test(getComputedStyle(t).backgroundColor)) t = t.parentElement; const bars = [...e.querySelectorAll(".rv-bar")], bg = getComputedStyle(t).backgroundColor;
     return { bars: bars.length, cut: [...e.querySelectorAll(".rv-day")].filter((s) => s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent), num: getComputedStyle(bars[0].querySelector("b")).color, bg, aria: bars[0].getAttribute("aria-label") }; }).catch(() => null);
   ok(`${n}: prognoza: 7 słupków, podpisy dni nie są ucięte`, wk && wk.bars === 7 && wk.cut.length === 0, wk);
   ok(`${n}: prognoza: liczby czytelne, słupek dziś opisany dla czytnika`, wk && cr(wk.num, wk.bg) >= 4.5 && /^dziś: /.test(wk.aria || ""), wk);
   const gm = await p.locator(".gry-mini-b").first().evaluate((e) => getComputedStyle(e).borderBottomWidth).catch(() => "brak");
   ok(`${n}: kafle „Powtarzaj grając” 3D`, gm === "5px" || gm === "brak", gm);
-  await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.locator(".lp").waitFor({ timeout: 15000 }); await p.waitForTimeout(500);
+  await p.locator(".rv-karta .ps-btn").click(); await p.locator(".lp").waitFor({ timeout: 15000 }); await p.waitForTimeout(500);
   const face = await p.locator(".lp-sw.top .face").first().evaluate((e) => getComputedStyle(e).borderBottomWidth);
   ok(`${n}: fiszka jako karta 3D (dół 6 px)`, face === "6px", face);
   await p.screenshot({ path: `${OUT}/h2e5-${n}-fiszka.png` });
@@ -65,7 +66,7 @@ for (const dark of [false, true]) {
 { // inny motyw (różowy): wybrana ocena bez zaznaczenia H2 (nie robi się zielona)
   const p = await page(b, { konto: "platne", ls: { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { srs, xp: { t: 700 }, motywWybor: { 4: "pink" }, motywyMig: 1 } }), "skrot-theme": "pink" } }); // UX-5: motyw zdobyty (poziom 4, wybór Jednorożca)
   await p.clock.install({ time: new Date(now) }); await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-  await p.getByRole("button", { name: /Zaczynamy/ }).first().click(); await p.locator(".lp").waitFor({ timeout: 15000 }); await p.waitForTimeout(400);
+  await p.locator(".rv-karta .ps-btn").click(); await p.locator(".lp").waitFor({ timeout: 15000 }); await p.waitForTimeout(400);
   await p.evaluate(() => document.documentElement.setAttribute("data-theme", "pink")); // motyw może wymagać poziomu: ustawiamy go wprost
   await p.locator(".lp-sw.top").click(); await p.waitForTimeout(500);
   const before = await p.locator(".sk-grade4 .opt.g-again").evaluate((e) => getComputedStyle(e).backgroundColor);
@@ -75,7 +76,7 @@ for (const dark of [false, true]) {
   await p.close();
 }
 const f = await open(false);
-await f.getByRole("button", { name: /Zaczynamy/ }).first().click(); await f.locator(".lp").waitFor({ timeout: 15000 });
+await f.locator(".rv-karta .ps-btn").click(); await f.locator(".lp").waitFor({ timeout: 15000 });
 const v = await fps(f, async () => { for (let i = 0; i < 3; i++) { await f.locator(".lp-sw.top").click().catch(() => {}); await f.waitForTimeout(500); await f.locator(".sk-grade4 .opt.g-good").click().catch(() => {}); await f.waitForTimeout(500); } }, 3500);
 console.log("   fps przy CPU 4× (obrót fiszki + ocena):", v);
 ok("płynność: ≥ 45 fps przy CPU 4×", v >= 45, v);

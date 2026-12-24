@@ -42,8 +42,8 @@ ok("Dziś: karta Stasia", (await kart.count()) === 1 && /Analiza matematyczna/.t
 await shot(p, "stas-dzis"); await kart.screenshot({ path: OUT + "/stas-karta.png" });
 await kart.getByRole("button", { name: "Popraw Stasia →" }).click(); await p.waitForTimeout(1000);
 ok("karta otwiera ćwiczenie", /#\/stasx\//.test(p.url()) && (await p.locator(".stas-s[role=button]").count()) === 10, p.url());
-await p.goto(BASE + "index.html#/more"); await p.waitForTimeout(2000);
-ok("Więcej: wpis Stażysta Staś", (await p.getByText("Stażysta Staś").count()) >= 1, "");
+await p.goto(BASE + "index.html#/gry"); await p.waitForTimeout(2000);
+ok("Gry: wpis Stażysta Staś", (await p.getByText("Stażysta Staś").count()) >= 1, "");
 await p.getByText("Stażysta Staś").first().click(); await p.waitForTimeout(800);
 ok("#/stas: tylko przedmiot z gotowymi", /#\/stas$/.test(p.url()) && (await p.locator(".po-subj").count()) === 1 && /do poprawienia: \d+/.test(await p.locator(".po-subj").innerText()), await p.locator("main").innerText());
 await shot(p, "stas-lista");

@@ -1,5 +1,5 @@
-// Prostsze „Więcej” na atrapie: profil w jednym wierszu, kafelki nauki, 5 pozycji „Ty”, Ustawienia z zakładkami,
-// Polecaj w sklepie, narzędzia starosty na osobnym ekranie i angielski bez polskich resztek.
+// Konto i Ustawienia na atrapie: krótka lista Konta (reszta: etap5-sprzedaz.mjs), Postępy, Ustawienia z zakładkami,
+// Polecaj w Koncie, narzędzia starosty na osobnym ekranie i angielski bez polskich resztek.
 import { chromium, page, BASE, shot } from "./lib.mjs";
 const b = await chromium.launch();
 const wyniki = []; const ok = (n, w, i) => wyniki.push([w ? "✓" : "✗", n, w ? "" : JSON.stringify(i)?.slice(0, 600)]);
@@ -9,26 +9,17 @@ const open = async (p, hash) => { await p.goto(BASE + "index.html" + hash); awai
 const p = await page(b, { konto: "platne", ls: { "mock-saldo": "156" } });
 await open(p, "#/more");
 const H = await p.evaluate(() => document.documentElement.scrollHeight);
-// 2100: + wiersz „Paczka i duet” (etap 10, ok. 60 px); 2180: + wyszukiwarka funkcji na górze (ok. 60 px)
-ok("Więcej na telefonie: najwyżej ~2 ekrany (było ~6)", H < 2180, H);
-ok("profil w jednym wierszu", (await p.locator(".more-prof").count()) === 1 && (await p.locator(".sk-profile").count()) === 0);
-const tiles = await p.locator(".more-tile").allInnerTexts();
-ok("kafelki nauki", tiles.length >= 7 && tiles.some((t) => /Stażysta Staś/.test(t)) && tiles.some((t) => /Ranking kierunku/.test(t)), tiles);
-const ty = await p.locator('[data-tour="ty"] .more-row').allInnerTexts();
-// + „Profil nauki” (scalenie L7, etap 1 Zdawalni w Skrócie)
-// (+ „Język strony” na telefonie, main e65ab54)
-// + „Przypomnienia” (etap 7a Zdawalni w Skrócie: Ustawienia → Przypomnienia)
-// + „Paczka i duet” (etap 10 Zdawalni w Skrócie: #/paczka)
-{ const want = [/Sklep i monety/, /Paczka i duet/, /Profil nauki/, /Moja grupa/, /Wygląd/, /Przypomnienia/, ...(ty.some((x) => /Język strony/.test(x)) ? [/Język strony/] : []), /Konto i dostęp/, /Pomoc/];
-  ok("„Ty”: Sklep, Paczka, Profil nauki, Grupa, Wygląd, Przypomnienia, (Język), Konto, Pomoc", ty.length === want.length && want.every((r, i) => r.test(ty[i])), ty); }
-ok("w „Więcej” nie ma już przełączników motywów", (await p.locator(".more-themes, [role=switch]").count()) === 0);
+ok("Konto na telefonie: najwyżej 1,3 ekranu", H < 844 * 1.3, H);
+ok("w Koncie nie ma kafli ani przełączników motywów", (await p.locator(".more-tile, .more-themes, .kt [role=switch]").count()) === 0);
 await shot(p, "ust-more");
-await p.locator(".more-prof").click(); await p.waitForTimeout(500);
+await p.locator(".ps-w", { hasText: "Postępy i nagrody" }).click(); await p.waitForTimeout(500);
 ok("profil: #/profil z poziomem i nagrodą", /#\/profil$/.test(p.url()) && (await p.locator(".sk-profile .rk-line").count()) === 1 && (await p.locator(".lv-reward").count()) === 1, p.url());
+const post = await p.locator("#main .ps-w b").allInnerTexts();
+ok("pod kartą profilu: sklep, ranking, paczka", ["Sklep i monety", "Ranking kierunku", "Paczka i duet"].every((x) => post.includes(x)), post);
 await shot(p, "ust-profil");
 await p.goBack(); await p.waitForTimeout(400);
-await p.locator(".more-row", { hasText: "Wygląd" }).click(); await p.waitForTimeout(500);
-ok("Wygląd → #/ustawienia/wyglad", /#\/ustawienia\/wyglad$/.test(p.url()), p.url());
+await p.locator(".ps-w", { hasText: "Ustawienia" }).click(); await p.waitForTimeout(500);
+ok("Ustawienia: na górze grupa i język", (await p.locator(".more-row").allInnerTexts()).slice(0, 2).map((x) => x.split("\n")[0]).join("|") === "Moja grupa|Język strony" && /#\/ustawienia$/.test(p.url()), p.url());
 const th = await p.locator(".set-theme").allInnerTexts();
 ok("10 kafelków motywów, jasny włączony", th.length === 10 && /✓ Włączony/.test(th[0]), th);
 await shot(p, "ust-wyglad");
@@ -44,15 +35,11 @@ ok("zakładka Konto: dostęp, hasło, urządzenia, wyloguj", /#\/ustawienia\/kon
 await shot(p, "ust-konto");
 await p.locator(".set-tabs .tab", { hasText: "Pomoc" }).click(); await p.waitForTimeout(300);
 const pomoc = await p.locator(".more-row").allInnerTexts();
-ok("zakładka Pomoc: pytania, przewodnik, szybki przegląd", pomoc.length === 3 && /Przewodnik po stronie/.test(pomoc[1]), pomoc);
-await p.locator(".more-row", { hasText: "Przewodnik po stronie" }).click(); await p.waitForTimeout(500);
-ok("przewodnik wraca do Pomocy", /Ustawienia/.test(await p.locator(".back").first().innerText()));
-await p.locator(".back").first().click(); await p.waitForTimeout(400);
-ok("…i jest na zakładce Pomoc", /#\/ustawienia\/pomoc$/.test(p.url()) && (await p.locator('.set-tabs [aria-selected="true"]').innerText()) === "Pomoc", p.url());
+ok("zakładka Pomoc: pytania i ikona na ekranie telefonu", pomoc.length === 2 && /Pomoc i kontakt/.test(pomoc[0]) && /na ekranie telefonu/.test(pomoc[1]), pomoc);
 await open(p, "#/shop");
 ok("Polecaj i zarabiaj w sklepie", (await p.locator(".more-row", { hasText: "Polecaj i zarabiaj" }).count()) === 1);
 await p.locator(".more-row", { hasText: "Polecaj i zarabiaj" }).click(); await p.waitForTimeout(500);
-ok("Polecaj → wraca do Sklepu", /Sklep/.test(await p.locator(".back").first().innerText()));
+ok("Polecaj → wraca do Konta", /Konto/.test(await p.locator(".back").first().innerText()));
 ok("student: bez błędów w konsoli", p.errors.length === 0, p.errors);
 
 // ---- komputer
@@ -81,14 +68,14 @@ ok("starosta: bez błędów", s.errors.length === 0, s.errors);
 const g = await page(b, { konto: "brak" });
 await g.addInitScript(() => document.documentElement.classList.remove("needlogin"));
 await open(g, "#/more");
-ok("gość: widzi „Zaloguj się”", (await g.locator('[data-tour="ty"] .more-row', { hasText: "Zaloguj się" }).count()) === 1);
+ok("gość: widzi „Zaloguj się”", (await g.locator(".kt .ps-w", { hasText: "Zaloguj się" }).count()) === 1);
 
 // ---- angielski
 const e = await page(b, { konto: "platne", lang: "en" });
 for (const hsh of ["#/more", "#/ustawienia/wyglad", "#/ustawienia/konto", "#/ustawienia/pomoc", "#/profil"]) {
   await open(e, hsh);
   const txt = await e.locator("main").innerText();
-  const pl = txt.split("\n").map((l) => l.replace(/Skrót BM/g, "").replace(/przełącz na polski/, "")).filter((l) => /[ąęółśżźćń]|\b(motywy|Wygląd|Ustawienia|Konto|Pomoc|poziom|Włączony)\b/.test(l));
+  const pl = txt.split("\n").map((l) => l.replace(/Skrót BM/g, "").replace(/przełącz na polski/, "").replace(/\bzł(?= )/g, "")).filter((l) => /[ąęółśżźćń]|\b(motywy|Wygląd|Ustawienia|Konto|Pomoc|poziom|Włączony)\b/.test(l));
   ok(`EN ${hsh}: bez polskich napisów`, pl.length === 0, pl);
 }
 await open(e, "#/more"); await shot(e, "ust-more-en");

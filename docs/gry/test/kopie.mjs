@@ -127,13 +127,13 @@ const sprawdz = (p) => p.locator(".lp-bottom button:not([hidden])").filter({ has
     ok("D: po wysłaniu kopia zgłoszenia znika", left.length === 0, left);
   } else ok("D: przycisk „Zgłoś błąd” w quizie", false, "brak");
   await p.goto(BASE + "index.html#/calendar"); await p.reload(); await p.waitForTimeout(2000);
-  const add = p.locator("button:has-text('Mój wpis')").first();
+  const add = p.locator("button:has-text('Dodaj własny wpis')").first();
   if (await add.count()) {
     await add.click(); await p.waitForTimeout(300);
     await p.locator("#me-title").fill("Powtórka rozdziału 3");
     await p.locator("#me-note").fill("Strony 40–55");
     await p.reload(); await p.waitForTimeout(2000);
-    await p.locator("button:has-text('Mój wpis')").first().click(); await p.waitForTimeout(300);
+    await p.locator("button:has-text('Dodaj własny wpis')").first().click(); await p.waitForTimeout(300);
     const v = [await p.locator("#me-title").inputValue(), await p.locator("#me-note").inputValue()];
     ok("D: kalendarz: po odświeżeniu niezapisany wpis wraca", v[0] === "Powtórka rozdziału 3" && v[1] === "Strony 40–55", v);
     await shot(p, "kop-kalendarz");

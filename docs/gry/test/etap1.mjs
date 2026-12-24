@@ -184,12 +184,10 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   const q = await page(b, { konto: "starosta" });
   await q.goto(BASE + "index.html#/gry"); await q.waitForTimeout(1500);
   ok("starosta: ekran Graj jak u studenta", (await q.locator("#gra-frun button.primary").count()) === 1);
-  // wejścia: Powtórki i Więcej
+  // wejście: Powtórki (gry mają od 24.12.2026 jedno miejsce)
   await q.goto(BASE + "index.html#/review"); await q.waitForTimeout(1200);
-  ok("wejście: Powtórki → „Powtarzaj grając”", (await q.getByText("Powtarzaj grając").count()) === 1);
+  ok("wejście: Powtórki → „Powtórz w grze”", (await q.getByText("Powtórz w grze").count()) === 1);
   await shot(q, "e1-powtorki");
-  await q.goto(BASE + "index.html#/more"); await q.waitForTimeout(1000);
-  ok("wejście: Więcej → „Graj i powtarzaj”", (await q.getByText("Graj i powtarzaj").count()) >= 1);
   await q.goto(BASE + "index.html#/home"); await q.waitForTimeout(1200);
   ok("wejście: Dziś → „Masz 3 minuty?”", (await q.getByText(/Masz 3 minuty\?/).count()) === 1);
   await shot(q, "e1-dzis");

@@ -90,7 +90,7 @@ const pomiar = (p) => p.evaluate(() => {
   ok("Postępy: poziom, zadania dnia, boss i odznaki", /Postępy i nagrody/.test(t) && /poz\. \d|Poziom/.test(t) && /Zadania dnia/.test(t) && await p.locator("#main .bs-card, #main .bs-strike").count() > 0 && /Odznaki/.test(t), t.slice(0, 700));
   ok("Postępy: skrzynia za ukończony dział do odebrania", /Do odebrania/.test(t) && await p.locator("#main .ux5-chest").count() === 1, t.slice(0, 900));
   ok("Postępy bez błędów", !p.errors.length, p.errors); await p.context().close();
-  const q = await open({ hash: "/more" }); ok("Więcej: karta profilu prowadzi do Postępów, stopka jest", await q.locator(".sitefoot").count() === 1); await q.locator(".more-prof").click(); await q.waitForTimeout(900);
+  const q = await open({ hash: "/more" }); ok("Konto: stopka jest", await q.locator(".sitefoot").count() === 1); await q.locator(".ps-w", { hasText: "Postępy i nagrody" }).click(); await q.waitForTimeout(900);
   ok("… Postępy", /Postępy i nagrody/.test(await main(q))); await idz(q, "/ustawienia/pomoc"); ok("Pomoc bez Przewodnika i przeglądu ekranów", !/Przewodnik|Szybki przegląd/.test(await main(q))); await q.context().close();
 }
 // 5. Kontrast ≥ 4,5, cele ≥ 44 px, bez przewijania w bok: jasny i ciemny, PL i EN, 360 i 1280

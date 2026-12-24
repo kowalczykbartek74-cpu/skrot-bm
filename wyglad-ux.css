@@ -37,7 +37,7 @@ html:not([data-theme]) { --dz-head: var(--f-head); }
 
 /* ---------- W1. Jeden krój nagłówków: Onest 700 na wszystkich h1/h2/h3 i nagłówkach sekcji (zielone motywy) ---------- */
 html:not([data-theme]) :is(h1, h2, h3):not(#login *) { font-family: var(--f-head); font-weight: 700; letter-spacing: -.01em; }
-html:not([data-theme]) main[data-view="home"] :is(.pz-head h2, .ld-tile h3, .g-strip b, .home-fold > summary, .home-fold h2, .announce .eyebrow, .bs-card h3, .bs-name, .greet h1, .sk-row-big .t > b, .ld-head > .eyebrow, .fun-row > .eyebrow) { font-family: var(--f-head); font-weight: 700; letter-spacing: -.01em; }
+html:not([data-theme]) main[data-view="home"] :is(.pz-head h2, .ld-tile h3, .home-fold > summary, .home-fold h2, .announce .eyebrow, .bs-card h3, .bs-name, .greet h1, .sk-row-big .t > b, .ld-head > .eyebrow, .fun-row > .eyebrow) { font-family: var(--f-head); font-weight: 700; letter-spacing: -.01em; }
 /* Hierarchia: tytuł ekranu 28, nagłówek sekcji 18, tytuł karty 16 (Przedmioty i lekcje 18). Na Dziś: powitanie 22, lekcja 28. */
 html:not([data-theme]) #main h1 { font-size: var(--fs-3xl); line-height: 1.15; }
 html:not([data-theme]) #main h2 { font-size: var(--fs-l); line-height: 1.25; }
@@ -48,7 +48,7 @@ html:not([data-theme]) #main .nb h3, html:not([data-theme]) #main .nb h3.nb-dlug
 html:not([data-theme]) #main .nb .chip { text-wrap: balance; }
 html:not([data-theme]) #main[data-view="home"] .greet h1 { font-size: var(--fs-xl); line-height: 1.2; }
 /* Tytuły kart terminów i dni w agendzie kalendarza też krojem nagłówków (to nagłówki kart, choć nie są znacznikami h). */
-html:not([data-theme]) #main :is(.tl-t, .ag-head b) { font-family: var(--f-head); font-weight: 700; letter-spacing: -.005em; }
+html:not([data-theme]) #main :is(.ag-head b) { font-family: var(--f-head); font-weight: 700; letter-spacing: -.005em; }
 html:not([data-theme]) #main[data-view="home"] h2.zh-h { font-size: var(--fs-3xl); line-height: 1.12; }
 html:not([data-theme]) #main[data-view="home"] :is(.ld-head > .eyebrow, .fun-row > .eyebrow, .home-fold > summary) { font-size: var(--fs-l); }
 
@@ -56,7 +56,7 @@ html:not([data-theme]) #main[data-view="home"] :is(.ld-head > .eyebrow, .fun-row
 /* Najmniejszy stopień skali (--fs-xs) jako podłoga dla elementów, które miały 9,9–11,8 px: etykiety dolnej nawigacji, „dni” w kółkach
    terminów, cyfra i „poz.” poziomu, pigułki terminów, plakietki „data szacowana”, dni tygodnia i wpisy w siatce kalendarza.
    !important tylko tu: część z tych reguł (np. .pz-est) ma !important w głównym arkuszu. */
-:is(.navbtn .lbl, .pz-days small, .pz-est, .rk-lv, .rk-badge .n, .chip.plain, .h2-now, .est-badge, .set-theme small, .mc-dow, .cal .dow, .day .par, .day .cnt, .day .bang, .cls-ab, .kind-tag, .why .lbl, .spart .lbl, .c.num, .g-ring small) { font-size: var(--fs-xs) !important; }
+:is(.navbtn .lbl, .pz-days small, .pz-est, .rk-lv, .rk-badge .n, .chip.plain, .h2-now, .est-badge, .set-theme small, .mc-dow, .cal .dow, .day .par, .day .cnt, .cls-ab, .kind-tag, .why .lbl, .spart .lbl, .c.num) { font-size: var(--fs-xs) !important; }
 /* Wpisy w siatce kalendarza: na telefonie (≤ 600 px) są kolorowymi kreskami bez tekstu (font-size: 0), tam ich nie ruszamy. */
 @media (min-width: 601px) {
   .day .ev { font-size: var(--fs-xs) !important; }
@@ -67,17 +67,14 @@ html:not([data-theme]) #main[data-view="home"] :is(.ld-head > .eyebrow, .fun-row
 /* Kontrast tekstów, które W1 powiększył do 12 px: dni spoza miesiąca w siatce kalendarza miały opacity .4 (1,3–4,1:1);
    zamiast przezroczystości przygaszony kolor tekstu z palety H2. Podpis pierścienia przewodnika („rozdziałów”) w ciemnym był #24342A na ciemnym tle. */
 html:not([data-theme]) .day.out { opacity: 1; background: var(--h-paper); box-shadow: none; }
-html:not([data-theme]) .day.out :is(.dn, .dow, .par, .cnt, .cls-ab, .bang) { color: var(--h-muted); }
+html:not([data-theme]) .day.out :is(.dn, .dow, .par, .cnt, .cls-ab) { color: var(--h-muted); }
 html:not([data-theme]) .day.out .ev { color: var(--h-muted); background: var(--h-paper); border-color: var(--h-edge); }
-html:not([data-theme]) .g-ring b small { color: var(--h-muted); }
 /* Plakietka „data szacowana” w kółkach terminów na Dziś po podniesieniu do 12 px: mieści się w kaflu (dwie linie zamiast ucięcia). */
 html:not([data-theme]) .pz-est { white-space: normal !important; max-width: 100%; box-sizing: border-box; text-align: center; text-wrap: balance; line-height: 1.15; letter-spacing: 0; padding: 1px 6px; }
 
 /* ---------- W2. Jeden przycisk pomocy „?” (.help-btn): 32 px wizualnie, pole 44 px, obrys 2 px, dół 3D 3 px, zawsze po prawej w wierszu tytułu ---------- */
 .th-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .th-row > :is(h1, .tart) { flex: 1 1 auto; min-width: 0; margin: 0; }
-.th-head > .th-title { flex: 1 1 auto; }
-.th-title .help-btn { order: 9; margin-left: auto; }
 .help-btn.ux4-help { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 50%;
   border: 2px solid var(--h-edge, var(--line)); border-bottom-width: 3px; background: var(--h-card, var(--surface)); color: var(--h-acc, var(--accent-text));
   font: 800 var(--fs-m)/1 var(--f-display); cursor: pointer; transition: transform .12s ease, border-color .15s ease, background-color .15s ease; }
@@ -88,11 +85,10 @@ html:not([data-theme]) .pz-est { white-space: normal !important; max-width: 100%
 html[data-green="dark"]:not([data-theme]) .help-btn.ux4-help { color: var(--h-ink); }
 
 /* ---------- W2. Pole trafienia ≥ 44×44 px bez zmiany wyglądu (::after poszerza pole wokół małych przycisków) ---------- */
-:is(.th-help, .th-more, .tl-prep, .pm-sq, .back, .step, .qhelp > summary, .tl-tick) { position: relative; }
-:is(.th-help, .th-more, .tl-prep, .pm-sq, .back, .step, .qhelp > summary, .tl-tick)::after { content: ""; position: absolute; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
-.tl-prep::before { content: none; }
+:is(.pm-sq, .back, .step, .qhelp > summary) { position: relative; }
+:is(.pm-sq, .back, .step, .qhelp > summary)::after { content: ""; position: absolute; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
 /* Elementy, którym wystarczy wyższa linia: filtry, nagłówki miesięcy i dni, przełączniki, przyciski nagłówka kalendarza. */
-#main :is(.tchip, summary.tl-head, .ag-head, .seg button, .cal-mode button), html:not([data-theme]) #main :is(.tchip, summary.tl-head, .ag-head, .seg button, .cal-mode button) { min-height: 44px; }
+#main :is(.ag-head, .seg button), html:not([data-theme]) #main :is(.ag-head, .seg button) { min-height: 44px; }
 #main[data-view="calendar"] .stack .btn.small.primary { min-height: 44px; }
 /* Mapa postępów: kwadrat 28 px co 44 px (pola trafienia sąsiadów się nie nakładają). */
 #main .pm-grid { gap: 16px; padding: 8px 8px 8px 8px; }
@@ -127,7 +123,6 @@ html.calm .toast.ux4-toast, html.calm .help-btn.ux4-help { animation: none !impo
    „?” w Kalendarzu przy prawej krawędzi (obok „+ Mój wpis”); „⋯” w Terminach w tym samym rozmiarze i stylu co „?”. */
 #main .panel-head > button.link { display: inline-flex; align-items: center; min-height: 44px; }
 #main[data-view="calendar"] .row:has(> .stack > .th-row) > .stack { flex: 1 1 auto; min-width: 0; }
-html:not([data-theme]) #main .th-head .th-more { width: 32px; height: 32px; font-size: var(--fs-l); border: 2px solid var(--h-edge); border-bottom-width: 3px; background: var(--h-card); color: var(--h-ink); }
 .ux4-okno-zamknij { width: 100%; min-height: 48px; justify-content: center; }
 #main[data-view="calendar"] .row:has(> .stack > .th-row) { align-items: flex-start !important; gap: 12px; }
 #main[data-view="calendar"] .row:has(> .stack > .th-row) > .row { padding-top: 2px; }
@@ -198,8 +193,6 @@ html[data-green="dark"]:not([data-theme]) .ux4-ico { color: var(--h-acc); }
    okrąg pod ikoną także w wybranym kaflu, bolt optycznie równy monecie i płomieniowi, zakładki Ustawień i link „Podgląd w sklepie” ≥ 44 px. */
 .theme-btn .ux4-ico { color: inherit; }
 .theme-btn .ux4-ico svg { width: 20px; height: 20px; }
-.g-faq summary .ux4-inline { display: inline-grid; vertical-align: -3px; margin-left: 6px; color: inherit; }
-.g-faq summary .ux4-inline svg { width: 16px; height: 16px; }
 @media (min-width: 760px) { html:not([data-theme]) #main .set-themes { grid-template-columns: repeat(5, minmax(0, 1fr)); } html:not([data-theme]) #main .set-themes > .set-theme { grid-column: auto; } }
 .set-theme[aria-pressed="true"] .e.ux4-e { background: var(--h-card, var(--surface)); }
 .ux4-stat > .ux4-ico { color: var(--h-acc-edge, var(--accent-text)); }
@@ -210,7 +203,6 @@ html[data-green="dark"]:not([data-theme]) .ux4-stat > .ux4-ico { color: var(--h-
 /* Runda 2 W4: ostatni kafel motywu w szerokości jednej kolumny (bez rozciągania na cały rząd), pytania FAQ przewodnika ≥ 44 px. */
 html:not([data-theme]) #main .set-themes > .set-theme:last-child:nth-child(n) { grid-column: auto; grid-template-columns: none; grid-template-rows: none; justify-content: normal; text-align: center; }
 html:not([data-theme]) #main .set-themes > .set-theme:last-child:nth-child(n) .e { grid-row: auto; }
-#main .g-faq summary { min-height: 44px; display: flex; align-items: center; gap: 6px; }
 
 /* ===== Wygląd pro, etap 3 (19.11.2026): bez ozdobników (DESIGN.md, zasada 7). Tylko zielone motywy; motywy ze sklepu zostają.
    Zdjęte: kratka w tle, „słoje” (koncentryczne kręgi w rogach), falka pod tytułem, naklejki przy tytułach, wzory okładek,
@@ -221,12 +213,11 @@ html:not([data-theme]) :is(.ptitle, .sitefoot) { background-image: none; }
 html:not([data-theme]) .ptitle { padding-bottom: 0; }
 html:not([data-theme]) .art.sticker { display: none; }
 html:not([data-theme]) .nb-top.pat { background-image: none; background-color: color-mix(in srgb, var(--c, var(--accent)) 14%, var(--surface)); }
-html:not([data-theme]) :is(.today, .tv, .tv-now, .g-hero, .g-result.pass, .now, .now.warn, .rv-hero, .rv-hero.calm, .empty:not(.small), .pk-back, .lv-head) { background-image: none; }
-html:not([data-theme]) :is(.g-stage, .lvup-burst)::after, html:not([data-theme]) .lvup-burst::before { content: none; }
+html:not([data-theme]) :is(.lvup-burst)::after, html:not([data-theme]) .lvup-burst::before { content: none; }
 html:not([data-theme]) :is(.panel > .panel-head:first-child h2, .more-group > h2) { padding-left: 0; }
 html:not([data-theme]) :is(.panel > .panel-head:first-child h2, .more-group > h2, .term-group h2)::before { content: none; }
 /* Ramki z przykładem, wzorem, podpowiedzią: zamiast paska z lewej – miękkie tło i zwykła ramka karty. */
-html:not([data-theme]) :is(.announce, .why .ex, .spart .rem, .tv-entry, .g-tip, .g-why, .g-term, .g-ev, .lintu, .sk-formula, .lp-formula, .imp-frag, .cheat-page .ch-formulas > div, .stas-fix) {
+html:not([data-theme]) :is(.announce, .why .ex, .spart .rem, .lintu, .sk-formula, .lp-formula, .imp-frag, .cheat-page .ch-formulas > div, .stas-fix) {
   border-left: 0; border-radius: var(--r-m); background-color: var(--h-acc-soft); padding: 12px 14px; }
 html:not([data-theme]) .ex-item:is(.ok, .bad) { border-left: 0; border-radius: var(--r-m); }
 html:not([data-theme]) .ex-item.ok { background-color: var(--h-acc-soft); }
@@ -265,12 +256,10 @@ html:not([data-theme]) main[data-view="home"] .greet :is(.xp-chip.nw-streak.stre
   html:not([data-theme]) #main :is(#subj-grid, .folders-nb) > .nb > .foot .nb-approx { display: none; }
 }
 /* Terminy i kalendarz: kolor przedmiotu w obrysie karty, bez paska z lewej (zasada 5). */
-html:not([data-theme]) :is(.th-hero, .tl, .tl:focus-within) { box-shadow: none; border-color: color-mix(in srgb, var(--tc, var(--accent)) 38%, var(--h-line)); padding-left: 16px; }
 html:not([data-theme]) .term { box-shadow: none; border-color: color-mix(in srgb, var(--c, var(--accent)) 38%, var(--h-line)); padding-left: 16px; }
 html:not([data-theme]) :is(.ag-term, .ag-mine, .ag-row.ag-plan) { border-left: 0; background-color: color-mix(in srgb, var(--t, var(--accent)) 9%, var(--h-card)); border-radius: var(--r-s); }
 html:not([data-theme]) .cls-ab { border-left: 0; background-color: color-mix(in srgb, var(--c, var(--accent)) 9%, var(--h-card)); }
 html:not([data-theme]) :is(.po-card, .po-subj, .stas-card) { border: 2px solid color-mix(in srgb, var(--c, var(--accent)) 38%, var(--h-line)); }
-html:not([data-theme]) .exam-card.soon { box-shadow: none; }
 /* Lekcja demo: źródło jako zwykły podpis, nie etykieta wersalikami. */
 
 /* Wejście, krok 3: przy karcie próby logowanie zwinięte pod „Masz już konto? Zaloguj się” (skrot-supabase.js). */
@@ -283,7 +272,6 @@ html:not([data-theme]) :focus-visible { outline: 3px solid var(--h-acc); outline
 html:not([data-theme]) :is(.num, time, [class*="time"], [class*="clock"], .ag-h, .tl-when, .nb-when .nw, .xp-chip, .lp-xpchip, .shop-prize) { font-variant-numeric: tabular-nums; }
 html:not([data-theme]) .task { border: 2px solid color-mix(in srgb, var(--c, var(--accent)) 38%, var(--h-line)); padding-left: 16px; }
 html:not([data-theme]) .greet h1 { background-image: none; padding-bottom: 0; }
-html:not([data-theme]) :is(.tour-card h2, .sk-gslide ~ h2, .g-hero h1)::after { content: none; }
 
 /* ---------- Przyjaźniej (28.11.2026), jak w Kombinuj!: okrągły krój nagłówków i przycisków (Baloo 2, OFL), większe zaokrąglenia,
    ciepłe kremowe tło (gładkie: słoje na telefonie wyglądały jak paski), miękki cień kart, grubsza krawędź przycisków. Tylko zielone motywy; kremowe tło tylko w jasnym. ---------- */
@@ -319,22 +307,6 @@ html:not([data-theme]):not([data-green="dark"]) { --h-muted: #26382E; --h-line: 
 
 /* ---------- Czytelniej, ekran „Więcej” (28.11.2026): wszystkie pozycje jako siatka dużych kafli (ikona w kolorowym kółku + nazwa),
    bez podpisów i strzałek; podpisy zostają w kodzie (czytniki, wyszukiwarka). Tryb starosty zostaje listą. ---------- */
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tiles, .more-list) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row) { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 96px; padding: 10px 2px 8px; border: 2px solid var(--h-line); border-bottom: 4px solid var(--h-edge); border-radius: var(--r-m); background: var(--surface); color: var(--ink); text-align: center; text-decoration: none; font-family: var(--f-head); font-weight: 700; font-size: var(--fs-s); line-height: 1.2; letter-spacing: 0; --pc: #FFD75E; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):not([disabled]):active { transform: translateY(2px); border-bottom-width: 2px; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):nth-child(6n+2) { --pc: #F7B1CF; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):nth-child(6n+3) { --pc: #A6E3B0; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):nth-child(6n+4) { --pc: #A3DDF0; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):nth-child(6n+5) { --pc: #D2C0FF; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row):nth-child(6n+6) { --pc: #FFC6A1; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row) > :first-child { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--pc); color: #10231A; box-shadow: inset 0 -4px 0 rgba(16, 35, 26, .14); }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row) > :first-child:not(.h2g) svg { width: 22px; height: 22px; color: #10231A; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row) :is(small, .chev) { display: none; }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-txt, .more-tile-txt) { display: block; min-width: 0; max-width: 100%; overflow-wrap: normal; word-break: normal; hyphens: manual; }
-@media (max-width: 600px) { html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) { padding-inline: 10px; } html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tiles, .more-list) { gap: 6px; } }
-html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) .more-txt > span { font-size: var(--fs-s); }
-@media (max-width: 380px) { html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-tile, .more-row), html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) .more-txt > span { font-size: var(--fs-xs); } }
-@media (max-width: 340px) { html:not([data-theme]) main[data-view="more"] .more-group:not(.staro) :is(.more-txt, .more-tile-txt) { overflow-wrap: anywhere; } }
 
 /* ---------- Czytelniej, ekran przedmiotu (28.11.2026): niższy ozdobny pas okładki, objaśnienia pod „?” w jednym rzędzie. ---------- */
 html:not([data-theme]) main[data-view="subject"] .cover > .pat { height: 24px; }
@@ -388,12 +360,12 @@ html[data-green="dark"]:not([data-theme]) .cal .day.has-exam .dn > .num { color:
 /* ---------- Motyw, etykiety i tytuły (1.12.2026). Etykiety zwykłym pismem zamiast WERSALIKÓW z rozstrzeleniem (czytelniej
    i zgodnie z DESIGN.md); Baloo 2 także na tytułach kart, zakładkach i dużych liczbach, żeby „nazwy i liczby” miały jeden krój,
    a zdania zostały w Onest. Plakietki (rodzaj zaliczenia, „data szacowana”) też zwykłym pismem i w jednym wierszu. ---------- */
-html:not([data-theme]) :is(.eyebrow, .sk-kick, .lp-kick, .st-krok, .st-nd, .tour-kick, .sr-sec h3, .why .lbl, .spart .ex b.lbl, .spart .rem b.lbl) { font-family: var(--f-head); font-size: var(--fs-s); font-weight: 700; text-transform: none; letter-spacing: 0; }
+html:not([data-theme]) :is(.eyebrow, .sk-kick, .lp-kick, .st-krok, .st-nd, .sr-sec h3, .why .lbl, .spart .ex b.lbl, .spart .rem b.lbl) { font-family: var(--f-head); font-size: var(--fs-s); font-weight: 700; text-transform: none; letter-spacing: 0; }
 html:not([data-theme]) :is(.eyebrow, .sr-sec h3, .why .lbl) { color: var(--accent-text); }
 html:not([data-theme]) :is(.typechip, .est-badge, .cls .dz-badge, .zal-when b, .syl-facts small, .datebox small) { text-transform: none; letter-spacing: 0; }
 html:not([data-theme]) .typechip { font-family: var(--f-head); font-weight: 700; white-space: nowrap; }
-html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .gry-mini-b > b, .pm-name > span, .th-hero-title, .tl-head, .list .item .t, .rk-name, .more-prof-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
-html:not([data-theme]) :is(.st-count, .th-big, .sk-bignum, .g-ring, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
+html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .pm-name > span, .list .item .t, .rk-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
+html:not([data-theme]) :is(.st-count, .sk-bignum, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
 
 :where(html:not([data-theme])) small { font-size: var(--fs-s); }
 

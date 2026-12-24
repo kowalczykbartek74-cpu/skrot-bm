@@ -52,7 +52,7 @@ await p.locator(".dt-start").hover(); await p.waitForTimeout(350);
 hov.po = await p.locator(".dt-start").evaluate((e) => getComputedStyle(e).backgroundColor);
 ok("główny przycisk po najechaniu jest ciemniejszy, biały tekst ≥ 4,5:1", lum(hov.po) < lum(hov.przed) && cr("rgb(255,255,255)", hov.po) >= 4.5, hov);
 // ---- poprawki 2.12: objaśnienie ekranu pod „?” przy tytule (bez akapitu wstępu), Profil bez karty w karcie, 10 pasteli ----
-const POMOC = [["Kalendarz", "/calendar", "Jak działa Kalendarz"], ["Słowniczek", "/glossary", "Jak działa Słowniczek"], ["Staś", "/stas", "Jak działa Stażysta Staś"], ["Po zajęciach", "/po", "Jak działa 5 minut po zajęciach"],
+const POMOC = [["Słowniczek", "/glossary", "Jak działa Słowniczek"], ["Staś", "/stas", "Jak działa Stażysta Staś"], ["Po zajęciach", "/po", "Jak działa 5 minut po zajęciach"],
   ["Sklep", "/shop", "Jak działa Sklep"], ["Program", "/program", "Jak działa Program studiów"], ["Zasady", "/grading", "Jak czytać Zasady zaliczeń"], ["Mapy teorii", "/teoria/" + A, "Jak działają Mapy teorii"],
   ["W drodze", "/jazda", "Jak działa 5 minut w drodze"], ["Profil nauki", "/learn", "Jak działa Profil nauki"], ["Paczka", "/paczka", "Jak działa Paczka i duet"], ["Moje materiały", "/mine", "Jak działają Moje materiały"], ["Gry", "/gry", "Jak działają gry"], ["Lektury", "/reading", "Jak działają Lektury"]];
 // nagłówek ekranu: przycisk „?” w wierszu tytułu i brak akapitu wstępu (zdań od 5 słów) w sekcji tytułu
