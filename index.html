@@ -10112,7 +10112,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       if (norm(word).length < 2) return;
       // Definicję szukamy przy dotknięciu: słowniczek i pojęcia z sylabusa mogą dojść już po narysowaniu karty.
       const t0 = lpTermOf(word);
-      if (!t0 && !lpTermSentence(word)) return;
+      // W długiej odpowiedzi (pismo, raport) pogrubienie to też nagłówek albo nazwisko: hasłem jest tylko znane pojęcie.
+      if (!t0 && (b.closest(".odp-dl") || !lpTermSentence(word))) return;
       b.classList.add("lp-term"); b.setAttribute("role", "button"); b.setAttribute("tabindex", "0");
       b.setAttribute("aria-label", `${word}: pokaż znaczenie`);
       const open = (e) => {
