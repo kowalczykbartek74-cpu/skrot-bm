@@ -25,7 +25,7 @@
   if (window.SKROT_I18N && SKROT_I18N.add) IDS.forEach(function (id) { var k = RR.zbuduj(id).kierunek; if (k && k.pl && k.en) SKROT_I18N.add(k.pl, k.en); });
   var BM = !ROK || ROK.id === RR.DOMYSLNY;
   // Liczby i lista przedmiotów w HTML są z BM. Inny kierunek: jego nazwa, bez liczb.
-  if (!BM) { $("#weKier").textContent = ROK.kierunek.pl; $("#weOferta").querySelector("span:nth-child(2)").textContent = "Co dostajesz"; $("#weOferta .we-kol").remove(); }
+  if (!BM) { $("#weKier").textContent = ROK.kierunek.pl; $("#weOferta").querySelector("span:nth-child(2)").textContent = "Co dostajesz"; $("#weOferta .we-kol").remove(); $("#weKarta").remove(); }
 
   // ---------- okna (<dialog>: fokus, Esc i tło pilnuje przeglądarka) ----------
   function okno(tytul, html) {
@@ -41,10 +41,26 @@
   $("#weOferta").onclick = function () {
     var li = function (t) { return "<li>" + OK + "<span>" + t + "</span></li>"; };
     okno("Co dostajesz", '<ul class="we-ma">' + (BM ? li("127 lekcji z 10 przedmiotów 1. semestru") : li("Lekcje z przedmiotów Twojego kierunku")) + li("Fiszki, powtórki i próbne testy") + li("Terminy zaliczeń Twojej grupy")
-      + (BM ? '<li class="pr">' + ZEGAR + "<span>2. semestr: w przygotowaniu</span></li>" : "") + "</ul>"
+      + (BM ? '<li class="pr">' + ZEGAR + "<span>2. semestr: gotowe 4 z 9 przedmiotów, 43 lekcje</span></li>" : "") + "</ul>"
       + (BM ? '<p class="we-s">' + ["Makroekonomia", "Zarządzanie zasobami ludzkimi", "Prawo", "Narzędzia IT w zarządzaniu", "Podstawy finansów", "Ekonomia biznesu", "Analiza matematyczna", "Logistyka", "Ochrona własności intelektualnej", "Podstawy zarządzania"]
         .map(function (n) { return "<span>" + n + "</span>"; }).join(", ") + ".</p>" : "")
       + '<p class="we-s"><span>Niezależny projekt, niezwiązany z uczelnią. Pomoc:</span> <a href="mailto:zdawalni.support@gmail.com">zdawalni.support@gmail.com</a></p>');
+  };
+
+  // Przykładowa karta: pytanie napisane tylko na ten ekran (treści lekcji są płatne i nie trafiają do kodu strony).
+  if ($("#weKarta")) $("#weKarta").onclick = function () {
+    var O = [["17%", "3 / 18 uses the new price. Divide by the starting price."], ["20%", "The change is 3 zł. Divide it by the starting price: 3 / 15 = 20%."], ["3%", "3 is the change in zł, not in percent."]];
+    var d = okno("Tak wygląda karta z lekcji", '<div translate="no" lang="en"><p class="we-pyt">A café on Wały Chrobrego raises the price of a latte from 15 zł to 18 zł. By what percentage does the price rise?</p><div class="we-odp">'
+      + O.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + o[0] + "</button>"; }).join("") + '</div></div><div class="we-wyj" role="status"><p class="we-s">Wybierz odpowiedź, a zobaczysz wyjaśnienie.</p></div>');
+    d.querySelectorAll("[data-i]").forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.i;
+        d.querySelectorAll("[data-i]").forEach(function (x) { x.dataset.s = x === b ? (i === 1 ? "ok" : "zle") : ""; });
+        $(".we-wyj", d).innerHTML = "<p><b>" + (i === 1 ? "Dobrze!" : "Jeszcze nie.") + '</b> <span translate="no" lang="en">' + O[i][1] + "</span></p>"
+          + (i === 1 ? '<p translate="no" lang="pl"><b>Po polsku:</b> zmiana to 3 zł. Dzielimy ją przez starą cenę: 3 / 15 = 20%.</p><button type="button" class="we-btn" data-start>Zacznij 3 dni za darmo</button>' : "");
+        var s = $("[data-start]", d); if (s) s.onclick = function () { d.addEventListener("close", function () { $("#we-email").focus(); }); d.close(); };
+      };
+    });
   };
 
   // „Inny kierunek”: gotowe kierunki do wyboru, a dla reszty zapis na jeden mail (SQL v34, zapisy.js).

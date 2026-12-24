@@ -40,7 +40,7 @@ for (const lang of ["pl", "en"]) for (const [w, hgt] of [[390, 844], [1280, 800]
       await p.locator(".bs-more").click(); await p.waitForTimeout(500);
       ok(`${tag} „+1 boss” prowadzi do widoku drugiego bossa`, (await p.evaluate(() => location.hash)) === "#/boss/d-kol-makro" && (await txt(p, ".bs-title")) === t.inf, await p.evaluate(() => location.hash));
     }
-    if (sc === "malo") ok(`${tag} mało ciosów: komunikat z liczbami, bez przycisku`, (lang === "pl" ? c.includes("Zadałeś 4 z 10 ciosów – tym razem bez nagrody") : c.includes("You struck 4 of 10 times – no reward this time")) && !(await p.locator(".bs-claim").count()), c);
+    if (sc === "malo") ok(`${tag} mało ciosów: komunikat z liczbami, bez przycisku`, (lang === "pl" ? c.includes("Celne ciosy: 4 z 10, tym razem bez nagrody") : c.includes("You struck 4 of 10 times – no reward this time")) && !(await p.locator(".bs-claim").count()), c);
     if (sc === "slaby") ok(`${tag} < 25% życia: rysunek z potem i plastrem`, (await p.locator("#boss-card .bs-art").getAttribute("aria-label")) === (lang === "pl" ? "Inflator: ledwo stoi" : "The Inflator: barely standing"), await p.locator("#boss-card .bs-art").getAttribute("aria-label"));
     if (["trwa", "pokonany", "uciekl"].includes(sc) || (sc === "dwa" && w === 390)) {
       if (sc === "dwa") { await hashGo(p, "#/", 500); }
@@ -118,7 +118,7 @@ for (const calm of [false, true]) {
   await p.evaluate(() => { window.SKROT_BOSS._state().d.bossy[0].mozna_odebrac = true; }); await hashGo(p, "#/terms", 200); await hashGo(p, "#/", 300); // stara odpowiedź bazy
   await p.locator(".bs-claim").click(); await p.waitForTimeout(400);
   const od = await calls(p, "nauka_boss_odbierz");
-  ok("odbiór too_few: komunikat z liczbami z bazy", od[0]?.res?.code === "too_few" && (await txt(p, "#boss-card")).includes("Zadałeś 4 z 10 ciosów – tym razem bez nagrody") && !(await p.locator(".bs-claim").count()), od);
+  ok("odbiór too_few: komunikat z liczbami z bazy", od[0]?.res?.code === "too_few" && (await txt(p, "#boss-card")).includes("Celne ciosy: 4 z 10, tym razem bez nagrody") && !(await p.locator(".bs-claim").count()), od);
   await done(p, "odbior too_few");
 }
 

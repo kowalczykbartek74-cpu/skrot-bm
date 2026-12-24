@@ -64,7 +64,7 @@ html[data-green="dark"]:not([data-theme]) :is(.dt, .dt-okno, .dt-karta, .ps, .ps
 html body #main .ps-h1 { margin: 2px 0 0; font: 800 28px/1.2 var(--f-head, inherit); letter-spacing: 0; color: var(--dt-ink); overflow-wrap: break-word; }
 .ps-pod p { margin: 4px 0 0; font-size: 15px; line-height: 1.4; color: var(--dt-ink); }
 .ps-pas .link { color: var(--dt-ink); }
-.ps .ps-btn, .ps-1 .ps-btn { justify-content: center; text-align: center; width: 100%; min-height: 56px; border-radius: 20px; font-size: 18px; gap: 10px; }
+.ps .ps-btn, .ps-1 .ps-btn { justify-content: center; text-align: center; width: 100%; min-height: 56px; border-radius: 20px; font-size: 18px; gap: 10px; text-wrap: balance; }
 .ps-pas .ps-btn { margin-top: 16px; }
 .ps-btn :is(.pp-ico, .ico, .ico svg) { width: 20px; height: 20px; }
 .ps-tresc { min-width: 0; display: grid; gap: 24px; align-content: start; }

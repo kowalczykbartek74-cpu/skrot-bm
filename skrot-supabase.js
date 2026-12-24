@@ -1639,7 +1639,7 @@
     };
     const warnMail = (k) => {
       const subject = "Zdawalni: Twoje konto jest używane przez kilka osób";
-      const text = `Cześć,\n\nTwoje konto Zdawalni (${k.email}) jest ostatnio używane na wielu urządzeniach na zmianę, co wygląda na korzystanie z niego przez kilka osób. Konto jest osobiste i nie wolno go udostępniać (regulamin, § 3).\n\nJeśli to pomyłka, np. zmieniłeś telefon, po prostu odpisz na tego maila. Jeśli sytuacja się powtórzy, będziemy musieli zablokować dostęp.\n\nPozdrawiam\nBartłomiej Kowalczyk, Zdawalni`;
+      const text = `Cześć,\n\nTwoje konto Zdawalni (${k.email}) jest ostatnio używane na wielu urządzeniach na zmianę, co wygląda na korzystanie z niego przez kilka osób. Konto jest osobiste i nie wolno go udostępniać (regulamin, § 3).\n\nJeśli to pomyłka, np. zmiana telefonu, po prostu odpisz na tego maila. Jeśli sytuacja się powtórzy, będziemy musieli zablokować dostęp.\n\nPozdrawiam\nBartłomiej Kowalczyk, Zdawalni`;
       location.href = `mailto:${k.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
       act(k, "ostrzezenie");
     };

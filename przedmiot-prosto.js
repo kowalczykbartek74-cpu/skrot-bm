@@ -780,6 +780,18 @@
       h("span", { class: "ps-wt" }, h("b", { text: o.tytul }), o.pod ? h("small", { text: o.pod }) : null, o.stan ? h("span", { class: "vh", text: ", " + o.stan }) : null)));
   const zamekKonta = () => { const trial = A().canTrial?.(); return { trial, fn: () => (trial ? window.skrot?.startTrial?.() : window.skrot?.buy?.()) }; };
 
+  // Fiszki, quiz i cała lekcja tekstem: ten sam pas co na ekranie lekcji, tylko z nazwą kroku zamiast przycisku.
+  const KROKI = { fiszki: ["Fiszki", "Flashcards"], quiz: ["Quiz", "Quiz"], zadania: ["Rozwiązane zadania", "Solved problems"], czytaj: ["Cała lekcja tekstem", "Full lesson text"] };
+  const nrLekcji = (m) => { const n = P().lessonsOf(m.subjectId).length; return P().EN ? `Lesson ${P().lessonNo(m)} of ${n}` : `Lekcja ${P().lessonNo(m)} z ${n}`; };
+  const pasKroku = (m, krok) => pas(m.subjectId, { view: "material", id: m.id }, "Wróć do lekcji", krotko(m), h("p", {}, h("b", { text: (KROKI[krok] || KROKI.czytaj)[P().EN ? 1 : 0] }), h("span", { text: " · " + nrLekcji(m) })));
+  // Zamknięta lekcja: co w niej jest i jeden zielony przycisk (o.spis dochodzi z bazy).
+  const zamknieta = (m, o) => h("div", { class: "ps" },
+    pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m), h("p", {}, h("span", { text: nrLekcji(m) }), m.minutes ? [", ", h("span", { text: `${m.minutes} min` })] : null), przycisk(o.tekst, o.fn)),
+    h("div", { class: "ps-tresc uxw-paywall" },
+      h("div", {}, h("p", { class: "uxw-spis-h", id: "uxw-spis-h", text: "W tej lekcji:" }), o.spis),
+      h("p", { class: "ps-pusto" }, [[m.quizCount, "pytanie", "pytania", "pytań"], [m.flashcardCount, "fiszka", "fiszki", "fiszek"], [m.conceptCount, "pojęcie", "pojęcia", "pojęć"]].filter(([k]) => k).map(([k, a, b, c]) => `${k} ${P().plural(k, a, b, c)}`).join(" · ")),
+      o.login ? h("button", { type: "button", class: "btn", onclick: o.login }, "Mam już dostęp, zaloguj się") : null));
+
   // ---------- ekran lekcji: części po kolei, a pod nimi fiszki, quiz i reszta ----------
   function lekcja(m, c, back) {
     kartyWant(m.id);
@@ -997,6 +1009,6 @@
   // ---------- rejestracja karty „tk” w odtwarzaczu ----------
   function rejestruj() { const R = P().LPR; if (R && !R.tk) R.tk = tk; return !!R; }
   if (!rejestruj() && typeof addEventListener === "function") addEventListener("DOMContentLoaded", rejestruj);
-  window.ZD_PROSTO = { on, przedmiot, lekcja, otworz, talia, taliaPam, postep, gotowe, wczytane, krotko, wzor, waliduj, schemat, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
+  window.ZD_PROSTO = { on, przedmiot, lekcja, glowa: pasKroku, zamknieta, otworz, talia, taliaPam, postep, gotowe, wczytane, krotko, wzor, waliduj, schemat, TRYBY: [...TRYBY], RYTM, rejestruj, paczkaSekcja };
   try { const Z = window.ZD_APP; if (Z?.render && (Z.S?.route?.view === "home" || on(Z.S?.route?.sid || Z.S?.route?.id))) Z.render(); } catch {}
 })();

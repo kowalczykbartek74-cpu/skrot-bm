@@ -99,7 +99,7 @@ window.SKROT_GRY.add("przejdz", (K) => {
       hop = false; pr = hopO.r1; px = hopO.x1;
       const row = rowAt(pr);
       if (pr > far) { far = pr; if (far >= C.autoScrollFrom) auto = true; }
-      if (row.kind === "rzeka") { onLog = logUnder(row, px); if (!onLog && invuln <= 0) return die("Wpadłeś do Odry"); }
+      if (row.kind === "rzeka") { onLog = logUnder(row, px); if (!onLog && invuln <= 0) return die("Wpadasz do Odry"); }
       else onLog = false;
       if (row.kind === "bramka" && !row.gate) { row.gate = true; gateQ = true; }
       if (queued) { const q = queued; queued = null; tryMove(q); }
@@ -152,14 +152,14 @@ window.SKROT_GRY.add("przejdz", (K) => {
         }
         if (hop) { hopT += dt / (C.hopMs / 1000); if (hopT >= 1) land(); }
         if (st === "smierc") return;
-        if (!hop && row.kind === "rzeka" && rowAt(pr).kind === "rzeka" && !onLog && invuln <= 0) return die("Wpadłeś do Odry");
+        if (!hop && row.kind === "rzeka" && rowAt(pr).kind === "rzeka" && !onLog && invuln <= 0) return die("Wpadasz do Odry");
         hits();
         if (st === "smierc") return;
         // kamera: gracz na 70% od góry; od rzędu 10 ekran sam jedzie
         const target = pr + 0.5 - (0.3 * H) / CELL;
         if (target > cam) cam += (target - cam) * 0.15;
         if (auto && freeze <= 0) cam += C.autoScroll * dt;
-        if (pr + 0.5 < cam) return die("Spóźniłeś się na zajęcia");
+        if (pr + 0.5 < cam) return die("Spóźnienie na zajęcia");
         // rzędy 20 do przodu, stare za kamerą usuwamy
         gen.row(far + AHEAD);
         const old = Math.floor(cam) - BEHIND; if (old > 0) gen.drop(old);
@@ -173,7 +173,7 @@ window.SKROT_GRY.add("przejdz", (K) => {
         const lift = hop && !REDUCED() ? Math.sin(Math.PI * t) * 6 : 0, shake = nudge > 0 && !REDUCED() ? Math.sin(nudge * 80) * 2 : 0;
         const y = yOf(rf) + CELL / 2 - lift;
         let a = 1; if ((invuln > 0 || freeze > 0) && st !== "smierc") a = 0.6;
-        drawStudent(g, x + shake, y, st === "smierc" && !REDUCED() ? Math.min(1, tDie / 0.5) : 0, a, death === "Wpadłeś do Odry");
+        drawStudent(g, x + shake, y, st === "smierc" && !REDUCED() ? Math.min(1, tDie / 0.5) : 0, a, death === "Wpadasz do Odry");
       },
       shake: () => 0,
       score: () => far,
