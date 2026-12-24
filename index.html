@@ -1384,6 +1384,7 @@ p.tldr .ez-chip { display: flex; margin-top: 8px; }
 .lv-layers li span { font-size: var(--fs-s); }
 .lv-table { overflow-x: auto; }
 .lv-table table { border-collapse: collapse; width: 100%; font-size: var(--fs-s); min-width: 420px; }
+@media (max-width: 480px) { .lv-table table:not(:has(tr > :nth-child(4))) { min-width: 0; } }
 .lv-table th, .lv-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 .lv-table thead th { background: var(--accent-soft); }
 .lv-table tbody th { background: var(--sunk); font-weight: 700; }
@@ -9158,18 +9159,21 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     return out;
   }
   const lvNum = (v) => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString(EN ? "en-GB" : "pl-PL") : String(+v.toFixed(2)).replace(".", EN ? "." : ",");
+  const lvLewy = (yt, min) => Math.max(min, 28 + 6.2 * Math.max(...yt.map((t) => lvNum(t).length))); // miejsce na liczby osi Y obok jej opisu
+  // Podpis na osi X; długi („200 000”) przy prawej krawędzi dosuwa się do niej, żeby się nie uciął.
+  const lvOsX = (x, y, s, W) => { const przy = x + s.length * 3.4 > W - 1; return `<text x="${przy ? W - 1 : x}" y="${y}" text-anchor="${przy ? "end" : "middle"}" class="ct">${escX(s)}</text>`; };
   function chartSvg(v) {
-    const narrow = (window.innerWidth || 800) < 640, W = narrow ? 360 : 560, H = narrow ? 260 : 300, L = 60, R = 12, T = 16, B = 42;
+    const narrow = (window.innerWidth || 800) < 640, W = narrow ? 360 : 560, H = narrow ? 260 : 300, R = 12, T = 16, B = 42;
     const S2 = (v.series || []).filter((s) => (s.points || []).length >= 2);
-    const pts = S2.flatMap((s) => s.points).concat((v.marks || []).map((m) => [m.x, m.y]));
+    const pts = S2.flatMap((s) => s.points).concat((v.marks || []).map((m) => [m.x, m.y ?? 0])); // pionowa kreska (vline) nie ma y
     if (!pts.length) return "";
     let x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0]));
     let y0 = Math.min(0, ...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
-    const xt = niceTicks(x0, x1), yt = niceTicks(y0, y1);
+    const xt = niceTicks(x0, x1), yt = niceTicks(y0, y1); const L = lvLewy(yt, 60);
     x0 = Math.min(x0, xt[0]); x1 = Math.max(x1, xt[xt.length - 1]); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
     const X = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R), Y = (y) => H - B - ((y - y0) / (y1 - y0 || 1)) * (H - T - B);
     const grid = yt.map((t) => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="cg"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" class="ct">${escX(lvNum(t))}</text>`).join("")
-      + xt.map((t) => `<text x="${X(t)}" y="${H - B + 16}" text-anchor="middle" class="ct">${escX(lvNum(t))}</text>`).join("");
+      + xt.map((t) => lvOsX(X(t), H - B + 16, lvNum(t), W)).join("");
     const axes = `<line x1="${L}" x2="${W - R}" y1="${Y(y0)}" y2="${Y(y0)}" class="ca"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ca"/>`
       + `<text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="cl">${escX(v.x || "")}</text>`
       + `<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="cl">${escX(v.y || "")}</text>`;
@@ -10870,15 +10874,15 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
   }
   // Wykres jak chartSvg z index.html, ale linie to <path class="lp-draw"> (rysują się), a punkty pojawiają się po kolei.
   function lpChartSvg(v, shown, fresh) {
-    const narrow = (window.innerWidth || 800) < 640, W = narrow ? 360 : 560, H = narrow ? 250 : 290, L = 56, R = 12, T = 16, B = 42;
+    const narrow = (window.innerWidth || 800) < 640, W = narrow ? 360 : 560, H = narrow ? 250 : 290, R = 12, T = 16, B = 42;
     const S2 = (v.series || []).filter((s) => (s.points || []).length >= 2);
     const pts = S2.flatMap((s) => s.points).concat((v.marks || []).map((m) => [m.x, m.y ?? 0]));
     if (!pts.length) return "";
     let x0 = Math.min(...pts.map((p) => p[0])), x1 = Math.max(...pts.map((p) => p[0])), y0 = Math.min(0, ...pts.map((p) => p[1])), y1 = Math.max(...pts.map((p) => p[1]));
-    const xt = niceTicks(x0, x1), yt = niceTicks(y0, y1);
+    const xt = niceTicks(x0, x1), yt = niceTicks(y0, y1); const L = lvLewy(yt, 56);
     x0 = Math.min(x0, xt[0]); x1 = Math.max(x1, xt[xt.length - 1]); y0 = Math.min(y0, yt[0]); y1 = Math.max(y1, yt[yt.length - 1]);
     const X = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R), Y = (y) => H - B - ((y - y0) / (y1 - y0 || 1)) * (H - T - B);
-    const grid = yt.map((t) => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="cg"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" class="ct">${escX(lvNum(t))}</text>`).join("") + xt.map((t) => `<text x="${X(t)}" y="${H - B + 16}" text-anchor="middle" class="ct">${escX(lvNum(t))}</text>`).join("");
+    const grid = yt.map((t) => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="cg"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end" class="ct">${escX(lvNum(t))}</text>`).join("") + xt.map((t) => lvOsX(X(t), H - B + 16, lvNum(t), W)).join("");
     const axes = `<line x1="${L}" x2="${W - R}" y1="${Y(y0)}" y2="${Y(y0)}" class="ca"/><line x1="${L}" x2="${L}" y1="${T}" y2="${H - B}" class="ca"/><text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle" class="cl">${escX(v.x || "")}</text><text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="cl">${escX(v.y || "")}</text>`;
     const lines = S2.map((s, i) => `<path class="cs s${i} lp-draw" d="${s.points.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ")}"/>`).join("");
     const marks = (v.marks || []).slice(0, shown).map((m, i) => { const cls = i === fresh ? ` class="lp-pop-in"` : ""; return m.vline
