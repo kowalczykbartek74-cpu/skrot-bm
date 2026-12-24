@@ -468,6 +468,7 @@
     }
     let timer = null;
     function refresh() { clearTimeout(timer); timer = setTimeout(() => subs.forEach((s) => s.run()), 150); }
+    skrot.odswiez = refresh; // zapis hurtowy (putMany) jest poza tą funkcją
     // Co 2 minuty (i po powrocie do karty, ale nie częściej niż raz na minutę) sprawdzamy znaczniki; dane idą tylko przy zmianie.
     let lastAuto = Date.now();
     const auto = (min) => { if (document.visibilityState === "visible" && Date.now() - lastAuto >= min) { lastAuto = Date.now(); refresh(); } };
@@ -487,6 +488,7 @@
     const clean = rows.map((r) => wiersz(r.collection, r.id, JSON.parse(JSON.stringify(r.data))));
     const { error } = await zapisz(clean);
     if (error) throw error;
+    skrot.odswiez?.(); // nowe lekcje widać od razu, więc paczkę kart można wgrać bez odświeżania strony
     return clean.length;
   };
   skrot.ids = async (col) => {
