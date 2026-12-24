@@ -4664,7 +4664,8 @@ html #main .calc-res > span { font-size: max(12px, .75rem); }
   html:not([data-theme]) body #main :is(#subj-grid, .folders-nb) > .nb > .nb-top .nb-badge { color: inherit; } }
 html:not([data-theme]) body .btn.shop-short:disabled { color: var(--ink); }
 html .bar .lang-btn { min-width: 44px; min-height: 44px; }
-@media (max-width: 899px) { .steppanel .step-next { position: sticky; bottom: 76px; z-index: 3; margin-inline: -16px; padding: 8px 16px; background: color-mix(in srgb, var(--paper) 94%, transparent); } }
+@media (max-width: 899px) { .steppanel .step-next { position: sticky; bottom: 76px; z-index: 3; margin-inline: -16px; padding: 8px 16px; background: color-mix(in srgb, var(--paper) 94%, transparent); }
+  .steppanel:has(.step-next:not(.step-koniec)) .step-koniec { position: static; } } /* jeden przyklejony przycisk: „Dalej: Fiszki” zasłaniał „Zaczynamy: część 1” */
 /* Podgląd telefonu (Konto → Tryb starosty): strona w ramce 390 px, bo media queries patrzą na szerokość okna. */
 .tel-pv { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 12px; background: rgba(8, 16, 12, .78); }
 .tel-pv-bar { display: flex; gap: 12px; align-items: center; color: #fff; font-size: var(--fs-s); }
@@ -9088,7 +9089,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
         !simple && notes.length ? h("section", { class: "remember" }, h("h2", { text: "Co zapamiętać" }), h("ul", {}, notes.map((n) => h("li", {}, h("span", {}, inline(n.point)), " ", slideRef(m.id, n))))) : null,
         !simple && concepts.length ? h("section", { class: "stack", style: "gap:10px" }, h("h2", { text: "Pojęcia" }), mixedDefNote(concepts),
           h("div", { class: "concepts" }, concepts.map((x) => h("div", { class: "concept" }, h("div", { class: "head" }, h("span", { class: "term", text: x.term }), x.pl ? h("span", { class: "pl", text: x.pl }) : null, slideRef(m.id, x)), h("p", {}, inline(x.definition)))))) : null,
-        h("div", { class: "step-next" }, h("button", { type: "button", class: "btn primary sk-cta", onclick: () => setStep((c.flashcards || []).length ? "fiszki" : "quiz") }, (c.flashcards || []).length ? "Dalej: Fiszki →" : "Dalej: Quiz →")));
+        h("div", { class: "step-next step-koniec" }, h("button", { type: "button", class: "btn primary sk-cta", onclick: () => setStep((c.flashcards || []).length ? "fiszki" : "quiz") }, (c.flashcards || []).length ? "Dalej: Fiszki →" : "Dalej: Quiz →")));
     }
     const oldNote = fromSlides(m) && !isV2(m, c) && S.canEdit
       ? h("div", { class: "notice", style: "margin-bottom:12px" }, "Ten materiał powstał w starym systemie, bezpośrednio ze slajdów. ", h("button", { type: "button", class: "link", onclick: () => go({ view: "ai" }) }, "Opracuj go od nowa w Panelu AI"), ".") : null;
