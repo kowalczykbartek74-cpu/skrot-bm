@@ -49,8 +49,8 @@
 
   // Przykładowa karta: pytanie napisane tylko na ten ekran (treści lekcji są płatne i nie trafiają do kodu strony).
   if ($("#weKarta")) $("#weKarta").onclick = function () {
-    var O = [["17%", "3 / 18 uses the new price. Divide by the starting price."], ["20%", "The change is 3 zł. Divide it by the starting price: 3 / 15 = 20%."], ["3%", "3 is the change in zł, not in percent."]];
-    var d = okno("Tak wygląda karta z lekcji", '<div translate="no" lang="en"><p class="we-pyt">A café on Wały Chrobrego raises the price of a latte from 15 zł to 18 zł. By what percentage does the price rise?</p><div class="we-odp">'
+    var O = [["17%", "3 / 18 uses the new price. Divide by the starting price."], ["20%", "The change is 3 PLN. Divide it by the starting price: 3 / 15 = 20%."], ["3%", "3 is the change in PLN, not in percent."]];
+    var d = okno("Tak wygląda karta z lekcji", '<div translate="no" lang="en"><p class="we-pyt">A café on Wały Chrobrego raises the price of a latte from 15 PLN to 18 PLN. By what percentage does the price rise?</p><div class="we-odp">'
       + O.map(function (o, i) { return '<button type="button" data-i="' + i + '">' + o[0] + "</button>"; }).join("") + '</div></div><div class="we-wyj" role="status"><p class="we-s">Wybierz odpowiedź, a zobaczysz wyjaśnienie.</p></div>');
     d.querySelectorAll("[data-i]").forEach(function (b) {
       b.onclick = function () {

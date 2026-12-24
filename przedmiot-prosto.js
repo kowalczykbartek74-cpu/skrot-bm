@@ -725,7 +725,8 @@
     const zostalo = suma(req.filter((b) => !st?.done?.[b.id]));
     return { zaczeta: !!st && !st.finished && zostalo > 0 && (Object.keys(st.done || {}).length > 0 || Object.keys(st.ans || {}).length > 0), zostalo: zostalo || suma(req) };
   }
-  function stan(m, deck) { try { const s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); return s && s.sig === deck.sig ? s : null; } catch { return null; } }
+  // Poprawka tekstu w lekcji zmienia sig: zrobione części zostają, dopóki lekcja ma tyle samo części (tak samo robi lpLoad).
+  function stan(m, deck) { try { const s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); return s && (s.sig === deck.sig || s.n === deck.bites.length) ? s : null; } catch { return null; } }
   const DOL = { "Dalej": "Next", "Sprawdź": "Check", "Rozumiem": "Got it", "Nie rozumiem": "I don’t get it", "Ściąga": "Cheat sheet" };
   function otworz(m, c, bi) {
     const base = P().lpLessonSource(m, c);
