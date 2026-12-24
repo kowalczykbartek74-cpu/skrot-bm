@@ -45,6 +45,7 @@ html[data-green="dark"]:not([data-theme]) :is(.dt, .dt-okno, .dt-karta, .ps, .ps
 .dt-lista { display: grid; margin-top: 4px; }
 .dt-przedmioty { grid-template-columns: minmax(0, 1fr); gap: 32px; } .dt-przedmioty .dt-lista { margin: 0; border-bottom: 1px solid var(--dt-line); }
 #main .dt-przedmioty[hidden] { display: none; }
+.dt-sem h3 { margin: 32px 0 8px; font-size: 1rem; }
 .uxw-linia { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; color: var(--dt-ink); }
 .dt-grupa { display: grid; gap: 10px; } .dt-grupa :is(h2, p) { margin: 0; }
 @media (min-width: 900px) {

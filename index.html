@@ -4800,7 +4800,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 <link rel="stylesheet" href="wyglad-ux.css?v=20261224-et5">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261223-et4">
 <link rel="stylesheet" href="przedmiot-prosto.css?v=20261222-et3"><link rel="stylesheet" href="przejrzyscie.css?v=20261224-et5">
-<link rel="stylesheet" href="spokojna.css?v=20261224-et5">
+<link rel="stylesheet" href="spokojna.css?v=20261224-et7">
 
 <header class="bar"><div class="wrap">
   <button class="brand" id="brand" type="button" aria-label="Zdawalni, start"><img class="logo" src="icons/logo-mark.png" alt="" width="41" height="32" decoding="async"><b>Zdawalni</b></button>
@@ -4859,6 +4859,9 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
   // Przedmioty rozróżniają odcienie zieleni i morskiego, żeby cała apka trzymała jeden motyw.
   const PALETTE = ["#1A7F45", "#2E9E8F", "#6B9E2E", "#0F6E6E", "#4CAF72", "#3D7A5C", "#8AAE3A", "#1F8FA3", "#5C8C46", "#2C6B4F", "#7FB59A", "#3B9C6E"];
   const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ł/g, "l").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // Przedmioty z lekcjami, których nie ma w bieżącym planie zajęć (drugi semestr tego roku): nazwa i numer semestru z sylabusa.
+  // Stoją za przedmiotami z planu. Po zmianie planu na letni role się odwracają i lekcje z zimy zostają, np. na poprawkę.
+  let SPOZA_PLANU = [];
   const buildSubjects = () => {
     const map = new Map();
     for (const g of Object.values(PLAN.groups || {})) for (const w of ["odd", "even"]) for (const e of g[w] || []) {
@@ -4869,7 +4872,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       const s = map.get(id);
       if (e.p) (s.people[e.k] ||= new Set()).add(e.p);
     }
-    const list = [...map.values()].sort((a, b) => a.pl.localeCompare(b.pl, "pl"));
+    const poNazwie = (a, b) => a.pl.localeCompare(b.pl, "pl");
+    const list = [...[...map.values()].sort(poNazwie), ...SPOZA_PLANU.filter((x) => !map.has(x.id)).map((x) => ({ ...x, people: {} })).sort(poNazwie)];
     const SKIP = new Set(["w", "i", "z", "na", "do", "of", "and", "in"]);
     list.forEach((s, i) => {
       s.color = PALETTE[i % PALETTE.length];
@@ -4882,6 +4886,21 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
   };
   let SUBJECTS = buildSubjects();
   const subjectById = (id) => SUBJECTS.find((s) => s.id === id);
+  // Po wczytaniu lekcji, sylabusa albo planu.
+  function odswiezPrzedmioty() {
+    const ids = new Set(S.materials.filter((m) => m.kind === "lesson").map((m) => m.subjectId));
+    SPOZA_PLANU = (SYL?.courses || []).filter((c) => ids.has(c.id)).map((c) => ({ id: c.id, pl: c.pl, en: c.en, sem: Math.min(...c.sem) }));
+    SUBJECTS = buildSubjects();
+  }
+  const semOf = (s) => s.sem || sylOf(s.id)?.sem?.[0] || 1;
+  // Lekcje 2. semestru: 0 = nie ma, 1 = część przedmiotów, 2 = wszystkie obowiązkowe z sylabusa.
+  function sem2Stan() {
+    const jest = new Set(SUBJECTS.filter((s) => semOf(s) === 2 && lessonsOf(s.id).length).map((s) => s.id));
+    const caly = (SYL?.courses || []).filter((c) => c.sem.includes(2) && !c.elective && c.ects > 0);
+    return !jest.size ? 0 : caly.length && caly.every((c) => jest.has(c.id)) ? 2 : 1;
+  }
+  // Do sum i do planu na dziś: bieżący semestr, a z drugiego tylko przedmioty z choć jedną zrobioną lekcją.
+  const subjTeraz = () => SUBJECTS.filter((s) => !s.sem || lessonsOf(s.id).some(lessonDone));
   // Motyw 1.12.2026: pastelowy kolor przedmiotu według miejsca na liście rocznika; ten sam na kaflu, okładce, w wyborze i na Dziś.
   const SUBJ_PASTEL = ["#FFD75E", "#F7B1CF", "#A6E3B0", "#A3DDF0", "#D2C0FF", "#FFC6A1", "#C4DF5E", "#6FDFD0", "#EE9BE3", "#79B8F5"];
   const subjPc = (id) => SUBJ_PASTEL[Math.max(0, SUBJECTS.findIndex((x) => x.id === id)) % SUBJ_PASTEL.length];
@@ -7138,14 +7157,18 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     pwKrok("otwarty", skad);
     if (PW.r !== r) { PW.r = r; PW.el = zkForm(from, skad, { plan: r.plan, zmiana }); }
     const kier = window.SKROT_ROCZNIK?.kierunek, w = dtPrzedmiot(), d = sk.trialDays || 3, trial = canTrial();
-    const przed = SUBJECTS.filter((s) => lessonsOf(s.id).length).length, lek = SUBJECTS.reduce((a, s) => a + lessonsOf(s.id).length, 0), zrob = SUBJECTS.reduce((a, s) => a + lessonsOf(s.id).filter(lessonDone).length, 0);
+    const zrob = SUBJECTS.reduce((a, s) => a + lessonsOf(s.id).filter(lessonDone).length, 0);
+    const sem2 = sem2Stan(), lekSem = [1, 2].map((nr) => {
+      const xs = SUBJECTS.filter((s) => semOf(s) === nr && lessonsOf(s.id).length), n = xs.length, l = xs.reduce((a, s) => a + lessonsOf(s.id).length, 0);
+      return n ? [EN ? `${n} semester ${nr} ${plural(n, "subject", "subjects", "subjects")}, ${l} lessons` : `${n} ${plural(n, "przedmiot", "przedmioty", "przedmiotów")} ${nr}. semestru, ${l} ${plural(l, "lekcja", "lekcje", "lekcji")}`] : null;
+    }).filter(Boolean);
     const kiedy = w && dtPrawdziwa(w.t) ? `${prioT(w.t.lbl)} ${prioWhen(w.t.days).replace(/ /g, "\u00a0")}` : "";
     const koniec = !sk.trialEnded || !w ? null : zrob ? (EN ? `${zrob} ${plural(zrob, "lesson", "lessons", "lessons")} done. ${kiedy ? `${sFull(w.sid)}: ${kiedy}. ` : ""}Your progress stays on your account.` : `${zrob} ${plural(zrob, "lekcja zrobiona", "lekcje zrobione", "lekcji zrobionych")}. ${kiedy ? `${sFull(w.sid)}: ${kiedy}. ` : ""}Postępy zostają na koncie.`)
       : (EN ? `${sFull(w.sid)} is waiting from lesson 1${kiedy ? `, ${kiedy}` : ""}. Your progress stays on your account.` : `${sFull(w.sid)} czeka od lekcji 1${kiedy ? `, ${kiedy}` : ""}. Postępy zostają na koncie.`);
     return okno(h("div", { class: "zk-co" },
       h("h1", { class: "ps-h1", text: sk.trialEnded ? (EN ? `Your ${d} days are over` : `Twoje ${d} dni minęły`) : EN ? `Full access to ${kier?.en || kier?.pl || "Zdawalni"}` : kier?.pl && kier.pl === kier.en ? `Pełny dostęp do ${kier.pl}` : `Pełny dostęp${kier?.pl ? ": " + kier.pl : ""}` }),
       koniec ? h("p", { text: koniec }) : r.co ? h("p", {}, h("b", { text: r.co }), ": ", h("span", { text: "w pełnym dostępie" })) : null,
-      zkLista([lek ? [EN ? `${przed} semester 1 subjects, ${lek} lessons` : `${przed} ${plural(przed, "przedmiot", "przedmioty", "przedmiotów")} 1. semestru, ${lek} ${plural(lek, "lekcja", "lekcje", "lekcji")}`] : ["Lekcje z przedmiotów 1. semestru"], ["Fiszki, powtórki i próbne testy"], ["Terminy Twojej grupy w telefonie"], ["Przedmioty 2. semestru: w przygotowaniu", true]]),
+      zkLista([...(lekSem.length ? lekSem : [["Lekcje z przedmiotów 1. semestru"]]), ["Fiszki, powtórki i próbne testy"], ["Terminy Twojej grupy w telefonie"], ...(sem2 === 2 ? [] : [[sem2 ? "Pozostałe przedmioty 2. semestru: w przygotowaniu" : "Przedmioty 2. semestru: w przygotowaniu", true]])]),
       trial ? h("div", { class: "zk-proba" }, h("button", { type: "button", class: "btn primary ps-btn", onclick: (e) => { e.currentTarget.disabled = true; pwKrok("proba", skad).then(() => { go(from); sk.startTrial?.(); }); } }, EN ? `Start ${d} days free` : `Zacznij ${d} dni za darmo`), h("p", { text: "Bez karty. Potem nic się samo nie pobiera." })) : null),
       h("div", {}, PW.el, sk.trialUntil ? window.ZD_WEJSCIE?.przelacznikPrzypomnienia?.() ?? null : null)); // w próbie: zgoda na jeden mail dzień przed końcem (SQL v53)
   }
@@ -8503,11 +8526,13 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     const res = h("div", { class: "sr", id: "sr" });
     const nowe = startOn(), wspolne = [["Słowniczek EN–PL", "pojęcia ze wszystkich przedmiotów", "glossary"], ["Lektury", "literatura z sylabusów i katalog biblioteki", "reading"], ["Zasady zaliczeń i kalkulator średniej", "formy zaliczeń, skala ocen, poprawki", "grading"]];
     // Lista jak w oknie „Zmień”: najbliższe zaliczenie pierwsze, przedmioty bez lekcji na końcu; postęp dopiero od pierwszej zrobionej lekcji.
-    const kol = nowe ? (dtPrzedmiot()?.kol || []) : [], maL = new Set(kol.map((k) => k.sid));
+    const kol = nowe ? (dtPrzedmiot()?.kol || []) : [], maL = new Set(kol.map((k) => k.sid)), inny = kol.filter((k) => subjectById(k.sid)?.sem);
+    const przedWiersz = (k) => { const n = lessonsOf(k.sid), d = n.filter(lessonDone).length;
+      return dtWiersz(k.sid, [k.t.date ? (k.t.est ? (EN ? "around " : "ok. ") : "") + dtDzien(k.t.date) : null, d ? (EN ? `${d} of ${n.length} lessons` : `${d} z ${n.length} lekcji`) : null], () => go({ view: "subject", id: k.sid })); };
     const grid = nowe ? h("div", { class: "dt dt-przedmioty", id: "subj-lista" },
-      h("div", { class: "dt-lista" }, kol.map((k) => { const n = lessonsOf(k.sid), d = n.filter(lessonDone).length;
-        return dtWiersz(k.sid, [k.t.date ? (k.t.est ? (EN ? "around " : "ok. ") : "") + dtDzien(k.t.date) : null, d ? (EN ? `${d} of ${n.length} lessons` : `${d} z ${n.length} lekcji`) : null], () => go({ view: "subject", id: k.sid })); }),
+      h("div", {}, h("div", { class: "dt-lista" }, kol.filter((k) => !inny.includes(k)).map(przedWiersz),
         SUBJECTS.filter((x) => !maL.has(x.id)).map((x) => dtWiersz(x.id, [], () => go({ view: "subject", id: x.id })))),
+        dtInnySem(inny, przedWiersz)),
       h("div", { class: "dt-lista" }, [...wspolne, ["Moje materiały", PAID() && S.mine.length ? `${S.mine.length} ${plural(S.mine.length, "plik", "pliki", "plików")}` : "Twoje pliki opracowane jak materiały roku", "mine"]].map(([t, m, v]) =>
         h("button", { type: "button", class: "dt-row", onclick: () => go({ view: v }) }, h("span", { class: "dt-rt" }, h("b", { text: t }), h("small", { text: m })))))) : h("div", { class: "grid", id: "subj-grid" },
       pinned.map(subjectTile), rest.map(subjectTile),
@@ -11108,7 +11133,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     return { sid, pts, max, pct: max ? pts / max : 0, doneN, n: ls.length, lockedN, units };
   }
   function semesterPts() {
-    const subs = SUBJECTS.map((s) => subjectPts(s.id)).filter((x) => x.n);
+    const subs = subjTeraz().map((s) => subjectPts(s.id)).filter((x) => x.n);
     const pts = subs.reduce((a, x) => a + x.pts, 0), max = subs.reduce((a, x) => a + x.max, 0);
     return { sid: "sem", pts, max, pct: max ? pts / max : 0, units: [], subs };
   }
@@ -11217,7 +11242,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
   // Karta „Twój postęp” na ekranie Dziś: jedna miara do nauki (tematy do zaliczeń, które umiesz),
   // a poziom, seria i cel dnia w jednej linijce pod spodem. Punkty kursu są tylko w przedmiocie i w lekcji.
   function ptsHome(dziś) {
-    const rows = SUBJECTS.map((s) => ({ s, k: knowOf(s.id) })).filter((x) => x.k.n);
+    const rows = subjTeraz().map((s) => ({ s, k: knowOf(s.id) })).filter((x) => x.k.n);
     if (!rows.length) return dziś ? h("section", { class: "panel pts-card pts-dzis" }, h("div", { class: "panel-head" }, h("h2", { text: "Twój postęp" })), ptsTerms()) : null;
     rows.forEach((x) => { x.t = termItems(x.s.id).find((t) => !t.done && t.n != null && t.n >= 0 && ["egzamin", "kolokwium"].includes(t.kind)) || null; });
     rows.sort((a, b) => (a.t ? a.t.n : 1e9) - (b.t ? b.t.n : 1e9) || a.k.pct - b.k.pct);
@@ -11248,7 +11273,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
   // 3 najbliższe przedmioty jako krótkie wiersze, reszta zwinięta, terminy jako rząd małych kafelków. Termin, który już widać
   // w wierszu przedmiotu (to samo zaliczenie), nie powtarza się w kafelkach; dwa wpisy tego samego dnia i przedmiotu = jeden kafelek.
   function ptsDzis() {
-    const rows = SUBJECTS.map((s) => ({ s, k: knowOf(s.id) })).filter((x) => x.k.n);
+    const rows = subjTeraz().map((s) => ({ s, k: knowOf(s.id) })).filter((x) => x.k.n);
     rows.forEach((x) => { x.t = termItems(x.s.id).find((t) => !t.done && t.n != null && t.n >= 0 && ["egzamin", "kolokwium"].includes(t.kind)) || null; });
     rows.sort((a, b) => (a.t ? a.t.n : 1e9) - (b.t ? b.t.n : 1e9) || a.k.pct - b.k.pct);
     const all = rows.reduce((a, x) => ({ known: a.known + x.k.known, started: a.started + x.k.started, n: a.n + x.k.n }), { known: 0, started: 0, n: 0 });
@@ -17639,7 +17664,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const sk = window.skrot || {}; try { localStorage.removeItem("skrot-welcome"); } catch {}
     if (sk.trialUntil) return;
     modal((close) => [h("h2", { text: "Dostęp aktywny" }),
-      h("p", { text: sk.plan === "miesiac" ? `Subskrypcja miesięczna${sk.until ? ", opłacona do " + (sk.untilText?.() || sk.until) : ""}. Potwierdzenie płatności przyszło mailem ze Stripe.` : `Pełny dostęp do ${sk.untilText?.() || sk.until || "końca roku akademickiego"}. Przedmioty 2. semestru są w przygotowaniu. Potwierdzenie płatności przyszło mailem ze Stripe.` }),
+      h("p", { text: sk.plan === "miesiac" ? `Subskrypcja miesięczna${sk.until ? ", opłacona do " + (sk.untilText?.() || sk.until) : ""}. Potwierdzenie płatności przyszło mailem ze Stripe.` : `Pełny dostęp do ${sk.untilText?.() || sk.until || "końca roku akademickiego"}. ${["Przedmioty 2. semestru są w przygotowaniu. ", "Kolejne przedmioty 2. semestru są w przygotowaniu. ", ""][sem2Stan()]}Potwierdzenie płatności przyszło mailem ze Stripe.` }),
       h("button", { type: "button", class: "btn primary", onclick: close }, "Do nauki")]);
   }
   {
@@ -18277,7 +18302,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     try { for (const s of poSuggest()) { const l = poLesson(s.it); if (!l || zaj.has(l.id)) continue; const z = s.kind === "przed" ? "jutro" : s.kind === "swieze" ? "dzis" : s.kind === "nowe" ? "wczoraj" : null; if (z) zaj.set(l.id, { z, unread: s.kind !== "odswiez" }); } } catch {}
     let boss = new Set(); try { if (bsIn()) boss = new Set(bsShown().filter((b) => b.stan === "trwa").map((b) => b.sid)); } catch {}
     const out = [];
-    for (const s of SUBJECTS) for (const m of lessonsOf(s.id)) {
+    for (const s of subjTeraz()) for (const m of lessonsOf(s.id)) {
       if (!readable(m) || isMine(m)) continue;
       const pr = topicPriority(m), f = byMid.get(m.id), z = zaj.get(m.id);
       out.push({ id: m.id, sid: m.subjectId, title: m.title || "", p: pr.p, why: pr.why || [], zapominanie: f ? f[0] / f[1] : 0, rewanz: rewMid.has(m.id),
@@ -18963,6 +18988,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const d = xs.filter((x) => x.date).sort((a, b) => a.date.localeCompare(b.date))[0];
     if (d) return { ...d, days: daysUntil(d.date) };
     const main = xs.find((x) => zalPartOf(sid, x.part)?.f === "E") || xs[0];
+    if (subjectById(sid)?.sem) return { ...main, date: null, days: null }; // najbliższa sesja jest z innego semestru
     const ses = (CAL.PERIODS || []).find((p) => /sesja/i.test(p.opis || "") && !/poprawk/i.test(p.opis || "") && p.do >= k);
     if (!ses || ses.od < k) return { ...main, date: null, days: null };
     return { ...main, date: ses.od, est: true, days: daysUntil(ses.od) };
@@ -19001,13 +19027,18 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   // Wiersz przedmiotu: kółko, nazwa, pod nią krótkie dane (data, postęp). Ten sam na Dziś, w oknie „Zmień” i na liście Przedmiotów.
   const dtWiersz = (sid, dane, fn, o = {}) => h("button", { type: "button", class: "dt-row", "aria-current": o.ten ? "true" : null, disabled: o.stop ? true : null, onclick: fn }, dtAv(sid),
     h("span", { class: "dt-rt" }, h("b", { translate: "no", text: sFull(sid) }), dane.some(Boolean) ? h("small", {}, dane.filter(Boolean).flatMap((x, i) => [i ? ", " : null, h("span", { text: x })])) : null), o.ten ? dtIco("ok") : null);
+  // Przedmioty spoza bieżącego planu, każdy semestr pod własnym nagłówkiem.
+  const dtInnySem = (xs, wiersz) => [1, 2].map((nr) => { const w = xs.filter((x) => subjectById(x.sid).sem === nr);
+    return w.length ? h("section", { class: "dt-sem" }, h("h3", { text: EN ? `Semester ${nr}` : `${nr}. semestr` }), h("div", { class: "dt-lista" }, w.map(wiersz))) : null; });
   function dtZmien() {
     const w = dtPrzedmiot(); if (!w) return;
+    const inny = w.kol.filter((x) => subjectById(x.sid)?.sem);
     const wybierz = (sid, close) => { progSoon({ pref: { ...(S.progress?.pref || {}), dzis: sid, at: Date.now() } }); close(); render(); };
+    const wierszZ = (x, close) => { const n = lessonsOf(x.sid), d = n.filter(lessonDone).length;
+      return dtWiersz(x.sid, [!x.t.date ? "data jeszcze nieznana" : (x.t.est ? (EN ? "around " : "ok. ") : "") + dtDzien(x.t.date), EN ? `${d} of ${n.length} lessons` : `${d} z ${n.length} lekcji`],
+        () => wybierz(x === w.kol.find((y) => y.l) ? null : x.sid, close), { ten: x.sid === w.sid, stop: !x.l }); };
     modal((close) => [h("h2", { text: "Czego się uczysz?" }), h("p", { class: "muted", text: "Domyślnie najbliższe zaliczenie." }),
-      h("div", { class: "dt-lista" }, w.kol.map((x) => { const n = lessonsOf(x.sid), d = n.filter(lessonDone).length;
-        return dtWiersz(x.sid, [!x.t.date ? "data jeszcze nieznana" : (x.t.est ? (EN ? "around " : "ok. ") : "") + dtDzien(x.t.date), EN ? `${d} of ${n.length} lessons` : `${d} z ${n.length} lekcji`],
-          () => wybierz(x === w.kol.find((y) => y.l) ? null : x.sid, close), { ten: x.sid === w.sid, stop: !x.l }); }))], "dt-okno");
+      h("div", { class: "dt-lista" }, w.kol.filter((x) => !inny.includes(x)).map((x) => wierszZ(x, close))), dtInnySem(inny, (x) => wierszZ(x, close))], "dt-okno");
   }
   const DT_ICO = {
     ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', les: '<path d="M6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/>',
@@ -19471,7 +19502,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const jutro = Object.entries(srsAll()).filter(([k, v]) => Array.isArray(v) && v[0] > 0 && v[1] === dayN() + 1 && (!sid || keySubject(k) === sid)).length;
     const H = n && !sid ? studyHint() : null, first = H?.kind === "late" ? H.pick.map((x) => (!EN && x.m.krotko?.pl) || x.m.title || x.m.fileName).slice(0, 2) : [];
     const lek = !n && !has ? dtPrzedmiot()?.l : null;
-    const tematy = SUBJECTS.flatMap((x) => lessonsOf(x.id)), umiem = tematy.filter(knows).length;
+    const tematy = subjTeraz().flatMap((x) => lessonsOf(x.id)), umiem = tematy.filter(knows).length;
     return h("div", { class: "ps-1" },
       s ? backLink({ view: "subject", id: s.id, tab: "zal" }) : null,
       h("h1", { class: "ptitle", text: s ? `Powtórki · ${s.pl}` : "Powtórki" }),
@@ -19487,7 +19518,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       h("div", { class: "ps-zwiniete" },
         has ? zwin("rv-tydzien", "Najbliższe 7 dni", null, () => h("div", {}, reviewWeek(sid, td), n ? h("button", { type: "button", class: "link rv-classic", onclick: () => { S.route = { ...S.route, start: true }; render(); } }, "Powtarzaj w klasycznym widoku") : null)) : null,
         zwin("rv-mapa", "Mapa tematów", umiem ? (EN ? `${umiem} of ${tematy.length}` : `umiesz ${umiem} z ${tematy.length}`) : null, () => {
-          const rows = (s ? [s] : SUBJECTS).map((x) => progressRow(x)).filter(Boolean);
+          const rows = (s ? [s] : subjTeraz()).map((x) => progressRow(x)).filter(Boolean);
           return h("div", { class: "rv-map" }, h("p", { class: "muted", text: "Jeden kwadrat to jeden temat. Dotknij go, żeby zobaczyć szczegóły." }),
             h("div", { class: "pm-legend" }, Object.entries(STATE).map(([k, v]) => h("span", {}, h("i", { class: "pm-sq st-" + k, "aria-hidden": "true" }), v.label))),
             !S.ready ? h("p", { class: "muted", text: "Ładuję…" }) : rows.length ? h("div", { class: "pm" }, rows) : h("p", { class: "muted", text: "Gdy pojawią się materiały, zobaczysz tu swoje postępy." })); })));
@@ -21656,7 +21687,7 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
     for (const id of ids) {
       const m = d.materials[id], c = d.materialContent?.[id];
       if (m?.kind !== "lesson" || !c?.lesson) return `Lekcja ${id}: brak treści lekcji.`;
-      if (!subjectById(m.subjectId)) return `Lekcja ${id}: przedmiotu „${m.subjectId}” nie ma w tym roczniku.`;
+      if (!subjectById(m.subjectId) && !sylOf(m.subjectId)) return `Lekcja ${id}: przedmiotu „${m.subjectId}” nie ma w tym roczniku.`;
     }
     return "";
   }
@@ -21712,7 +21743,7 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
       PACK.done ? h("p", { class: "notice", role: "status", text: PACK.done }) : null,
       d ? h("div", { class: "stack", style: "gap:10px" },
         PACK.pliki > 1 ? h("p", { class: "num", style: "margin:0" }, h("span", { text: `Plików: ${PACK.pliki}` }), PACK.duble ? h("span", { class: "muted", text: ` · ta sama lekcja w kilku plikach: ${PACK.duble} (wygrywa późniejszy plik)` }) : null) : null,
-        h("ul", { style: "margin:0;padding-left:1.2em" }, [...bySid].map(([sid, k]) => h("li", { class: "num" }, h("b", { text: subjectById(sid)?.pl || sid }), ` · ${k} ${plural(k, "lekcja", "lekcje", "lekcji")}`))),
+        h("ul", { style: "margin:0;padding-left:1.2em" }, [...bySid].map(([sid, k]) => h("li", { class: "num" }, h("b", { text: subjectById(sid)?.pl || sylOf(sid)?.pl || sid }), ` · ${k} ${plural(k, "lekcja", "lekcje", "lekcji")}`))),
         h("div", { class: "row" },
           h("button", { type: "button", class: "btn primary", disabled: PACK.busy ? true : null, onclick: packImport }, PACK.busy ? "Zapisuję…" : `Wgraj ${n} ${plural(n, "lekcję", "lekcje", "lekcji")}`),
           h("button", { type: "button", class: "btn ghost", disabled: PACK.busy ? true : null, onclick: () => { PACK.data = null; render(); } }, "Anuluj"))) : null);
@@ -21762,12 +21793,12 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
   // ================= boot =================
   // Najnowszy plan rocznika (ROK.plan.json, dziś plan.skrotbm.pl); jak się nie uda, zostaje kopia wbudowana w stronę.
   fetch(ROK.plan.json, { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).then((d) => {
-    if (d?.groups) { Object.assign(PLAN, d); buildCalendar(); SUBJECTS = buildSubjects(); render(); }
+    if (d?.groups) { Object.assign(PLAN, d); buildCalendar(); odswiezPrzedmioty(); render(); }
   }).catch(() => {});
   if (location.hash.startsWith("#/")) S.route = routeFromHash();
   let bootGra = S.route.gra; delete S.route.gra;
   try { history.replaceState({ view: S.route.view, id: S.route.id, sid: S.route.sid }, "", bootGra != null ? "#/review" : location.hash || ""); } catch {}
-  if (ROK.sylabus.plik) fetch(ROK.sylabus.plik).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.courses) { SYL = d; if (EN) d.courses.forEach((c) => { if (c.pl && c.en && !SUBJECTS.some((x) => x.pl === c.pl && x.en)) window.SKROT_I18N.add(c.pl, c.en); }); /* kierunek z zajęciami po polsku: tematy, cele i zasady z sylabusa zostają w trybie EN po polsku w całości (słownik tłumaczyłby je po słowie: „Wprowadzenie to teorii…”) */ if (EN && ROK.jezykZajec !== "en") { const zbierz = (v, k) => { if (typeof v === "string") { if (!["id", "code", "pl", "en", "group", "elective", "unit", "sem"].includes(k)) window.SKROT_I18N.keep(v); } else if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) zbierz(vv, Array.isArray(v) ? k : kk); }; d.courses.forEach((c) => zbierz(c, "")); } render(); } }).catch(() => {});
+  if (ROK.sylabus.plik) fetch(ROK.sylabus.plik).then((r) => r.ok ? r.json() : null).then((d) => { if (d?.courses) { SYL = d; odswiezPrzedmioty(); if (EN) d.courses.forEach((c) => { if (c.pl && c.en && !SUBJECTS.some((x) => x.pl === c.pl && x.en)) window.SKROT_I18N.add(c.pl, c.en); }); /* kierunek z zajęciami po polsku: tematy, cele i zasady z sylabusa zostają w trybie EN po polsku w całości (słownik tłumaczyłby je po słowie: „Wprowadzenie to teorii…”) */ if (EN && ROK.jezykZajec !== "en") { const zbierz = (v, k) => { if (typeof v === "string") { if (!["id", "code", "pl", "en", "group", "elective", "unit", "sem"].includes(k)) window.SKROT_I18N.keep(v); } else if (v && typeof v === "object") for (const [kk, vv] of Object.entries(v)) zbierz(vv, Array.isArray(v) ? k : kk); }; d.courses.forEach((c) => zbierz(c, "")); } render(); } }).catch(() => {});
   render();
   pinkTheme.apply();
   meadowTheme.apply();
@@ -21796,7 +21827,7 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
     };
     db.collection("materials").orderBy("createdAt", "desc").limit(1000).onSnapshot((snap) => {
       S.materials = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      markReady("materials");
+      odswiezPrzedmioty(); markReady("materials");
       if (S.canEdit && !AI.busy) aiRefresh();
     }, () => markReady("materials"));
     db.collection("deadlines").orderBy("date").limit(1000).onSnapshot((snap) => {
