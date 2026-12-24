@@ -40,7 +40,7 @@
   }
   $("#weOferta").onclick = function () {
     var li = function (t) { return "<li>" + OK + "<span>" + t + "</span></li>"; };
-    okno("Co dostajesz", '<ul class="we-ma">' + (BM ? li("115 lekcji z 10 przedmiotów 1. semestru") : li("Lekcje z przedmiotów Twojego kierunku")) + li("Fiszki, powtórki i próbne testy") + li("Terminy zaliczeń Twojej grupy")
+    okno("Co dostajesz", '<ul class="we-ma">' + (BM ? li("127 lekcji z 10 przedmiotów 1. semestru") : li("Lekcje z przedmiotów Twojego kierunku")) + li("Fiszki, powtórki i próbne testy") + li("Terminy zaliczeń Twojej grupy")
       + (BM ? '<li class="pr">' + ZEGAR + "<span>2. semestr: w przygotowaniu</span></li>" : "") + "</ul>"
       + (BM ? '<p class="we-s">' + ["Makroekonomia", "Zarządzanie zasobami ludzkimi", "Prawo", "Narzędzia IT w zarządzaniu", "Podstawy finansów", "Ekonomia biznesu", "Analiza matematyczna", "Logistyka", "Ochrona własności intelektualnej", "Podstawy zarządzania"]
         .map(function (n) { return "<span>" + n + "</span>"; }).join(", ") + ".</p>" : "")
