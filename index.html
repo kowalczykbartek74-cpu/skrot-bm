@@ -1858,6 +1858,7 @@ html.calm .bs-art *, html.calm .bs-art { animation: none !important; }
 .sk-steps li::before, .lp-steps li::before { content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: var(--fs-s); }
 .sk-steps li.blank, .lp-steps li.blank { background: var(--warn-soft); }
 .lp-ans { background: var(--accent-soft); border-radius: var(--r-s); padding: 10px 12px; font-weight: 600; }
+.lp-ans .odp-dl { margin-top: 6px; font-weight: 400; overflow-wrap: anywhere; }
 .lp-think { display: flex; align-items: center; gap: 10px; font-size: var(--fs-s); color: var(--muted); font-weight: 600; }
 .lp-think svg { width: 34px; height: 34px; transform: rotate(-90deg); flex: none; }
 .lp-think .bg { fill: none; stroke: var(--sunk); stroke-width: 5; }
@@ -5536,7 +5537,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     parts.forEach((p, i) => { if (p) i % 2 ? out.push(h("b", { class: "md", text: noItalic(p) })) : plain(p); });
     return out;
   }
-  function rich(text, cls) {
+  function rich(text, cls, inl = inline) {
     const box = h("div", { class: "rich" + (cls ? " " + cls : "") });
     for (const para of String(text || "").split(/\n\s*\n/)) {
       const lines = para.split("\n").filter((l) => l.trim());
@@ -5544,9 +5545,9 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       let ul = null;
       for (const line of lines) {
         const m = line.match(/^\s*[-•]\s+(.*)$/);
-        if (m) { if (!ul) { ul = h("ul"); box.append(ul); } ul.append(h("li", {}, inline(m[1]))); }
+        if (m) { if (!ul) { ul = h("ul"); box.append(ul); } ul.append(h("li", {}, inl(m[1]))); }
         // wcięcie na początku linii (kod w lekcjach, np. blok pod if/for w Pythonie) — przeglądarka zjadłaby spacje
-        else { ul = null; const ind = (line.match(/^ +/) || [""])[0].length; box.append(h("p", ind ? { class: "ind", style: "padding-left:" + (ind / 2) + "em" } : {}, inline(ind ? line.slice(ind) : line))); }
+        else { ul = null; const ind = (line.match(/^ +/) || [""])[0].length; box.append(h("p", ind ? { class: "ind", style: "padding-left:" + (ind / 2) + "em" } : {}, inl(ind ? line.slice(ind) : line))); }
       }
     }
     return box;
@@ -8957,6 +8958,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     if (!u?.X?.re) return inline(s);
     return String(s).split("**").map((p, i) => (!p ? null : i % 2 ? h("b", { class: "md" }, xplParts(p, u)) : xplParts(p, u)));
   }
+  // Długa odpowiedź (pismo, raport, plan prezentacji) ma w bazie podział na linie: akapity i listy zostają. Jedna linia = jak dotąd.
+  const odpX = (s, u) => (/\n/.test(String(s).trim()) ? rich(String(s).trim(), "odp-dl", (x) => inlineX(x, u)) : inlineX(s, u));
   // Wzory (\( … \), \[ … \]) zostają w całości dla MathJax.
   const xplParts = (text, u) => text.split(/(\\\(.*?\\\)|\\\[.*?\\\])/s).flatMap((seg, k) => (k % 2 ? [seg] : xplSeg(seg, u)));
   function xplSeg(text, u) {
@@ -9109,7 +9112,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
         h("span", { class: "eyebrow", text: "Przykład" }),
         h("div", { class: "ex-task" }, inline(sec.example.task)),
         sec.example.steps?.length ? h("ol", {}, sec.example.steps.map((st) => h("li", {}, inline(st)))) : null,
-        sec.example.answer ? h("div", { class: "ans" }, h("b", { text: "Wynik: " }), inline(sec.example.answer)) : null) : null,
+        sec.example.answer ? h("div", { class: "ans" }, h("b", { text: "Wynik: " }), odpX(sec.example.answer)) : null) : null,
       sec.tip ? h("div", { class: "tip" }, h("b", { text: "Uwaga: " }), inline(sec.tip)) : null)));
     return h("div", { class: "lesson" },
       L.intro ? h("p", { class: "lesson-intro" }, inline(L.intro)) : null, // ux-4: bez akapitu „undefined”, gdy lekcja nie ma wstępu
@@ -9121,7 +9124,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
           h("div", {}, h("b", { text: `Zadanie ${k + 1}. ` }), inlineX(ex.task, u)),
           h("div", { class: "row", style: "align-items:flex-start;gap:18px" },
             ex.hint ? h("details", {}, h("summary", { text: "Podpowiedź" }), h("div", {}, inlineX(ex.hint, u))) : null,
-            h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, inlineX(ex.answer, u))))); })) : null,
+            h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, odpX(ex.answer, u))))); })) : null,
       h("div", { class: "row" },
         h("button", { type: "button", class: "btn " + (done ? "ghost" : "sun"), onclick: () => { const d = { ...(S.progress.done || {}) }; if (done) delete d[m.id]; else d[m.id] = Date.now(); saveProgress({ done: d }); render(); } }, done ? "✓ Przerobione (cofnij)" : "Oznacz lekcję jako przerobioną")),
     );
@@ -9260,7 +9263,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
           !exAll ? h("div", { class: "row" },
             h("button", { type: "button", class: "btn small", onclick: () => { st.steps[exKey] = nShown + 1; lnSave(st); render(); } }, nShown ? "Następny krok" : "Pokaż pierwszy krok"),
             h("button", { type: "button", class: "btn small ghost", onclick: () => { st.steps[exKey] = exSteps.length; lnSave(st); render(); } }, "Pokaż całe rozwiązanie")) : null,
-          exAll && sec.example.answer ? h("div", { class: "ans" }, h("b", { text: "Wynik: " }), inline(sec.example.answer)) : null) : null,
+          exAll && sec.example.answer ? h("div", { class: "ans" }, h("b", { text: "Wynik: " }), odpX(sec.example.answer)) : null) : null,
         sec.mistake ? h("div", { class: "lmistake" },
           h("span", { class: "eyebrow", text: "⚠ Typowy błąd" }),
           h("p", { class: "wrong" }, h("b", { text: "Myślisz: " }), inline(sec.mistake.wrong)),
@@ -9289,7 +9292,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
         h("div", {}, h("b", { text: `Zadanie ${n}. ` }), inlineX(ex.task, u)),
         h("div", { class: "row", style: "align-items:flex-start;gap:18px" },
           ex.hint ? h("details", {}, h("summary", { text: "Podpowiedź" }), h("div", {}, inlineX(ex.hint, u))) : null,
-          h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, inlineX(ex.answer, u)))));
+          h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, odpX(ex.answer, u)))));
       const fu = xplUse(m, S.content[m.id]);
       let n = 0;
       practice = h("section", { class: "lsec", id: "lpractice" },
@@ -9303,7 +9306,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
             return h("li", { class: x.blank ? "blank" : null }, open ? inlineX(x.text, fu)
               : h("span", {}, h("span", { class: "muted", text: "Twój ruch: zrób ten krok sam. " }), h("button", { type: "button", class: "link", onclick: () => { st.steps[fdKey + j] = 1; lnSave(st); render(); } }, "Sprawdź")));
           })),
-          h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, inlineX(fd.answer, fu)))) : null,
+          h("details", {}, h("summary", { text: "Odpowiedź" }), h("div", {}, odpX(fd.answer, fu)))) : null,
         exs.map((ex) => exBox(ex, lvlName[ex.level] || lvlName[2], ++n)),
         L.transfer ? exBox(L.transfer, "Poziom 3 · nowa sytuacja", ++n) : null);
 
@@ -9342,7 +9345,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
           !st.recapShown ? h("div", {}, h("button", { type: "button", class: "btn small", onclick: () => { st.recapShown = true; lnSave(st); render(); } }, "Porównaj z wzorem")) : h("div", { class: "stack", style: "gap:8px" },
             h("p", { class: "muted", style: "font-size:var(--fs-s)", text: "Zaznacz, co masz w swojej odpowiedzi:" }),
             h("div", { class: "lkeys" }, (L.recap.keys || []).map((kk, i) => h("label", {}, h("input", { type: "checkbox", checked: st.keys[i] ? true : null, onchange: (e) => { st.keys[i] = e.target.checked; lnSave(st); } }), h("span", {}, inline(kk))))),
-            h("details", {}, h("summary", { text: "Wzorcowa odpowiedź" }), h("p", {}, inline(L.recap.model))))) : null,
+            h("details", {}, h("summary", { text: "Wzorcowa odpowiedź" }), h("div", {}, odpX(L.recap.model))))) : null,
         X.length ? h("div", { class: "stack lexit" },
           h("h2", { text: "Bilet wyjścia" }),
           h("p", { class: "muted", text: `${X.length} pytania na zastosowanie. Co najmniej 2 dobre odpowiedzi i lekcja jest zrobiona.` }),
@@ -10579,7 +10582,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       return { el: [kick("✍️ Przykład: spróbuj sam", card), h("p", { class: "lp-big", style: "font-size:var(--fs-l)" }, inlineX(card.task, u)),
         r === 0 ? think : null,
         r ? h("ol", { class: "lp-steps" }, card.steps.slice(0, r).map((s, i) => h("li", { class: i === ctx.fx.newStep ? "lp-new" : null }, h("span", {}, inlineX(s, u))))) : null,
-        all && card.answer ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Wynik: " }), inlineX(card.answer, u)) : null],
+        all && card.answer ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Wynik: " }), odpX(card.answer, u)) : null],
         cta: all ? null : { label: r === 0 ? "Pokaż pierwszy krok" : r === n - 1 ? "Pokaż ostatni krok i wynik" : `Następny krok (${r + 1}/${n})`, fn: reveal } };
     },
     tip(card) { return { el: [kick("🎯 Na egzaminie", card), h("p", { class: "lp-tip" }, inline(card.text))] }; },
@@ -10600,7 +10603,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       return { el: [kick("🧩 Rozwiązanie z lukami"), h("p", { class: "lp-big", style: "font-size:var(--fs-l)" }, inlineX(card.task, u)),
         h("ol", { class: "lp-steps" }, card.steps.map((s, i) => !s.blank || open[i] ? h("li", { class: (s.blank ? "blank " : "") + (ctx.fx.newStep === i ? "lp-new" : "") }, h("span", {}, inlineX(s.text, u)))
           : h("li", { class: "blank" }, h("span", {}, h("span", { class: "muted", text: "Twoja kolej: zrób ten krok. " }), h("button", { type: "button", class: "link", onclick: () => ctx.set({ ...a, open: { ...open, [i]: 1 } }, { newStep: i }) }, "Sprawdź"))))),
-        allOpen && card.answer ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Wynik: " }), inlineX(card.answer, u)) : null,
+        allOpen && card.answer ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Wynik: " }), odpX(card.answer, u)) : null,
         allOpen && a.grade == null ? h("div", { class: "lp-row lp-new" }, h("button", { type: "button", class: "btn", onclick: (e) => { lpAward(lpXv("fadedNo"), { at: e.currentTarget }); ctx.set({ ...a, grade: 0 }); } }, "Nie wyszło"), h("button", { type: "button", class: "btn primary", onclick: (e) => { lpAward(lpXv("faded"), { at: e.currentTarget }); ctx.set({ ...a, grade: 1 }); } }, "Wyszło mi 👍")) : null,
         a.grade != null ? h("p", { class: "muted lp-new", style: "margin:0", text: a.grade ? "Super, idziemy dalej." : "Spokojnie, zadanie wróci w powtórkach." }) : null],
         cta: { label: a.grade != null ? "Dalej" : allOpen ? "Oceń się" : "Odsłoń brakujące kroki", disabled: a.grade == null } };
@@ -10609,7 +10612,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       const a = ctx.ans || {}, mc = lpMC(card), u = xplUse(mc.m, mc.c);
       return { el: [kick(card.transfer ? "🚀 Nowa sytuacja" : `💪 Zadanie · poziom ${card.level}`), h("p", { class: "lp-big", style: "font-size:var(--fs-l)" }, inlineX(card.task, u)),
         card.hint && !a.shown ? (a.hint ? h("div", { class: "lp-fb ok lp-new" }, h("p", {}, h("span", { class: "lbl", text: "💡 Podpowiedź: " }), inlineX(card.hint, u))) : h("button", { type: "button", class: "btn small ghost", style: "justify-self:start", onclick: () => ctx.set({ ...a, hint: 1 }) }, "💡 Podpowiedź")) : null,
-        a.shown ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Odpowiedź: " }), inlineX(card.answer, u)) : h("p", { class: "muted", style: "margin:0", text: "Rozwiąż w głowie albo na kartce. Potem porównaj." }),
+        a.shown ? h("div", { class: "lp-ans lp-new" }, h("b", { text: "Odpowiedź: " }), odpX(card.answer, u)) : h("p", { class: "muted", style: "margin:0", text: "Rozwiąż w głowie albo na kartce. Potem porównaj." }),
         a.shown && a.grade == null ? h("div", { class: "lp-row lp-new" }, h("button", { type: "button", class: "btn", onclick: (e) => { lpAward(lpXv("exNo"), { at: e.currentTarget }); ctx.set({ ...a, grade: 0 }); } }, "Mam źle"), h("button", { type: "button", class: "btn primary", onclick: (e) => { lpAward(a.hint ? lpXv("exHint") : lpXv("ex"), { at: e.currentTarget }); ctx.set({ ...a, grade: 1 }); } }, "Mam dobrze")) : null],
         cta: a.grade != null ? null : a.shown ? { label: "Oceń się", disabled: true } : { label: "Pokaż odpowiedź", fn: () => ctx.set({ ...a, shown: 1 }) } };
     },
@@ -10820,7 +10823,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
       if (LP.src?.kind === "ld" && !a.shown && KOP.podepnij(ta, "ld", LP.src.stateKey + ":" + card.id) && !a.text) LP.st.ans[card.id] = { ...(LP.st.ans[card.id] || {}), text: ta.value };
       return { el: [kick(card.kick || "🗣️ Powiedz własnymi słowami"), card.lead ? h("p", { class: "lp-text", translate: "no" }, inline(card.lead)) : null, h("p", { class: "lp-big", style: "font-size:var(--fs-l)" }, inline(card.prompt)), a.shown ? null : ta,
         a.shown ? h("div", { class: "lp-keys lp-new" }, h("p", { class: "muted", style: "margin:0", text: "Co miałeś w swojej odpowiedzi?" }), card.keys.map((k, i) => h("label", {}, h("input", { type: "checkbox", checked: a.keys?.[i] ? true : null, onchange: (e) => { const cur = LP.st.ans[card.id]; cur.keys = { ...(cur.keys || {}), [i]: e.target.checked }; lpSave(); } }), h("span", {}, inline(k))))) : null,
-        a.shown && card.model ? h("details", { class: "lp-new" }, h("summary", { text: "Wzorcowa odpowiedź" }), h("p", {}, inline(card.model))) : null],
+        a.shown && card.model ? h("details", { class: "lp-new" }, h("summary", { text: "Wzorcowa odpowiedź" }), h("div", {}, odpX(card.model))) : null],
         cta: a.shown ? null : { label: "Porównaj z wzorem", fn: () => { lpAward(lpXv("recap"), { at: LP.el.cta }); ctx.set({ ...(LP.st.ans[card.id] || {}), shown: 1 }); } } };
     },
     formulas(card) { return { el: [kick("📌 Ściągawka"), h("h2", {}, inline(card.title)), h("div", { class: "lp-stag", style: "display:grid;gap:8px" }, card.items.map((f, i) => h("div", { class: "lp-formula", style: `--i:${i}` }, inline(f))))] }; },
