@@ -9159,6 +9159,8 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     return out;
   }
   const lvNum = (v) => Math.abs(v) >= 1000 ? Math.round(v).toLocaleString(EN ? "en-GB" : "pl-PL") : String(+v.toFixed(2)).replace(".", EN ? "." : ",");
+  // Numer obok punktu: przy prawej krawędzi staje po lewej, przy górnej niżej, żeby się nie uciął.
+  const lvNrX = (x, W) => x + 23 > W ? x - 13 : x + 13, lvNrY = (y) => Math.max(10, y - 13);
   const lvLewy = (yt, min) => Math.max(min, 28 + 6.2 * Math.max(...yt.map((t) => lvNum(t).length))); // miejsce na liczby osi Y obok jej opisu
   // Podpis na osi X; długi („200 000”) przy prawej krawędzi dosuwa się do niej, żeby się nie uciął.
   const lvOsX = (x, y, s, W) => { const przy = x + s.length * 3.4 > W - 1; return `<text x="${przy ? W - 1 : x}" y="${y}" text-anchor="${przy ? "end" : "middle"}" class="ct">${escX(s)}</text>`; };
@@ -9181,7 +9183,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 ).join("");
     const marks = (v.marks || []).map((m, i) => m.vline ? `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${T}" y2="${H - B}" class="cv"/><circle cx="${X(m.x)}" cy="${T + 10}" r="9" class="cmb"/><text x="${X(m.x)}" y="${T + 14}" text-anchor="middle" class="cmn">${i + 1}</text>`
       : `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(y0)}" class="cd"/><line x1="${L}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(m.y)}" class="cd"/><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" class="cm"/>`
-      + `<circle cx="${X(m.x) + 13}" cy="${Y(m.y) - 13}" r="9" class="cmb"/><text x="${X(m.x) + 13}" y="${Y(m.y) - 9}" text-anchor="middle" class="cmn">${i + 1}</text>`).join("");
+      + `<circle cx="${lvNrX(X(m.x), W)}" cy="${lvNrY(Y(m.y))}" r="9" class="cmb"/><text x="${lvNrX(X(m.x), W)}" y="${lvNrY(Y(m.y)) + 4}" text-anchor="middle" class="cmn">${i + 1}</text>`).join("");
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escX(v.title || "Wykres")}" xmlns="http://www.w3.org/2000/svg">${grid}${axes}${lines}${marks}</svg>`;
   }
   function visualBlock(v) {
@@ -10887,7 +10889,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     const lines = S2.map((s, i) => `<path class="cs s${i} lp-draw" d="${s.points.map((p, j) => (j ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ")}"/>`).join("");
     const marks = (v.marks || []).slice(0, shown).map((m, i) => { const cls = i === fresh ? ` class="lp-pop-in"` : ""; return m.vline
       ? `<g${cls}><line x1="${X(m.x)}" x2="${X(m.x)}" y1="${T}" y2="${H - B}" class="cv"/><circle cx="${X(m.x)}" cy="${T + 10}" r="9" class="cmb"/><text x="${X(m.x)}" y="${T + 14}" text-anchor="middle" class="cmn">${i + 1}</text></g>`
-      : `<g${cls}><line x1="${X(m.x)}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(y0)}" class="cd"/><line x1="${L}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(m.y)}" class="cd"/><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" class="cm"/><circle cx="${X(m.x) + 13}" cy="${Y(m.y) - 13}" r="9" class="cmb"/><text x="${X(m.x) + 13}" y="${Y(m.y) - 9}" text-anchor="middle" class="cmn">${i + 1}</text></g>`; }).join("");
+      : `<g${cls}><line x1="${X(m.x)}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(y0)}" class="cd"/><line x1="${L}" x2="${X(m.x)}" y1="${Y(m.y)}" y2="${Y(m.y)}" class="cd"/><circle cx="${X(m.x)}" cy="${Y(m.y)}" r="5" class="cm"/><circle cx="${lvNrX(X(m.x), W)}" cy="${lvNrY(Y(m.y))}" r="9" class="cmb"/><text x="${lvNrX(X(m.x), W)}" y="${lvNrY(Y(m.y)) + 4}" text-anchor="middle" class="cmn">${i + 1}</text></g>`; }).join("");
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escX(v.title || "Wykres")}" xmlns="http://www.w3.org/2000/svg">${grid}${axes}${lines}${marks}</svg>`;
   }
 
