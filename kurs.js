@@ -51,7 +51,7 @@
     const k = opisy(sid); if (!k) return null;
     const z = Math.min(k.n, zrobione(k.id).length), en = P().EN, wolna = !pelny() && !z;
     const pod = wolna ? (en ? "First lesson free, in Polish" : "Pierwsza lekcja za darmo") : z ? (en ? `${z} of ${k.n} done` : `Zrobione ${z} z ${k.n}`) : en ? `${k.n} picture lessons, in Polish` : `${k.n} ${P().plural(k.n, "lekcja", "lekcje", "lekcji")} na obrazkach`;
-    return { k, pod, koniec: z >= k.n, otworz: () => A().go({ view: "kurs", id: k.id }) };
+    return { k, pod, wolna, ile: z / k.n, koniec: z >= k.n, otworz: () => A().go({ view: "kurs", id: k.id }) };
   }
   function karta(sid) {
     const o = stan(sid); if (!o) return null;
@@ -59,8 +59,8 @@
       h("span", { class: "kz-op" }, h("b", { text: nazwa(o.k) }), h("small", { text: o.pod })),
       h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon("dalej")));
   }
-  // Duży przycisk „Lekcje od zera” na Dziś: obrazek kursu, krótki stan i wejście na listę lekcji.
-  const dzis = (sid) => { const o = stan(sid); return o && { obrazek: ik(o.k), pod: o.pod, koniec: o.koniec, otworz: o.otworz }; };
+  // Duży przycisk „Lekcje od zera” na Dziś: krótki stan, część zrobiona (0–1) i wejście na listę lekcji.
+  const dzis = (sid) => { const o = stan(sid); return o && { pod: o.pod, wolna: o.wolna, ile: o.ile, koniec: o.koniec, otworz: o.otworz }; };
 
   // ---------- treść: silnik ze strony, lekcje z bazy ----------
   const STAN = {}; // klucz(id) → "laduje" | "blad" | "brak" | { css, kod, lekcje }

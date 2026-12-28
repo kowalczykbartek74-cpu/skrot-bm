@@ -4803,7 +4803,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
 <link rel="stylesheet" href="wyglad-ux.css?v=20261224-et5">
 <link rel="stylesheet" href="ux-wejscie.css?v=20261223-et4">
 <link rel="stylesheet" href="przedmiot-prosto.css?v=20261228-kurs"><link rel="stylesheet" href="przejrzyscie.css?v=20261224-et5">
-<link rel="stylesheet" href="spokojna.css?v=20261228-wybor">
+<link rel="stylesheet" href="spokojna.css?v=20261228-scena">
 
 <header class="bar"><div class="wrap">
   <button class="brand" id="brand" type="button" aria-label="Zdawalni, start"><img class="logo" src="icons/logo-mark.png" alt="" width="41" height="32" decoding="async"><b>Zdawalni</b></button>
@@ -19073,9 +19073,26 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     modal((close) => [h("h2", { text: "Czego się uczysz?" }), h("p", { class: "muted", text: "Domyślnie najbliższe zaliczenie." }),
       h("div", { class: "dt-lista" }, w.kol.filter((x) => !inny.includes(x)).map((x) => wierszZ(x, close))), dtInnySem(inny, (x) => wierszZ(x, close))], "dt-okno");
   }
-  const DT_ICO = { ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', kl: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
+  const DT_ICO = { idz: '<path d="M5 12h14M13 6l6 6-6 6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', kl: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
   const dtIco = (k) => { const e = h("span", { class: "dt-ico", "aria-hidden": "true" }); e.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${DT_ICO[k]}</svg>`; return e; };
   const dtAv = (sid) => h("span", { class: "dt-av", style: `--pc:${subjPc(sid)}`, translate: "no", "aria-hidden": "true", text: stInit(sid) });
+  // Scenki na dużych przyciskach: „droga” (Staś jeszcze nie wie, przed nim droga do celu) i „biurko” (Staś już wie: książki i pomysł).
+  // Środek zasłania dymek, więc rzeczy do oglądania leżą nisko i przy prawym brzegu. Klasy s1–s6 to kolory zmieniane w ciemnym wyglądzie.
+  const DT_SCENY = {
+    droga: `<path class="s1" fill="#DCEFFB" d="M0 0h360v120H0z"/><circle class="s6" cx="338" cy="30" r="20" fill="#FFE9A8"/><circle cx="338" cy="30" r="12.500" fill="#FFD45E"/><path class="s2" d="M0 90C60 70 116 76 172 90S300 70 360 82V120H0Z" fill="#A9D79A"/><path class="s3" d="M0 106C70 90 150 94 214 106S320 96 360 100V120H0Z" fill="#6FB765"/><path d="M84 124C130 102 180 118 232 110S300 100 336 92" fill="none" stroke="#FFF3D2" stroke-width="9" stroke-linecap="round"/><path d="M84 124C130 102 180 118 232 110S300 100 336 92" fill="none" stroke="#D9B76A" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8"/><path d="M337 93V63" stroke="#8A6239" stroke-width="3.500" stroke-linecap="round"/><path d="M338.500 62h18l-5 6.500 5 6.500h-18z" fill="#F08A24"/><g fill="#4F9A56"><circle cx="262" cy="96" r="7"/><circle cx="272" cy="93" r="9"/><circle cx="282" cy="97" r="6"/></g>`,
+    biurko: `<path class="s4" fill="#FFEBCB" d="M0 0h360v120H0z"/><path class="s5" d="M0 0h360v12H0z" fill="#FBDDAE"/><path d="M0 106h360v14H0z" fill="#D9A066"/><path d="M0 106h360v4H0z" fill="#EBB97F"/><rect x="236" y="96" width="74" height="10" rx="2.500" fill="#1C6FB8"/><rect x="243" y="86" width="62" height="10" rx="2.500" fill="#F08A24"/><path d="M246 101h13M253 91h11" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path d="M180 88h20v12a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="#A3261E"/><path d="M200 92h3a4.500 4.500 0 0 1 0 9h-3" fill="none" stroke="#A3261E" stroke-width="3"/><path d="M112 106l7-6h40l7 6z" fill="#fff"/><path d="M325 86h26l-4 20h-18z" fill="#C8693B"/><path d="M338 86c-2-16-16-18-16-34 13 3 18 16 16 34zM338 86c0-18 4-34 17-38 3 16-7 28-17 38zM338 86c-3-20-2-36 1-48 7 14 5 32-1 48z" fill="#4F9A56"/>`,
+  };
+  // Znak przy głowie: pytajniki albo żarówka.
+  const DT_ZNAK = {
+    droga: `<g fill="none" stroke="#1C6FB8" stroke-width="9" stroke-linecap="round" class="s7"><path d="M56 112c0-20 28-20 28 0 0 13-14 13-14 26M218 92c0-15 21-15 21 0 0 10-10 10-10 19"/></g><g fill="#1C6FB8" class="s8"><circle cx="70" cy="153" r="5.500"/><circle cx="229" cy="124" r="4.500"/></g>`,
+    biurko: `<g stroke="#F0A81C" stroke-width="5" stroke-linecap="round"><path d="M72 74v8M48 88l6 5M96 88l-6 5M44 114h8M92 114h8"/></g><path d="M72 92c-13 0-20 9-20 19 0 9 6 12 8 19h24c2-7 8-10 8-19 0-10-7-19-20-19z" fill="#FFD45E"/><path d="M62 137h20M65 145h14" stroke="#8A6239" stroke-width="5" stroke-linecap="round"/>`,
+  };
+  function dtScena(jaka, mina, tekst) {
+    const tlo = h("span", { class: "dt-tlo", "aria-hidden": "true" }), stas = h("span", { class: "stas-face dt-stas", "aria-hidden": "true", "data-mood": mina }), [brwi, usta, oczy, dodatek] = STAS_MOOD[mina];
+    tlo.innerHTML = `<svg viewBox="0 0 360 120" preserveAspectRatio="xMaxYMax slice">${DT_SCENY[jaka]}</svg>`;
+    stas.innerHTML = `<svg viewBox="42 68 216 196">${DT_ZNAK[jaka]}<g class="sf-float">${STAS_BODY}<g class="sf-head">${STAS_HEAD_A}${brwi}${usta}${dodatek}${STAS_HEAD_B}${oczy}${STAS_GLINT}</g></g></svg>`;
+    return h("span", { class: "dt-scena" }, tlo, stas, tekst ? h("span", { class: "dt-dymek" }, tekst) : null);
+  }
   function dtKarta() {
     const w = dtPrzedmiot();
     if (!w) return h("section", { class: "dt-karta" }, h("p", { class: "muted", text: "Lekcje z Twojego kierunku są w przygotowaniu." }));
@@ -19091,22 +19108,24 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
       needGroup() ? h("button", { type: "button", class: "link", onclick: openGroupPicker }, "Wybierz grupę") : null].filter(Boolean);
     // Dwa duże przyciski (28.12.2026, decyzja Bartka): „od zera” dla kogoś, kto nie zna tematu, i zwykłe lekcje dla kogoś, kto już wie, o co chodzi.
     // Główny (zielony) jest „od zera”, dopóki są w nim lekcje do zrobienia. Bez kursu zostaje jeden przycisk, wtedy bez podpowiedzi, co wybrać.
-    const wybor = (o) => h("div", { class: "dt-wybor" }, kurs ? h("p", { id: "dt-kiedy-" + o.id, text: o.kiedy }) : null,
-      h("button", { type: "button", class: "btn dt-wyb " + o.kl + (o.glowny ? " primary" : ""), "aria-describedby": kurs ? "dt-kiedy-" + o.id : null, disabled: o.busy ? true : null, "aria-busy": o.busy ? "true" : null, onclick: o.fn },
-        h("span", { class: "dt-wob", "aria-hidden": "true" }, o.obrazek), h("span", { class: "dt-wtx" }, h("b", { text: o.t }), h("span", { text: o.opis }), h("small", {}, o.pod))));
+    const wybor = (o) => h("button", { type: "button", class: `btn dt-wyb ${o.kl}${o.glowny ? " primary" : ""}`, disabled: o.busy ? true : null, "aria-busy": o.busy ? "true" : null, onclick: o.fn },
+      dtScena(o.scena, o.mina, kurs ? o.kiedy : null),
+      h("span", { class: "dt-wtx" }, h("b", {}, h("span", { text: o.t }), dtIco("idz")), h("span", { text: o.opis }),
+        o.ile ? h("span", { class: "dt-pasek", "aria-hidden": "true" }, h("i", { style: `width:${Math.round(o.ile * 100)}%` })) : null, h("small", { class: o.znak ? "dt-znak" : null }, o.pod)));
     const dalej = DT.busy ? "Ładuję…" : zamk ? [dtIco("kl"), h("span", { text: window.skrot?.trialCan ? "Zacznij 3 dni za darmo" : "Odblokuj" })]
-      : l && [h("span", { text: p?.zaczeta ? "Zaczęta:" : "Następna:" }), " ", h("span", { translate: "no", text: PR?.krotko?.(l) || lTitle(l) }), min ? [", ", h("span", { text: p?.zaczeta ? (EN ? `${min} min left` : `zostało ${min} min`) : `${min} min` })] : null];
+      : l && [h("span", { text: p?.zaczeta ? "Zaczęta:" : "Następna:" }), " ", h("span", { translate: "no", text: PR?.krotko?.(l) || lTitle(l) }), min ? [", ", h("span", { class: "dt-min", text: p?.zaczeta ? (EN ? `${min} min left` : `zostało ${min} min`) : `${min} min` })] : null];
     const nast = kol.filter((x) => x.sid !== sid && dtPrawdziwa(x.t)).slice(0, 2);
     return h("div", { class: "dt" },
-      h("section", { class: "dt-karta", "aria-label": "Czego się teraz uczysz" },
+      h("section", { class: "dt-karta dt-teraz", "aria-label": "Czego się teraz uczysz" },
         h("div", { class: "dt-przed", style: `--pc:${subjPc(sid)}` }, dtAv(sid),
           h("div", { class: "dt-pt" }, h("h2", { translate: "no", text: sFull(sid) }), h("button", { type: "button", class: "dt-meta", onclick: () => go({ view: "subject", id: sid, tab: "zal" }) }, dtPelny(sid))),
           kol.length > 1 ? h("button", { type: "button", class: "link", "aria-label": "Zmień przedmiot", onclick: dtZmien }, "Zmień") : null),
         h("div", { class: "dt-wybory" },
-          kurs ? wybor({ id: "zero", kl: "dt-zero", glowny: !kurs.koniec, kiedy: "Jeżeli nie znasz tematu, zacznij od tego.", obrazek: kurs.obrazek, t: "Lekcje od zera", opis: "Poznaj temat całkowicie od zera i dowiedz się, jak to się robi.", pod: h("span", { text: kurs.pod }), fn: kurs.otworz }) : null,
-          wybor({ id: "lekcje", kl: "dt-start", glowny: !kurs || kurs.koniec, kiedy: "Jeżeli już wiesz, o co chodzi, przejdź do tego.", busy: !!DT.busy,
-            ...(l ? { obrazek: stasFace("hi"), t: "Lekcje z przedmiotów", opis: "Trenuj tematy, które już znasz.", pod: dalej, fn: () => dtStart(l) }
-              : { obrazek: stasFace("ok"), t: "Próbny test", opis: "Sprawdź się w próbnym teście.", pod: h("span", { text: "Wszystkie lekcje zrobione" }), fn: () => probnyTest(sid, t.part) }) })),
+          kurs ? wybor({ kl: "dt-zero", glowny: !kurs.koniec, scena: "droga", mina: "oops", kiedy: EN ? ["If you ", h("b", { text: "don't know the topic" }), ", start with this."] : ["Jeżeli ", h("b", { text: "nie znasz tematu" }), ", zacznij od tego."],
+            t: "Lekcje od zera", opis: "Poznaj temat całkowicie od zera i dowiedz się, jak to się robi.", ile: kurs.ile, znak: kurs.wolna, pod: h("span", { text: kurs.pod }), fn: kurs.otworz }) : null,
+          wybor({ kl: "dt-start", glowny: !kurs || kurs.koniec, scena: "biurko", mina: "ok", kiedy: EN ? ["If you ", h("b", { text: "already know" }), " what it's about, go to this."] : ["Jeżeli ", h("b", { text: "już wiesz" }), ", o co chodzi, przejdź do tego."], busy: !!DT.busy,
+            ...(l ? { t: "Lekcje z przedmiotów", opis: "Trenuj tematy, które już znasz.", pod: dalej, fn: () => dtStart(l) }
+              : { t: "Próbny test", opis: "Sprawdź się w próbnym teście.", pod: h("span", { text: "Wszystkie lekcje zrobione" }), fn: () => probnyTest(sid, t.part) }) })),
         linki.length ? h("div", { class: "dt-linki" }, linki) : null, data),
       h("div", { class: "dt-bok" },
         nast.length ? h("section", {}, h("h2", { text: "Następne zaliczenia" }), nast.map((x) => dtWiersz(x.sid, [dtDzien(x.t.date)], () => go({ view: "terms" })))) : null,

@@ -17,21 +17,33 @@ html[data-green="dark"]:not([data-theme]) :is(.dt, .dt-okno, .dt-karta, .ps, .ps
 .dt-meta { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; color: var(--dt-ink); font: 500 15px/1.4 var(--f-body, inherit); text-align: left; cursor: pointer; }
 .dt-meta:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dt-linki { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; } .dt-karta > .dt-data { margin-top: 20px; }
-/* Dwa duże przyciski: „Lekcje od zera” i „Lekcje z przedmiotów”, nad każdym zdanie, kiedy go wybrać. */
-.dt-wybory { display: grid; gap: 20px; }
-.dt-wybor { display: grid; gap: 8px; }
-.dt-wybor > p { margin: 0; font: 600 15px/1.4 var(--f-body, inherit); color: var(--dt-ink); text-wrap: pretty; }
-.btn.dt-wyb { width: 100%; gap: 12px; justify-content: flex-start; align-items: center; padding: 14px; border-radius: 22px; text-align: left; white-space: normal; font-weight: 500; }
-.btn.dt-wyb:not(.primary) { border: 2px solid var(--dt-line); background: var(--dt-card); color: var(--dt-ink); box-shadow: 0 5px 0 var(--dt-line); }
+/* Dwa duże przyciski: „Lekcje od zera” i „Lekcje z przedmiotów”. U góry scenka, w której Staś mówi w dymku, kiedy go wybrać. */
+.dt-karta.dt-teraz { padding: 0; border: 0; border-radius: 0; background: none; }
+.dt-teraz > .dt-przed { margin: 0 0 18px; border-radius: 22px; }
+.dt-wybory { display: grid; gap: 22px; }
+.btn.dt-wyb { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-width: 2px; border-radius: 24px; text-align: left; white-space: normal; font-weight: 500; }
+.btn.dt-wyb:not(.primary) { border-color: var(--dt-line); background: var(--dt-card); color: var(--dt-ink); box-shadow: 0 5px 0 var(--dt-line); }
 .btn.dt-wyb:not(.primary):hover { border-color: var(--dt-acc); }
 .btn.dt-wyb:active:not(:disabled) { transform: translateY(3px); }
-.dt-wob { flex: none; align-self: flex-start; width: 60px; height: 60px; }
-.dt-wob > * { display: block; width: 100%; height: 100%; box-sizing: border-box; } .dt-wob svg { display: block; width: 100%; height: 100%; } .dt-zero .dt-wob svg { transform: scale(1.17); }
-.dt-start .dt-wob > * { border-radius: 50%; overflow: hidden; border: 4px solid var(--dt-acc); } .dt-start.primary .dt-wob > * { border-color: var(--dt-card); }
-.dt-wtx { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.dt-wtx > b { font: 700 clamp(19px, 5.3vw, 22px)/1.2 var(--f-head, inherit); }
+.dt-scena { position: relative; display: flex; align-items: center; height: 102px; padding: 0 0 0 6px; }
+.dt-tlo, .dt-tlo svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+html[data-green="dark"]:not([data-theme]) .dt-tlo .s1 { fill: #17354D; } html[data-green="dark"]:not([data-theme]) .dt-tlo .s2 { fill: #2F6B45; } html[data-green="dark"]:not([data-theme]) .dt-tlo .s3 { fill: #245637; }
+html[data-green="dark"]:not([data-theme]) .dt-tlo .s4 { fill: #40301C; } html[data-green="dark"]:not([data-theme]) .dt-tlo .s5 { fill: #523E24; } html[data-green="dark"]:not([data-theme]) .dt-tlo .s6 { fill: #4A5A4A; }
+html[data-green="dark"]:not([data-theme]) .dt-stas .s7 { stroke: #8CC2F5; } html[data-green="dark"]:not([data-theme]) .dt-stas .s8 { fill: #8CC2F5; }
+.stas-face.dt-stas { position: relative; align-self: flex-end; width: 98px; height: 89px; border-radius: 0; }
+.dt-dymek { position: relative; display: block; max-width: 200px; margin: 0 0 14px 6px; padding: 9px 12px; border-radius: 16px; background: var(--dt-card); color: var(--dt-ink); font: 500 15px/1.35 var(--f-body, inherit); text-wrap: balance; }
+.dt-dymek::before { content: ""; position: absolute; right: calc(100% - 1px); bottom: 13px; width: 11px; height: 18px; background: inherit; clip-path: polygon(100% 0, 100% 100%, 0 64%); }
+.dt-dymek b { font-weight: 700; color: var(--dt-link); }
+.dt-wtx { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 12px 16px 14px; }
+.dt-wtx > b { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: 700 22px/1.2 var(--f-head, inherit); }
+.dt-wtx > b > .dt-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--dt-acc); color: var(--h-acc-ink, #fff); } .dt-wtx > b > .dt-ico svg { width: 20px; height: 20px; }
+.primary > .dt-wtx > b > .dt-ico { background: var(--h-acc-ink, #fff); color: var(--dt-acc); }
 .dt-wtx > span { font: 500 15px/1.4 var(--f-body, inherit); text-wrap: pretty; }
-.dt-wtx > small { font: 700 15px/1.4 var(--f-body, inherit); } .dt-wtx > small .dt-ico { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; } .dt-wtx > small .dt-ico svg { width: 18px; height: 18px; }
+.dt-wtx > small { margin-top: 4px; font: 700 15px/1.4 var(--f-body, inherit); } .dt-wtx > small .dt-ico { width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; } .dt-wtx > small .dt-ico svg { width: 18px; height: 18px; }
+.dt-min { white-space: nowrap; }
+.dt-wtx > .dt-znak { align-self: flex-start; padding: 3px 12px; border-radius: 99px; background: var(--h-lime, #CDF25E); color: var(--h-lime-ink, #10231A); }
+.dt-pasek { height: 8px; margin-top: 6px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, currentColor 28%, transparent); } .dt-pasek i { display: block; height: 100%; min-width: 8px; border-radius: 99px; background: currentColor; }
+@media (min-width: 640px) { .dt-wybory { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } .dt-scena { padding-right: 10px; } }
 .dt-data { display: grid; gap: 6px; margin-top: 8px; font-weight: 600; color: var(--dt-ink); }
 .dt-data .input { min-height: 48px; font-size: 16px; }
 .dt-bok { display: grid; gap: 12px; align-content: start; }
@@ -53,10 +65,10 @@ html[data-green="dark"]:not([data-theme]) :is(.dt, .dt-okno, .dt-karta, .ps, .ps
   .dt { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
   .dt-karta { padding: 32px; }
   .dt-przed { margin: -32px -32px 28px; padding: 18px 32px; }
-  .dt-wybory { gap: 28px; } .dt-wybor { gap: 10px; } .dt-wybor > p { font-size: 17px; }
-  .btn.dt-wyb { gap: 24px; padding: 22px 24px; }
-  .dt-wob { width: 88px; height: 88px; }
-  .dt-wtx > b { font-size: 26px; } .dt-wtx > span { font-size: 17px; }
+  .dt-teraz > .dt-przed { margin: 0 0 24px; padding: 18px 24px; }
+  .dt-wybory { gap: 24px; }
+  .dt-scena { height: 128px; } .stas-face.dt-stas { width: 104px; height: 94px; } .dt-dymek { max-width: 142px; margin-bottom: 22px; }
+  .dt-wtx { gap: 5px; padding: 16px 18px 20px; } .dt-wtx > b { font-size: 21px; }
 }
 
 /* ---------- przedmiot i ekran lekcji (.ps): kolorowy pas z jednym przyciskiem, zakładki, listy z cienką linią ---------- */
