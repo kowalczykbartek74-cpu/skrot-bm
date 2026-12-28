@@ -1,14 +1,15 @@
 /* Kursy „od zera” (28.12.2026): krótkie lekcje na obrazkach, otwierane ze strony przedmiotu (#/kurs/an, #/kurs/k1).
    - Tu jest tylko okno kursu. Silnik i wygląd: kurs/silnik.js i kurs/kurs.css (bez lekcji, budowane skryptem z prywatnego folderu).
    - Lekcje są płatne: leżą w bazie jako materialContent/kurs~<skrót> i baza wydaje je tylko osobom z dostępem.
+   - Pierwsza lekcja każdego kursu jest darmowa po zalogowaniu: osobny dokument kurs~<skrót>~0 (reguła: supabase/skrot-v65-darmowa-lekcja.sql).
    - Kurs działa w ramce sandbox bez dostępu do strony, konta i pamięci przeglądarki. Rozmawiają krótkimi komunikatami:
-     ramka → strona: adres (gdzie jest uczeń), gotowe (id zrobionej lekcji), wyjdz; strona → ramka: idz (przycisk „wstecz”).
+     ramka → strona: adres (gdzie jest uczeń), gotowe (id zrobionej lekcji), wyjdz, zamek (zamknięta lekcja → ekran zakupu); strona → ramka: idz (przycisk „wstecz”).
    - Zrobione lekcje: progress.kurs = { an: ["k1", …] }. Bez punktów i monet (te liczy wyłącznie baza).
    Nowy przedmiot: paczka do bazy (buduj.py --apka) i jeden wiersz w KURSY. */
 (() => {
   "use strict";
   const A = () => window.ZD_APP || {}, P = () => A().pp || {}, h = (...a) => A().h(...a);
-  const WERSJA = "20261228-2"; // podbij przy zmianie kurs/silnik.js albo kurs/kurs.css
+  const WERSJA = "20261228-3"; // podbij przy zmianie kurs/silnik.js albo kurs/kurs.css
   const KURSY = {
     "analiza-matematyczna": { id: "an", t: "Analiza od zera", en: "Calculus from scratch", n: 25,
       ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#E3F0FD"/><path d="M16 62V16M16 62h50" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><path d="M18 58C34 56 48 46 60 20" fill="none" stroke="#1C6FB8" stroke-width="6" stroke-linecap="round"/><path d="M36 56L64 26" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/>' },
@@ -38,6 +39,9 @@
   // „k1-5” → kurs „an” (lekcje analizy mają jednoliterowe skróty), „mk3” → „mk”, „an” → „an”
   const kursZ = (a) => { if (!/^[a-z]+(\d+(-\d+)?)?$/.test(a)) return null; const p = a.replace(/\d.*$/, ""); return p.length === 1 ? "an" : p; };
   const bezEkranu = (a) => a.replace(/-\d+$/, "");
+  const WOLNA = (id) => (id === "an" ? "r1" : id + "1"); // darmowa lekcja (pierwsza na liście kursu, pilnuje tego buduj.py)
+  const pelny = () => !!A().PAID?.(), klucz = (id) => id + (pelny() ? "" : "~0"); // z dostępem cały kurs, bez dostępu paczka z jedną lekcją
+  const zamknieta = (id, a) => !pelny() && a !== id && bezEkranu(a) !== WOLNA(id);
   const nazwa = (k) => (P().EN ? k.en : k.t);
   const zrobione = (id) => { const x = A().S?.progress?.kurs?.[id]; return Array.isArray(x) ? x.filter((v) => typeof v === "string") : []; };
   const ik = (k) => { const s = h("span", { class: "kz-ik", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 80 80">${k.ikona}</svg>`; return s; };
@@ -45,19 +49,19 @@
   // ---------- wejście: jedna karta nad działami przedmiotu ----------
   function karta(sid) {
     const k = opisy(sid); if (!k) return null;
-    const z = Math.min(k.n, zrobione(k.id).length), en = P().EN, zamek = !A().PAID?.();
-    const pod = z ? (en ? `${z} of ${k.n} done` : `Zrobione ${z} z ${k.n}`) : en ? `${k.n} picture lessons, in Polish` : `${k.n} ${P().plural(k.n, "lekcja", "lekcje", "lekcji")} na obrazkach`;
+    const z = Math.min(k.n, zrobione(k.id).length), en = P().EN, wolna = !pelny() && !z;
+    const pod = wolna ? (en ? "First lesson free, in Polish" : "Pierwsza lekcja za darmo") : z ? (en ? `${z} of ${k.n} done` : `Zrobione ${z} z ${k.n}`) : en ? `${k.n} picture lessons, in Polish` : `${k.n} ${P().plural(k.n, "lekcja", "lekcje", "lekcji")} na obrazkach`;
     return h("button", { type: "button", class: "kz-karta", onclick: () => A().go({ view: "kurs", id: k.id }) }, ik(k),
-      h("span", { class: "kz-op" }, h("b", { text: nazwa(k) }), h("small", { text: pod }), zamek ? h("span", { class: "vh", text: en ? ", in full access" : ", w pełnym dostępie" }) : null),
-      h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon(zamek ? "klodka" : "dalej")));
+      h("span", { class: "kz-op" }, h("b", { text: nazwa(k) }), h("small", { text: pod })),
+      h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon("dalej")));
   }
 
   // ---------- treść: silnik ze strony, lekcje z bazy ----------
-  const STAN = {}; // id → "laduje" | "blad" | "brak" | { css, kod, lekcje }
+  const STAN = {}; // klucz(id) → "laduje" | "blad" | "brak" | { css, kod, lekcje }
   let silnik = null;
   const plik = async (n) => { const r = await fetch(`kurs/${n}?v=${WERSJA}`); if (!r.ok) throw new Error(n + " " + r.status); return r.text(); };
   // Dokument w bazie ma limit 300 000 bajtów, więc duży kurs leży w częściach: kurs~an, kurs~an~2, … (ta sama wersja we wszystkich).
-  async function tresc(id) {
+  async function tresc(id) { // „an” = cały kurs, „an~0” = darmowa lekcja
     const czytaj = async (n) => { const s = await A().S.db.doc("materialContent/kurs~" + id + (n > 1 ? "~" + n : "")).get(); return s.exists ? s.data() : null; };
     const d = await czytaj(1);
     if (!d || !(d.czesci > 1)) return d;
@@ -65,20 +69,20 @@
     if (reszta.some((x) => !x || x.wersja !== d.wersja)) throw new Error("części kursu mają różne wersje");
     return { ...d, kod: d.kod + reszta.map((x) => x.kod).join("") };
   }
-  function wczytaj(id) {
-    if (STAN[id] && STAN[id] !== "blad") return;
-    STAN[id] = "laduje";
+  function wczytaj(kl) {
+    if (STAN[kl] && STAN[kl] !== "blad") return;
+    STAN[kl] = "laduje";
     silnik ||= Promise.all([plik("silnik.js"), plik("kurs.css")]);
-    Promise.all([silnik, tresc(id)]).then(([[js, css], d]) => {
-      STAN[id] = d && typeof d.kod === "string" && Array.isArray(d.lekcje) ? { js, css: css + (d.css || ""), kod: d.kod, lekcje: d.lekcje } : "brak";
-    }).catch((e) => { console.warn("[Zdawalni] kurs", id, e); silnik = null; STAN[id] = "blad"; }).then(() => { if (A().S.route.view === "kurs") A().render(); });
+    Promise.all([silnik, tresc(kl)]).then(([[js, css], d]) => {
+      STAN[kl] = d && typeof d.kod === "string" && Array.isArray(d.lekcje) ? { js, css: css + (d.css || ""), kod: d.kod, lekcje: d.lekcje, wolne: Array.isArray(d.wolne) ? d.wolne : null } : "brak";
+    }).catch((e) => { console.warn("[Zdawalni] kurs", kl, e); silnik = null; STAN[kl] = "blad"; }).then(() => { if (A().S.route.view === "kurs") A().render(); });
   }
 
   // ---------- okno kursu nad stroną ----------
-  let okno = null, ramka = null, otwarty = null, gdzie = "";
+  let okno = null, ramka = null, otwarty = null, dane = null, gdzie = "";
   const wSkrypcie = (t) => t.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
   function otworz(id, a) {
-    const d = STAN[id], k = KURSY[sidZ(id)], start = JSON.stringify({ gotowe: zrobione(id), h: a }).replace(/</g, "\\u003c");
+    const d = dane = STAN[klucz(id)], k = KURSY[sidZ(id)], start = JSON.stringify({ gotowe: zrobione(id), h: a, wolne: d.wolne }).replace(/</g, "\\u003c");
     ramka = document.createElement("iframe");
     ramka.title = nazwa(k);
     ramka.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
@@ -92,14 +96,15 @@
   }
   function zamknij() {
     if (!okno) return;
-    okno.remove(); okno = ramka = null; otwarty = null; gdzie = "";
+    okno.remove(); okno = ramka = dane = null; otwarty = null; gdzie = "";
     document.documentElement.classList.remove("kz-otwarte");
   }
   addEventListener("message", (e) => {
     if (!ramka || e.source !== ramka.contentWindow || !e.data || typeof e.data !== "object") return;
     const { kurs: co, v } = e.data, S = A().S, id = otwarty;
     if (co === "wyjdz") return A().go({ view: "subject", id: sidZ(id) });
-    if (co === "gotowe" && STAN[id].lekcje.includes(v) && !zrobione(id).includes(v)) return void A().saveProgress({ kurs: { ...(S.progress.kurs || {}), [id]: [...zrobione(id), v] } });
+    if (co === "zamek") return void window.skrot?.openPaywall?.();
+    if (co === "gotowe" && (dane.wolne || dane.lekcje).includes(v) && !zrobione(id).includes(v)) return void A().saveProgress({ kurs: { ...(S.progress.kurs || {}), [id]: [...zrobione(id), v] } });
     if (co !== "adres" || typeof v !== "string" || kursZ(v) !== id || v === gdzie) return;
     // Nowa lekcja to nowy wpis w historii („wstecz” do niej wraca), kolejny ekran tej samej lekcji tylko zmienia adres.
     const nowa = bezEkranu(v) !== bezEkranu(gdzie); gdzie = v; S.route = { view: "kurs", id: v };
@@ -112,19 +117,25 @@
     if (r.view !== "kurs") return zamknij();
     const a = String(r.id || ""), id = kursZ(a), sid = id && sidZ(id);
     if (!sid || !BM()) { zamknij(); S.route = { view: "materials" }; try { history.replaceState({ view: "materials" }, "", "#/materials"); } catch {} return; }
-    if (okno && otwarty !== id) zamknij();
+    // Otwarte okno zostaje, chyba że to inny kurs, świeżo kupiony dostęp (trzeba dołożyć resztę lekcji) albo adres zamkniętej lekcji.
+    if (okno && (otwarty !== id || (dane.wolne && (pelny() || zamknieta(id, a))))) zamknij();
     if (okno) { if (a !== gdzie) { gdzie = a; ramka.contentWindow.postMessage({ idz: a }, "*"); } return; }
-    if (!A().PAID?.() || !S.db) return;
-    if (typeof STAN[id] === "object") otworz(id, a); else wczytaj(id);
+    if (!S.db || zamknieta(id, a) || (!pelny() && window.skrot?.state !== "in")) return;
+    if (typeof STAN[klucz(id)] === "object") otworz(id, a); else wczytaj(klucz(id));
   }
-  // To, co widać pod oknem: ładowanie, brak dostępu albo błąd.
+  // To, co widać pod oknem: ładowanie, logowanie do darmowej lekcji, brak dostępu albo błąd.
   function widok(o) {
     const S = A().S, id = kursZ(String(S.route.id || "")), sid = sidZ(id), k = KURSY[sid], wroc = o.wroc({ view: "subject", id: sid });
-    if (!A().PAID?.()) { const z = S.ready || S.noDb ? o.zamek(nazwa(k)) : null; return [wroc, z || h("p", { class: "muted", text: "Ładuję kurs…" })]; }
-    const st = STAN[id];
+    const st = STAN[klucz(id)], sk = window.skrot || {}, laduje = h("p", { class: "muted", role: "status", text: "Ładuję kurs…" });
+    if (!pelny()) {
+      if (!(S.ready || S.noDb) || sk.state === "loading") return [wroc, laduje];
+      if (zamknieta(id, String(S.route.id)) || st === "brak" || !["in", "out"].includes(sk.state)) return [wroc, o.zamek(nazwa(k)) || laduje];
+      if (sk.state === "out") return [wroc, h("section", { class: "stack" }, h("h1", { text: nazwa(k) }), h("p", { text: "Pierwsza lekcja jest za darmo. Zaloguj się, żeby ją otworzyć." }),
+        h("div", { class: "row" }, h("button", { type: "button", class: "btn primary", onclick: () => sk.openLogin?.() }, "Zaloguj się"), h("button", { type: "button", class: "btn", onclick: () => sk.openPaywall?.() }, "Zobacz pełny dostęp")))];
+    }
     if (st === "blad" || st === "brak") return [wroc, h("div", { class: "notice err" }, "Nie udało się otworzyć kursu. Sprawdź internet i spróbuj jeszcze raz."),
-      h("div", {}, h("button", { type: "button", class: "btn primary", onclick: () => { delete STAN[id]; A().render(); } }, "Spróbuj jeszcze raz"))];
-    return [wroc, h("p", { class: "muted", role: "status", text: "Ładuję kurs…" })];
+      h("div", {}, h("button", { type: "button", class: "btn primary", onclick: () => { delete STAN[klucz(id)]; A().render(); } }, "Spróbuj jeszcze raz"))];
+    return [wroc, laduje];
   }
 
   const lista = () => (BM() ? Object.values(KURSY) : []); // do wyszukiwarki funkcji w Koncie

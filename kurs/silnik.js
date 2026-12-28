@@ -8,6 +8,7 @@ nie:'<svg viewBox="0 0 24 24" fill="none" stroke="#A3261E" stroke-width="3" stro
 oko:'<svg viewBox="0 0 24 24" fill="none" stroke="#1A7F45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.7 10.7c.6.5.9 1.1.9 1.8h5.6c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/></svg>',
 str:'<svg viewBox="0 0 34 24" fill="none" stroke="#26382E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h27M21 3.5L30 12l-9 8.5"/></svg>',
 dol:'<svg viewBox="0 0 24 30" fill="none" stroke="#26382E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v23M4 18l8 8 8-8"/></svg>',
+zam:'<svg viewBox="0 0 24 24" fill="none" stroke="#5F5540" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></svg>',
 wst:'<svg width="26" viewBox="0 0 24 24" fill="none" stroke="#10231A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg>'};
 // twarde spacje: krótkie słowa i liczby z jednostką nie zostają same na końcu wiersza
 const twarde=e=>{const w=document.createTreeWalker(e,4);for(let n;n=w.nextNode();)if(!n.parentElement.closest('svg'))n.data=n.data.replace(/′′/g,'′\u2060′').replace(/(^|[\s(„])([aiouwzAIOUWZ]) (?=\S)/g,'$1$2\u00a0').replace(/(\d) (?=(m|s|cm|zł|mies|m\/s|%|sztuk|metr\S*)(?![\wąćęłńóśźż]))/g,'$1\u00a0').replace(/ ([·=+−]) (?=\S{1,6}(\s|$|[.,:]))/g,'\u00a0$1\u00a0');return e};
@@ -41,7 +42,8 @@ function pokaz(n,cel=true){
   app.querySelector('.licz').textContent=`${nr+1} z ${L.ekrany.length}`;
   scrollTo(0,0);if(nr===L.ekrany.length-1)zapisz(L.id);if(cel){te.querySelector('h1')?.focus({preventScroll:true});adres(L.id+'-'+(nr+1))}}
 // W aplikacji zdawalni.pl kurs działa w odizolowanej ramce: adres i zrobione lekcje trzyma strona, tu idą tylko krótkie komunikaty.
-const APKA=window.KURS_W_APCE||null,doApki=(co,v)=>parent.postMessage({kurs:co,v},'*');
+// APKA.wolne = lista darmowych lekcji, gdy osoba nie ma pełnego dostępu (paczka kurs~<skrót>~0 ma kod tylko tych lekcji); z dostępem: null
+const APKA=window.KURS_W_APCE||null,WOLNE=APKA?.wolne||null,doApki=(co,v)=>parent.postMessage({kurs:co,v},'*');
 const adres=h=>{if(APKA){APKA.h=h;return doApki('adres',h)}try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}},gotowe=()=>{if(APKA)return APKA.gotowe;try{return JSON.parse(localStorage.getItem('aoz'))||[]}catch(e){return[]}},zapisz=id=>{if(APKA){if(!APKA.gotowe.includes(id)){APKA.gotowe.push(id);doApki('gotowe',id)}return}try{localStorage.setItem('aoz',JSON.stringify([...new Set([...gotowe(),id])]))}catch(e){}};
 gl.addEventListener('click',()=>{const c=main._c;c.nast?c.nast():nr+1<L.ekrany.length?pokaz(nr+1):TRASA.length?dalejZLekcji():pokaz(0)});
 bw.addEventListener('click',()=>nr?pokaz(nr-1):spis());
@@ -56,12 +58,16 @@ if(APKA){
 }else addEventListener('hashchange',zHasha);
 const zdejmij=()=>{porzadki.forEach(f=>f());porzadki=[];app.remove();document.querySelector('.spis')?.remove()};
 const baner=s=>`<div class="baner"><svg viewBox="0 0 ${innerWidth>700?820:400} 230" aria-hidden="true" preserveAspectRatio="xMidYMax slice">${krajobraz(s||auto(innerWidth>700?330:126,136),{metry:s?0:18,start:-400,szer:innerWidth>700?820:400})}</svg></div>`;
+// Ramka w aplikacji poznaje swoją szerokość dopiero po narysowaniu, a telefon można obrócić: wtedy obrazek na górze listy rysuje się jeszcze raz.
+let szer=innerWidth>700;addEventListener('resize',()=>{if(szer===innerWidth>700)return;szer=!szer;const b=document.querySelector('.spis .baner');if(b)b.outerHTML=baner(AKT?kurs()?.baner:undefined)});
 function przedmioty(cel=true){zdejmij();AKT='';TRASA=[];document.title='Od zera';const g=gotowe();
   const e=E(`<main class="spis">${baner()}<div class="srodek"><h1 tabindex="-1">Od zera</h1><p>Każdy przedmiot wytłumaczony na obrazkach i przykładach z życia. Wybierz, od czego zaczynasz.</p><ul class="przedm">${KURSY.map(k=>{const l=k.cz.flatMap(c=>c.l).filter(([id])=>LEKCJE.some(x=>x.id===id)),z=l.filter(([id])=>g.includes(id)).length;return `<li><a href="#${k.id}"><span class="iko"><svg viewBox="0 0 80 80" aria-hidden="true">${k.ikona}</svg></span><span class="op"><b>${k.t}</b><small>${k.o}</small><small class="ile">${z?`Zrobione ${z} z ${l.length}`:odm(l.length,'lekcja','lekcje','lekcji')}</small></span></a></li>`}).join('')}</ul></div></main>`);
   document.body.append(twarde(e));scrollTo(0,0);if(cel){adres('');e.querySelector('h1').focus({preventScroll:true})}}
 const odm=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<10||n%100>20)?b:c);
 function spis(cel=true){zdejmij();const g=gotowe(),K=kurs();document.title=K.t+' od zera';const ids=TRASA.flatMap(c=>c.l.map(q=>q[0])),tu=ids.find(i=>LEKCJE.some(l=>l.id===i)&&!g.includes(i));let k=0;
-  const e=E(`<main class="spis">${baner(K.baner)}<div class="srodek">${APKA||KURSY.length>1?`<a class="wstecz" href="#${APKA?'wyjdz':''}">${IK.wst}<span>${APKA?'Wróć do przedmiotu':'Wszystkie przedmioty'}</span></a>`:''}<h1 tabindex="-1">${K.t} od zera</h1><p>${K.opis||'Matematyka z życia, na obrazkach. Jedna lekcja to jeden typ zadania i około 10 minut.'}</p>${TRASA.map(c=>`<h2>${c.cz}</h2><ol class="trasa">${c.l.map(([id,t,o],i)=>{const x=LEKCJE.find(l=>l.id===id),z=g.includes(id),nu=c.lit?'ABC'[i]:++k;return `<li class="${x?'':'plan'}">${x?`<a href="#${id}">`:'<div>'}<span class="znak">${id===tu?`<svg viewBox="0 0 120 76" aria-hidden="true">${auto(0,2)}</svg>`:z?IK.ok.replace('#1A7F45','#fff'):`<b>${nu}</b>`}</span><span class="op"><b>${t}</b><small>${x?(z?'Zrobione. ':'')+o:'W przygotowaniu'}</small></span>${x?'</a>':'</div>'}</li>`}).join('')}</ol>`).join('')}</div></main>`);
+  const po=WOLNE&&!tu,kup=WOLNE?`<div class="kup"><p>${po?'Pierwsza lekcja za Tobą.':'Pierwsza lekcja jest za darmo.'} Kolejne są w pełnym dostępie.</p><button type="button" class="gl">Zobacz pełny dostęp</button></div>`:'';
+  const e=E(`<main class="spis">${baner(K.baner)}<div class="srodek">${APKA||KURSY.length>1?`<a class="wstecz" href="#${APKA?'wyjdz':''}">${IK.wst}<span>${APKA?'Wróć do przedmiotu':'Wszystkie przedmioty'}</span></a>`:''}<h1 tabindex="-1">${K.t} od zera</h1><p>${K.opis||'Matematyka z życia, na obrazkach. Jedna lekcja to jeden typ zadania i około 10 minut.'}</p>${po?kup:''}${TRASA.map(c=>`<h2>${c.cz}</h2><ol class="trasa">${c.l.map(([id,t,o],i)=>{const x=LEKCJE.find(l=>l.id===id),z=g.includes(id),nu=c.lit?'ABC'[i]:++k;return `<li class="${x?'':'plan'}">${x?`<a href="#${id}">`:WOLNE?'<button type="button">':'<div>'}<span class="znak">${id===tu?`<svg viewBox="0 0 120 76" aria-hidden="true">${auto(0,2)}</svg>`:z?IK.ok.replace('#1A7F45','#fff'):x||!WOLNE?`<b>${nu}</b>`:IK.zam}</span><span class="op"><b>${t}</b><small>${x?(z?'Zrobione. ':WOLNE?'Za darmo. ':'')+o:WOLNE?o+'<span class="sr">. W pełnym dostępie</span>':'W przygotowaniu'}</small></span>${x?'</a>':WOLNE?'</button>':'</div>'}</li>`}).join('')}</ol>`).join('')}${po?'':kup}</div></main>`);
+  e.querySelectorAll('.trasa button,.kup button').forEach(b=>b.addEventListener('click',()=>doApki('zamek')));
   document.body.append(twarde(e));scrollTo(0,0);if(cel){adres(K.id);e.querySelector('h1').focus({preventScroll:true})}}
 
 /* ── Zadania ── */
@@ -91,7 +97,7 @@ function zadWpisz({h,p,en,plz,zad,przed,dobra,bledy,pomoc,rozw,koniec}){return o
     ile++;wiad=c.dopisz('<div>'+uwaga((bledy[v]||pomoc),'nie')+(ile>1?'<button type="button" class="link">Pokaż rozwiązanie</button>':'')+'</div>');
     wiad.querySelector('.link')?.addEventListener('click',()=>{wiad.remove();c.zrobione=true;i.value=pl(dobra);i.readOnly=true;wiad=c.dopisz(uwaga(rozw));c.guzik('Dalej');c.nast=null});i.select()};
   c.nast=spr;f.addEventListener('submit',e=>{e.preventDefault();spr()})},{typ:'wpisz',dobra,bledy:Object.keys(bledy)})}
-const koniecTekst=()=>TRASA.length?(nast()?'Następna lekcja: '+nast().tytul:'Wróć do listy lekcji'):'Przejdź lekcję jeszcze raz';
+const koniecTekst=()=>TRASA.length?(nast()?'Następna lekcja: '+nast().tytul:WOLNE?'Zobacz kolejne lekcje':'Wróć do listy lekcji'):'Przejdź lekcję jeszcze raz';
 /* ── Klocki dla kolejnych lekcji ── */
 const ul=(a,b)=>`<span class="ulm"><span>${a}</span><span>${b}</span></span>`;
 const strz=h=>m(h);

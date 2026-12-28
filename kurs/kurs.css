@@ -143,3 +143,5 @@ svg.int.int.int{display:inline-block;height:1.55em;width:.63em;vertical-align:-.
 /* cztery grupy na wąskim telefonie; potęgi poza wzorem nie rozpychają wiersza */
 .kosze[style*="--n:4"]{column-gap:6px}.kosze[style*="--n:4"] .kafel{font-size:16px;padding:8px 2px}.kosze[style*="--n:4"] .wkoszu li{font-size:15.5px;overflow-wrap:anywhere}
 sup{font-size:.68em;line-height:0;vertical-align:.5em}
+/* lista bez pełnego dostępu: zamknięte lekcje są przyciskami do ekranu zakupu */
+.trasa button{width:100%;border:0;background:none;text-align:left;cursor:pointer}.trasa button:hover{background:#F6EEDD80}.kup{margin:22px 0 6px;padding:16px 18px 22px;border:2px solid var(--linia);border-radius:22px;background:#fff}.kup p{margin:0 0 14px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

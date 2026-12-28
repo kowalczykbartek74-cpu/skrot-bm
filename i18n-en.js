@@ -86,6 +86,8 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 ", w pełnym dostępie": ", in full access",
 "Lekcje z tego przedmiotu są w przygotowaniu.": "Lessons for this subject are being prepared.",
 "Ładuję kurs…": "Loading the course…",
+"Pierwsza lekcja jest za darmo. Zaloguj się, żeby ją otworzyć.": "The first lesson is free. Log in to open it.",
+"Zobacz pełny dostęp": "See full access",
 "Nie udało się otworzyć kursu. Sprawdź internet i spróbuj jeszcze raz.": "The course could not be opened. Check your internet and try again.",
 "Analiza od zera": "Calculus from scratch",
 "Makroekonomia od zera": "Macroeconomics from scratch",

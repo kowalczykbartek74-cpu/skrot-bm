@@ -7,14 +7,15 @@ const vm = require("node:vm");
 const R = path.join(__dirname, "..");
 const czytaj = (p) => fs.readFileSync(path.join(R, p), "utf8");
 
-function wczytaj({ rocznik = "wefiz-bm-1-st-2026", platne = true, progress = {}, route = { view: "home" } } = {}) {
+function wczytaj({ rocznik = "wefiz-bm-1-st-2026", platne = true, progress = {}, route = { view: "home" }, stan = "in", db = null } = {}) {
   const historia = [];
   const okno = {
     SKROT_ROCZNIK: { id: rocznik },
+    skrot: { state: stan },
     ZD_APP: {
       h: (t, a, ...k) => ({ t, a: a || {}, k: k.flat(9).filter(Boolean), innerHTML: "" }),
       PAID: () => platne, go: (r) => historia.push(r), render() {},
-      S: { route, progress, ready: true, db: null },
+      S: { route, progress, ready: true, db },
       pp: { EN: false, icon: () => null, plural: (n, a, b, c) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c) },
     },
   };
@@ -34,9 +35,30 @@ test("kurs: karta tylko przy przedmiocie z kursem i tylko na kierunku BM", () =>
   assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.karta("analiza-matematyczna"), null);
   assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.lista().length, 0);
 });
-test("kurs: karta pokazuje postęp, a bez dostępu zamek", () => {
+test("kurs: karta pokazuje postęp, a bez dostępu darmową lekcję", () => {
   assert.match(tekst(wczytaj({ progress: { kurs: { an: ["k1", "k2"] } } }).K.karta("analiza-matematyczna")), /Zrobione 2 z \d+/);
-  assert.match(tekst(wczytaj({ platne: false }).K.karta("analiza-matematyczna")), /w pełnym dostępie/);
+  assert.match(tekst(wczytaj({ platne: false }).K.karta("analiza-matematyczna")), /Pierwsza lekcja za darmo/);
+  assert.match(tekst(wczytaj({ platne: false, progress: { kurs: { an: ["r1"] } } }).K.karta("analiza-matematyczna")), /Zrobione 1 z \d+/);
+});
+test("kurs: bez dostępu strona prosi bazę tylko o darmową paczkę, a przy zamkniętej lekcji o nic", async () => {
+  const pytania = async (o) => {
+    const p = [], db = { doc: (n) => ({ get: async () => (p.push(n), { exists: false }) }) };
+    wczytaj({ ...o, db }).K.trasa(); await new Promise((r) => setTimeout(r, 5)); return p;
+  };
+  const adres = (id) => ({ route: { view: "kurs", id } });
+  for (const a of ["an", "r1", "r1-3"]) assert.deepEqual(await pytania({ platne: false, ...adres(a) }), ["materialContent/kurs~an~0"], a);
+  for (const a of ["mk", "mk1-2"]) assert.deepEqual(await pytania({ platne: false, ...adres(a) }), ["materialContent/kurs~mk~0"], a);
+  for (const a of ["k1", "r2", "mk10", "mk2-1"]) assert.deepEqual(await pytania({ platne: false, ...adres(a) }), [], a);
+  assert.deepEqual(await pytania({ platne: false, stan: "out", ...adres("r1") }), []);
+  assert.deepEqual(await pytania({ ...adres("k5") }), ["materialContent/kurs~an"]);
+});
+test("kurs: niezalogowana osoba widzi zaproszenie do darmowej lekcji, a przy zamkniętej ekran dostępu", () => {
+  const o = { wroc: () => null, zamek: (t) => ({ a: { text: "ZAMEK " + t } }) };
+  const widok = (x) => wczytaj({ platne: false, ...x }).K.widok(o).map(tekst).join(" ");
+  assert.match(widok({ stan: "out", route: { view: "kurs", id: "an" } }), /Pierwsza lekcja jest za darmo/);
+  assert.match(widok({ stan: "out", route: { view: "kurs", id: "k3" } }), /ZAMEK/);
+  assert.match(widok({ stan: "in", route: { view: "kurs", id: "k3" } }), /ZAMEK/);
+  assert.match(widok({ stan: "in", route: { view: "kurs", id: "r1" } }), /Ładuję/);
 });
 test("kurs: nieznany adres prowadzi do Przedmiotów", () => {
   const { K, app } = wczytaj({ route: { view: "kurs", id: "xyz9" } });
