@@ -858,7 +858,7 @@
     const prz = P(), curU = next ? sp.units.findIndex((u) => u.rows.some((r) => r.l.id === next.id)) : -1;
     if (!sp.n) return [h("p", { class: "ps-pusto", text: "Lekcje z tego przedmiotu są w przygotowaniu." }), materialy(s)];
     const otwarte = OPEN[s.id] ||= new Set([curU >= 0 ? curU : Math.max(0, sp.units.findIndex((u) => u.rows.some((r) => !prz.lessonDone(r.l))))]);
-    return h("div", { class: "ps-kurs" }, sp.units.map((u, di) => {
+    return h("div", { class: "ps-kurs" }, window.ZD_KURS?.karta(s.id), sp.units.map((u, di) => {
       const n = u.rows.length, done = u.rows.filter((r) => prz.lessonDone(r.l)).length;
       return h("details", { class: "ps-dz", open: otwarte.has(di) ? true : null, ontoggle: (e) => { if (e.currentTarget.open) otwarte.add(di); else otwarte.delete(di); } },
         h("summary", {}, h("b", { text: dzial(u) }), h("span", { class: "ps-ile num", text: done === n ? "zrobione" : done ? (prz.EN ? `${done} of ${n}` : `${done} z ${n}`) : ileLekcji(n) }), ico("chev", "ps-chev")),

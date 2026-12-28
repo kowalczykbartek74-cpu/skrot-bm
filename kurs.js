@@ -1,0 +1,108 @@
+/* Kursy „od zera” (28.12.2026): krótkie lekcje na obrazkach, otwierane ze strony przedmiotu (#/kurs/an, #/kurs/k1).
+   - Tu jest tylko okno kursu. Silnik i wygląd: kurs/silnik.js i kurs/kurs.css (bez lekcji, budowane skryptem z prywatnego folderu).
+   - Lekcje są płatne: leżą w bazie jako materialContent/kurs~<skrót> i baza wydaje je tylko osobom z dostępem.
+   - Kurs działa w ramce sandbox bez dostępu do strony, konta i pamięci przeglądarki. Rozmawiają krótkimi komunikatami:
+     ramka → strona: adres (gdzie jest uczeń), gotowe (id zrobionej lekcji), wyjdz; strona → ramka: idz (przycisk „wstecz”).
+   - Zrobione lekcje: progress.kurs = { an: ["k1", …] }. Bez punktów i monet (te liczy wyłącznie baza).
+   Nowy przedmiot: paczka do bazy (buduj.py --apka) i jeden wiersz w KURSY. */
+(() => {
+  "use strict";
+  const A = () => window.ZD_APP || {}, P = () => A().pp || {}, h = (...a) => A().h(...a);
+  const WERSJA = "20261228-2"; // podbij przy zmianie kurs/silnik.js albo kurs/kurs.css
+  const KURSY = {
+    "analiza-matematyczna": { id: "an", t: "Analiza od zera", en: "Calculus from scratch", n: 25,
+      ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#E3F0FD"/><path d="M16 62V16M16 62h50" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><path d="M18 58C34 56 48 46 60 20" fill="none" stroke="#1C6FB8" stroke-width="6" stroke-linecap="round"/><path d="M36 56L64 26" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/>' },
+    makroekonomia: { id: "mk", t: "Makroekonomia od zera", en: "Macroeconomics from scratch", n: 10,
+      ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#CFE9FA"/><path d="M12 54c10-6 46-6 56 0v8a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z" fill="#6BB2DE"/><path d="M18 54c4-14 40-14 44 0z" fill="#F3D9A0"/><path d="M42 44c1-10 0-16-3-22" fill="none" stroke="#8A5A2B" stroke-width="4" stroke-linecap="round"/><path d="M39 22c-8-6-15-3-17 3 7-2 12-1 17-3zM39 22c8-6 15-3 17 3-7-2-12-1-17-3z" fill="#1A7F45"/>' },
+  };
+  // Treść kursów ma tylko pierwszy rok BM (inne kierunki mają przedmioty o tych samych nazwach, ale bez kursu).
+  const BM = () => !window.SKROT_ROCZNIK || window.SKROT_ROCZNIK.id === "wefiz-bm-1-st-2026";
+  const opisy = (sid) => (BM() ? KURSY[sid] : null) || null;
+  const sidZ = (id) => Object.keys(KURSY).find((s) => KURSY[s].id === id) || null;
+  // „k1-5” → kurs „an” (lekcje analizy mają jednoliterowe skróty), „mk3” → „mk”, „an” → „an”
+  const kursZ = (a) => { if (!/^[a-z]+(\d+(-\d+)?)?$/.test(a)) return null; const p = a.replace(/\d.*$/, ""); return p.length === 1 ? "an" : p; };
+  const bezEkranu = (a) => a.replace(/-\d+$/, "");
+  const nazwa = (k) => (P().EN ? k.en : k.t);
+  const zrobione = (id) => { const x = A().S?.progress?.kurs?.[id]; return Array.isArray(x) ? x.filter((v) => typeof v === "string") : []; };
+  const ik = (k) => { const s = h("span", { class: "kz-ik", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 80 80">${k.ikona}</svg>`; return s; };
+
+  // ---------- wejście: jedna karta nad działami przedmiotu ----------
+  function karta(sid) {
+    const k = opisy(sid); if (!k) return null;
+    const z = Math.min(k.n, zrobione(k.id).length), en = P().EN, zamek = !A().PAID?.();
+    const pod = z ? (en ? `${z} of ${k.n} done` : `Zrobione ${z} z ${k.n}`) : en ? `${k.n} picture lessons, in Polish` : `${k.n} ${P().plural(k.n, "lekcja", "lekcje", "lekcji")} na obrazkach`;
+    return h("button", { type: "button", class: "kz-karta", onclick: () => A().go({ view: "kurs", id: k.id }) }, ik(k),
+      h("span", { class: "kz-op" }, h("b", { text: nazwa(k) }), h("small", { text: pod }), zamek ? h("span", { class: "vh", text: en ? ", in full access" : ", w pełnym dostępie" }) : null),
+      h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon(zamek ? "klodka" : "dalej")));
+  }
+
+  // ---------- treść: silnik ze strony, lekcje z bazy ----------
+  const STAN = {}; // id → "laduje" | "blad" | "brak" | { css, kod, lekcje }
+  let silnik = null;
+  const plik = async (n) => { const r = await fetch(`kurs/${n}?v=${WERSJA}`); if (!r.ok) throw new Error(n + " " + r.status); return r.text(); };
+  function wczytaj(id) {
+    if (STAN[id] && STAN[id] !== "blad") return;
+    STAN[id] = "laduje";
+    silnik ||= Promise.all([plik("silnik.js"), plik("kurs.css")]);
+    Promise.all([silnik, A().S.db.doc("materialContent/kurs~" + id).get()]).then(([[js, css], snap]) => {
+      const d = snap.exists ? snap.data() : null;
+      STAN[id] = d && typeof d.kod === "string" && Array.isArray(d.lekcje) ? { js, css: css + (d.css || ""), kod: d.kod, lekcje: d.lekcje } : "brak";
+    }).catch((e) => { console.warn("[Zdawalni] kurs", id, e); silnik = null; STAN[id] = "blad"; }).then(() => { if (A().S.route.view === "kurs") A().render(); });
+  }
+
+  // ---------- okno kursu nad stroną ----------
+  let okno = null, ramka = null, otwarty = null, gdzie = "";
+  const wSkrypcie = (t) => t.replace(/<\/(script)/gi, "<\\/$1").replace(/<!--/g, "<\\!--");
+  function otworz(id, a) {
+    const d = STAN[id], k = KURSY[sidZ(id)], start = JSON.stringify({ gotowe: zrobione(id), h: a }).replace(/</g, "\\u003c");
+    ramka = document.createElement("iframe");
+    ramka.title = nazwa(k);
+    ramka.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    ramka.srcdoc = `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Od zera</title><style>${d.css.replace(/<\/style/gi, "")}</style></head><body><script>window.KURS_W_APCE=${start};\n${wSkrypcie(d.js)}\n${wSkrypcie(d.kod)}\nzHasha();</` + "script></body></html>";
+    ramka.addEventListener("load", () => ramka?.focus(), { once: true });
+    okno = document.createElement("div");
+    okno.className = "kz-okno"; okno.append(ramka);
+    document.body.append(okno);
+    document.documentElement.classList.add("kz-otwarte");
+    otwarty = id; gdzie = a;
+  }
+  function zamknij() {
+    if (!okno) return;
+    okno.remove(); okno = ramka = null; otwarty = null; gdzie = "";
+    document.documentElement.classList.remove("kz-otwarte");
+  }
+  addEventListener("message", (e) => {
+    if (!ramka || e.source !== ramka.contentWindow || !e.data || typeof e.data !== "object") return;
+    const { kurs: co, v } = e.data, S = A().S, id = otwarty;
+    if (co === "wyjdz") return A().go({ view: "subject", id: sidZ(id) });
+    if (co === "gotowe" && STAN[id].lekcje.includes(v) && !zrobione(id).includes(v)) return void A().saveProgress({ kurs: { ...(S.progress.kurs || {}), [id]: [...zrobione(id), v] } });
+    if (co !== "adres" || typeof v !== "string" || kursZ(v) !== id || v === gdzie) return;
+    // Nowa lekcja to nowy wpis w historii („wstecz” do niej wraca), kolejny ekran tej samej lekcji tylko zmienia adres.
+    const nowa = bezEkranu(v) !== bezEkranu(gdzie); gdzie = v; S.route = { view: "kurs", id: v };
+    try { history[nowa ? "pushState" : "replaceState"]({ view: "kurs", id: v }, "", "#/kurs/" + v); } catch {}
+  });
+
+  // Woła index.html na początku każdego render(): otwiera, przestawia albo zamyka okno. Zły adres prowadzi do Przedmiotów.
+  function trasa() {
+    const S = A().S, r = S?.route; if (!r) return;
+    if (r.view !== "kurs") return zamknij();
+    const a = String(r.id || ""), id = kursZ(a), sid = id && sidZ(id);
+    if (!sid || !BM()) { zamknij(); S.route = { view: "materials" }; try { history.replaceState({ view: "materials" }, "", "#/materials"); } catch {} return; }
+    if (okno && otwarty !== id) zamknij();
+    if (okno) { if (a !== gdzie) { gdzie = a; ramka.contentWindow.postMessage({ idz: a }, "*"); } return; }
+    if (!A().PAID?.() || !S.db) return;
+    if (typeof STAN[id] === "object") otworz(id, a); else wczytaj(id);
+  }
+  // To, co widać pod oknem: ładowanie, brak dostępu albo błąd.
+  function widok(o) {
+    const S = A().S, id = kursZ(String(S.route.id || "")), sid = sidZ(id), k = KURSY[sid], wroc = o.wroc({ view: "subject", id: sid });
+    if (!A().PAID?.()) { const z = S.ready || S.noDb ? o.zamek(nazwa(k)) : null; return [wroc, z || h("p", { class: "muted", text: "Ładuję kurs…" })]; }
+    const st = STAN[id];
+    if (st === "blad" || st === "brak") return [wroc, h("div", { class: "notice err" }, "Nie udało się otworzyć kursu. Sprawdź internet i spróbuj jeszcze raz."),
+      h("div", {}, h("button", { type: "button", class: "btn primary", onclick: () => { delete STAN[id]; A().render(); } }, "Spróbuj jeszcze raz"))];
+    return [wroc, h("p", { class: "muted", role: "status", text: "Ładuję kurs…" })];
+  }
+
+  const lista = () => (BM() ? Object.values(KURSY) : []); // do wyszukiwarki funkcji w Koncie
+  window.ZD_KURS = { karta, trasa, widok, lista, kursZ };
+})();
