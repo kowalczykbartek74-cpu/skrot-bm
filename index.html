@@ -21216,6 +21216,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     if (!s && !isMine(one)) return [back, h("p", { class: "muted", text: "Ładuję…" })];
     // Ściągawka z jednego materiału działa tam, gdzie da się go przeczytać (także darmowa próbka).
     if (one ? !readable(one) : !PAID()) return [back, paywallCard(null)];
+    const a4 = one ? null : window.ZD_SCIAGA?.stan(sid); // przedmiot z wgraną ściągą A4 (sciaga-a4.js) ma ją także tutaj
+    if (a4 === "loading") return [back, h("p", { class: "muted", text: "Ładuję ściągę…" })];
+    if (a4) return [back, h("div", { class: "ps-1" }, window.ZD_SCIAGA.widok(s))];
     const mats = one ? [one] : studyMats(sid);
     if (!S.route.ch) { S.route.ch = "loading"; loadContents(mats).then((pairs) => { S.route.ch = pairs; render(); }); }
     if (S.route.ch === "loading") return [back, h("p", { class: "muted", text: "Składam ściągawkę…" })];
@@ -21954,7 +21957,7 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
 <script src="nagrody.js?v=20261224-et5"></script>
 <script src="ikony-ux.js?v=20261201-ikony4"></script>
 <script src="teoria.js?v=20261209-ramka2"></script>
-<script src="sciaga-a4.js?v=20261229-sciaga"></script>
+<script src="sciaga-a4.js?v=20261229-sciaga2"></script>
 <script src="przedmiot-prosto.js?v=20261229-sciaga"></script>
 <script src="kurs.js?v=20261228-10"></script>
 
