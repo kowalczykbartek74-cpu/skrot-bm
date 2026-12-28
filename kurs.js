@@ -123,4 +123,6 @@
 
   const lista = () => (BM() ? Object.values(KURSY) : []); // do wyszukiwarki funkcji w Koncie
   window.ZD_KURS = { karta, trasa, widok, lista, kursZ, tresc };
+  // Przy wolnym internecie strona rysuje się, zanim ten plik dojdzie: bez tego nie byłoby karty ani okna aż do następnego kliknięcia.
+  try { if (["subject", "kurs"].includes(A()?.S?.route?.view)) A().render(); } catch {}
 })();
