@@ -22,7 +22,6 @@
 }
 @keyframes rv-grow { from { transform: scaleY(0); } }
 html.calm .rv-col i { animation: none; }
-.pm-av { display: none; }
 
 /* ---------- Powtórki w zielonych motywach: ciemna karta „na dziś” jak panel Stasia na Dziś (#133B2A), limonkowa liczba i przycisk ---------- */
 /* nic na dziś: zwykła biała karta, jedno zdanie */
@@ -34,17 +33,6 @@ html:not([data-theme]) .rv-week .rv-bar.rv-today .rv-col i { background: var(--h
 html:not([data-theme]) .rv-week .rv-bar b { color: var(--h-ink); }
 /* gry: jeden rząd czterech małych kafli zamiast dwóch rzędów dużych */
 /* mapa: kółko z inicjałami przedmiotu (pastel), nazwa bez ucinania, licznik po prawej, kwadraty pod spodem */
-html:not([data-theme]) .rv-map .pm-name .dot { display: none; }
-html:not([data-theme]) .rv-map .pm-av { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--pc); color: #10231A; font: 800 var(--fs-xs)/1 var(--f-head); box-shadow: inset 0 -3px 0 rgba(16, 35, 26, .14); }
-html:not([data-theme]) .rv-map .pm-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 0; border-top: 2px solid var(--h-line); }
-html:not([data-theme]) .rv-map .pm-row:first-child { border-top: 0; }
-html:not([data-theme]) .rv-map .pm-name { gap: 10px; font-family: var(--f-head); font-size: var(--fs-m); color: var(--h-ink); }
-html:not([data-theme]) .rv-map .pm-name span { white-space: normal; overflow: visible; }
-html:not([data-theme]) .rv-map .pm-count { color: var(--h-muted); font-weight: 600; }
-html:not([data-theme]) .rv-map :is(.pm-row > .pm-grid, .pm-extra) { grid-column: 1 / -1; }
-html:not([data-theme]) .rv-map .pm-row > .pm-grid { padding-left: 44px; }
-html:not([data-theme]) .rv-map .pm-extra { padding-left: 44px; display: flex; align-items: center; gap: 10px; }
-html:not([data-theme]) .rv-map .pm-legend { color: var(--h-ink); } /* odstępy jak dotąd: legenda w jednym rzędzie od 375 px */
 
 /* ---------- Terminy (zielone motywy): płaskie wiersze z ramką 2 px, ikona rodzaju zamiast pustego miejsca, liczniki o jasnym znaczeniu ---------- */
 html:not([data-theme]) { --x-amber: #7A3E00; --x-red-ink: #FFFFFF; }

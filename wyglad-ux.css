@@ -91,10 +91,6 @@ html[data-green="dark"]:not([data-theme]) .help-btn.ux4-help { color: var(--h-in
 #main :is(.ag-head, .seg button), html:not([data-theme]) #main :is(.ag-head, .seg button) { min-height: 44px; }
 #main[data-view="calendar"] .stack .btn.small.primary { min-height: 44px; }
 /* Mapa postępów: kwadrat 28 px co 44 px (pola trafienia sąsiadów się nie nakładają). */
-#main .pm-grid { gap: 16px; padding: 8px 8px 8px 8px; }
-#main .pm-grid .pm-sq:not(.extra) { width: 28px; height: 28px; z-index: 1; }
-#main .pm-grid .pm-sq.extra { z-index: 1; }
-#main .pm-extra { gap: 16px 20px; }
 
 /* ---------- W2. Toast: czytelny, szeroki do 420 px, nad dolną nawigacją, z pauzą i zamknięciem dotknięciem ---------- */
 .toast.ux4-toast { left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 420px); box-sizing: border-box;
@@ -113,8 +109,8 @@ html.calm .toast.ux4-toast, html.calm .help-btn.ux4-help { animation: none !impo
 .sitefoot > span, .sitefoot :is(a, button) { display: inline-flex; align-items: center; min-height: 44px; }
 /* Dalsze małe cele na ekranach pętli (pomiar rundy 1 W2): strzałki mini-kalendarza Terminów, nazwy w mapie postępów, filtry Słowniczka,
    samodzielne przyciski-linki („Wszystkie gry →”, „Ściągawka do druku”) i rozwijane sekcje materiału. */
-:is(.mc-nav, .pm-name, #main button.link) { position: relative; }
-:is(.mc-nav, .pm-name)::after { content: ""; position: absolute; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
+:is(.mc-nav, #main button.link) { position: relative; }
+.mc-nav::after { content: ""; position: absolute; left: min(0px, calc((100% - 44px) / 2)); right: min(0px, calc((100% - 44px) / 2)); top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
 #main button.link::after { content: ""; position: absolute; left: 0; right: 0; top: min(0px, calc((100% - 44px) / 2)); bottom: min(0px, calc((100% - 44px) / 2)); }
 #main p button.link::after, #main .notice button.link::after { content: none; } /* link w zdaniu zostaje zwykłym linkiem w tekście */
 #main .fchip, html:not([data-theme]) #main .fchip { min-height: 44px; }
@@ -364,7 +360,7 @@ html:not([data-theme]) :is(.eyebrow, .sk-kick, .lp-kick, .st-krok, .st-nd, .sr-s
 html:not([data-theme]) :is(.eyebrow, .sr-sec h3, .why .lbl) { color: var(--accent-text); }
 html:not([data-theme]) :is(.typechip, .est-badge, .cls .dz-badge, .zal-when b, .syl-facts small, .datebox small) { text-transform: none; letter-spacing: 0; }
 html:not([data-theme]) .typechip { font-family: var(--f-head); font-weight: 700; white-space: nowrap; }
-html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .pm-name > span, .list .item .t, .rk-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
+html:not([data-theme]) :is(.brand b, #login .lg-brand, .st-nt > b, .nw-linia-t, .pz-t b, .przyp-ex b, p.big, .list .item .t, .rk-name, .shop-title > b, .shop-mission > b, .sk-row-big .t > b, .tab, .step, .seg button, .back, .fold-sum, .rk-sname, .rk-period, .gry-rek-l > b, .hd-k, #login .lg-pokaz-cta button) { font-family: var(--f-head); }
 html:not([data-theme]) :is(.st-count, .sk-bignum, .jz-min, .pz-days, .lp-stat, .pts-head) :is(b, .num), html:not([data-theme]) :is(.rk-pkt, .rk-pos) { font-family: var(--f-head); }
 
 :where(html:not([data-theme])) small { font-size: var(--fs-s); }
@@ -373,7 +369,7 @@ html:not([data-theme]) :is(.st-count, .sk-bignum, .jz-min, .pz-days, .lp-stat, .
 /* Przełącznik, który łamie się na dwa wiersze (semestry, rodzaj wpisu), ma zaokrąglony prostokąt zamiast „bąbla”; w jednym wierszu dalej jest pastylką. */
 html:not([data-theme]) .seg { border-radius: 24px; }
 /* Zwinięta karta (<details>) bez pustego miejsca pod nagłówkiem. */
-html:not([data-theme]) details:is(.panel, .pmap-fold):not([open]) { row-gap: 0; }
+html:not([data-theme]) details.panel:not([open]) { row-gap: 0; }
 /* Pole szukania: jedna ramka (wewnętrzne pole dostawało drugą ramkę i drugi pierścień fokusu). */
 html:not([data-theme]) .searchbox { border: 2px solid var(--h-field, var(--line)); }
 html:not([data-theme]) .searchbox:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }

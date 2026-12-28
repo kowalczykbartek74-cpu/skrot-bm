@@ -57,10 +57,10 @@ const cz3 = async () => {
   const d = Math.floor((Date.now() - new Date(2026, 0, 1).getTime()) / 864e5);
   const p = await open({ hash: "/review" }), m = await t(p);
   ok("bez fiszek: „Na razie pusto” i jeden przycisk „Zacznij lekcję”", /Na razie pusto Fiszki pojawią się tu po pierwszej lekcji\./.test(m) && (await p.locator("#main .btn.primary").allTextContents()).join() === "Zacznij lekcję", m);
-  ok("gry jedną linijką, „5 minut” jedną linijką, mapa zwinięta", (await p.locator(".ps-lista .ps-w b").allTextContents()).join("|") === "Powtórz w grze|5 minut" && !(await p.locator(".pm").count()), m);
+  ok("gry, „5 minut” i mapa tematów: po jednej linijce", (await p.locator(".ps-lista .ps-w b").allTextContents()).join("|") === "Powtórz w grze|5 minut" && (await p.locator(".ps-zwiniete .ps-w", { hasText: "Mapa tematów" }).count()) === 1, m);
   await p.locator(".ps-w", { hasText: "5 minut" }).click(); await p.waitForTimeout(400); ok("„5 minut”: trzy tryby", (await p.locator("#layer .ps-w b").allTextContents()).join("|") === "Po zajęciach|W drodze|Przed snem");
   await p.locator("#layer .ps-w").nth(1).click(); await p.waitForTimeout(900); ok("… W drodze otwiera się i wraca do Powtórek", (await p.evaluate(() => location.hash)) === "#/jazda" && /← ?Powtórki/.test(await t(p)));
-  await idz(p, "/review", 800); await p.locator("#rv-mapa > summary").click(); await p.waitForTimeout(400); ok("mapa tematów rysuje się po rozwinięciu", await p.locator("#rv-mapa .pm").count() === 1);
+  await idz(p, "/review", 800); await p.locator(".ps-w", { hasText: "Mapa tematów" }).click(); await p.waitForTimeout(400); ok("mapa tematów otwiera się na osobnym ekranie", (await p.evaluate(() => location.hash)) === "#/mapa" && await p.locator(".mt-w").count() > 0); await idz(p, "/review", 800);
   await p.locator(".ps-w", { hasText: "Powtórz w grze" }).click(); await p.waitForTimeout(900); ok("gry: Fruń, Pary, Przejdź, Drabina i Staś w jednym miejscu", await (async (m) => ["Fruń", "Pary", "Przejdź", "Drabina", "Stażysta Staś"].every((x) => m.includes(x)))(await t(p)));
   ok("Powtórki bez błędów", !p.errors.length, p.errors); await p.context().close();
   // klucz fiszki liczy strona; bierzemy go z niej samej

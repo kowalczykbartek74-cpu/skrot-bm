@@ -26,18 +26,26 @@ await p.goto(BASE + "index.html#/subject/logistyka"); await p.waitForTimeout(800
 const subj = await p.locator("main").innerText();
 ok("strona przedmiotu: jedna miara Opanowanie %, bez „= lekcje + materiały”", /Opanowanie\s*\d+%/.test(subj) && !/tematy? = \d+ lekcj/.test(subj), subj.slice(0, 900));
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(900);
-await p.locator("#rv-mapa > summary").click(); await p.waitForTimeout(500); // mapa tematów jest zwinięta od 24.12.2026
-const row = p.locator(".pm-row", { hasText: "Logistyka" });
+await p.locator(".ps-w", { hasText: "Mapa tematów" }).click(); await p.waitForTimeout(500); // osobny ekran #/mapa od 29.12.2026
+const row = p.locator(".mt-w", { hasText: "Logistyka" });
 const rowTxt = await row.innerText();
-ok("mapa: umiesz 1 z 4 tematów, dodatkowe 2 osobno", /umiesz: 1 z 4 tematów/.test(rowTxt) && /dodatkowe: 2/.test(rowTxt) && (await row.locator(".pm-sq.extra").count()) === 2, rowTxt);
+ok("mapa: umiesz 1 z 4 tematów", /Umiesz 1 z 4 tematów/.test(rowTxt), rowTxt);
+await row.click(); await p.waitForTimeout(500);
+const dz2 = await p.locator(".mt-dz").evaluateAll((e) => e.map((x) => [x.querySelector("h2").textContent, x.querySelectorAll(".mt-t button").length]));
+ok("droga przedmiotu: 4 tematy z nazwami, dodatkowe 2 osobno", dz2.at(-1)[0] === "Dodatkowe materiały" && dz2.at(-1)[1] === 2 && dz2.slice(0, -1).reduce((a, x) => a + x[1], 0) === 4, dz2);
+ok("droga: umiany temat ma napis „Umiesz” i ptaszek", (await p.locator(".mt-t", { has: p.locator(".mt-k.good") }).allInnerTexts()).join().includes("Umiesz"));
+await p.locator(".mt-t button", { has: p.locator(".mt-k.good") }).first().click(); await p.waitForTimeout(400);
+ok("umiany temat otwiera okno z jednym głównym przyciskiem", (await p.locator("#layer .btn.primary").allTextContents()).join() === "Powtórz");
+await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+await p.goBack(); await p.waitForTimeout(400); ok("„wstecz” wraca do listy przedmiotów", (await p.evaluate(() => location.hash)) === "#/mapa" && (await p.locator(".mt-w").count()) > 0);
 ok("mapa: bez tekstu o różnicy liczników", !/Licznik „umiesz”/.test(await p.locator("main").innerText()), "");
 await shot(p, "polaczenia6-mapa");
 ok("bez błędów", !p.errors.length, p.errors);
 const en = await page(b, { konto: "platne", lang: "en", w: 375, h: 800, ls: LS });
 await en.clock.setFixedTime(new Date("2026-11-04T12:00:00+01:00"));
 await en.goto(BASE + "index.html#/review"); await en.waitForTimeout(2500);
-await en.locator("#rv-mapa > summary").click(); await en.waitForTimeout(500);
-ok("EN: you know 1 of 4 topics, extra: 2", /you know: 1 of 4 topics/.test(await en.locator(".pm-row", { hasText: "Logistics" }).innerText().catch(() => "")) && (await en.evaluate(() => document.documentElement.scrollWidth)) <= 375, await en.locator(".pm-row").first().innerText().catch(() => ""));
+await en.locator(".ps-w", { hasText: "Topic map" }).click(); await en.waitForTimeout(500);
+ok("EN: you know 1 of 4 topics", /You know 1 of 4 topics/.test(await en.locator(".mt-w", { hasText: "Logistics" }).innerText().catch(() => "")) && (await en.evaluate(() => document.documentElement.scrollWidth)) <= 375, await en.locator(".mt-w").first().innerText().catch(() => ""));
 await b.close();
 for (const w of wyniki) console.log(w.join(" "));
 const bad = wyniki.filter((w) => w[0] === "✗").length;
