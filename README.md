@@ -212,6 +212,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 **Ekran przedmiotu:**
 - kolorowy pas: powrót, nazwa, data zaliczenia w jednym zdaniu i jeden zielony przycisk, który od razu otwiera karty następnej lekcji (`pas`, `glowny`);
 - zakładki Lekcje · Ściąga · Zaliczenie; bieżący dział otwarty, inne zwinięte, materiały z prezentacji pod działami;
+- Ściąga A4 (`sciaga-a4.js`, `sciaga-a4.css`): gdy w bazie jest `materialSimple/sciaga~<przedmiot>`, zakładka Ściąga pokazuje cały przedmiot na kartkach A4 z „Drukuj” i „Pobierz” (PDF w częściach `~pdf<n>`), a pojęcia są zwinięte pod spodem. Wgrywanie: Panel AI → „Ściągi A4”. Treść nigdy w repo;
 - Zaliczenie (`subjectZal` w `index.html`): każda data raz, próbny test jednym dotknięciem, pod nim krótki quiz, fiszki, plan i zwinięte szczegóły.
 
 **Lekcja:**

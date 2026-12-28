@@ -878,9 +878,9 @@
     return [h("div", { class: "ps" },
       pas(s.id, { view: "materials" }, "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
         [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null],
-        tab === "zal" ? null : glowny(s, sp, next)), // w Zaliczeniu jedyny zielony przycisk to próbny test
+        tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
       h("div", { class: "ps-tresc" }, tabs,
-        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciagaPrzedmiotu(s, sp) : tab === "zal" ? opts.zal(opts) : kurs(s, sp, next))))];
+        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : kurs(s, sp, next))))];
   }
   function glowny(s, sp, next) {
     if (!sp.n) return null;
@@ -919,7 +919,17 @@
 
   // ---------- Ściąga przedmiotu: wszystkie pojęcia i wzory, działami, szukanie PL/EN ----------
   const SC = { q: "" };
-  function sciagaPrzedmiotu(s, sp) {
+  // Przedmiot ze ściągą A4 (sciaga-a4.js): najpierw kartki z „Drukuj” i „Pobierz”, a szukanie po wszystkich pojęciach zwinięte pod nimi.
+  function sciaga(s, sp) {
+    const Z = window.ZD_SCIAGA, a4 = A().PAID?.() ? Z?.stan(s.id) : null;
+    if (a4 === "loading") return h("p", { class: "ps-pusto", text: "Ładuję ściągę…" });
+    if (!a4) return sciagaPrzedmiotu(s, sp);
+    const lista = h("div", {}), wypelnij = () => { if (!lista.childElementCount) lista.append(sciagaPrzedmiotu(s, sp, true)); }, otw = SC.lista === s.id;
+    if (otw) wypelnij();
+    return [Z.widok(s), h("details", { class: "ps-dz sa4-lista", open: otw ? true : null, ontoggle: (e) => { if (e.target !== e.currentTarget) return; SC.lista = e.currentTarget.open ? s.id : null; if (e.currentTarget.open) wypelnij(); } },
+      h("summary", {}, h("b", { text: "Szukaj wśród wszystkich pojęć" }), ico("chev", "ps-chev")), lista)];
+  }
+  function sciagaPrzedmiotu(s, sp, bezDruku) {
     const prz = P(), S = A().S;
     // Zielony przycisk jest już w pasie u góry, tu wystarczy zdanie.
     if (!A().PAID?.()) return h("p", { class: "ps-pusto", text: "Ściąga ze wszystkimi pojęciami i wzorami przedmiotu jest w pełnym dostępie." });
@@ -960,7 +970,7 @@
     const druk = h("button", { type: "button", class: "link pp-sc-druk", disabled: brak.length ? true : null, onclick: () => drukujSciage(s, wynik) },
       brak.length ? "Ładuję ściągę…" : "Drukuj ściągę");
     return h("div", { class: "pp-sc" }, h("label", { class: "searchbox" }, ico("search"), input), wynik,
-      h("div", { class: "ps-linki" }, druk, h("button", { type: "button", class: "link", onclick: () => A().go({ view: "cheat", sid: s.id }) }, "Ściągawka na jedną stronę")));
+      bezDruku ? null : h("div", { class: "ps-linki" }, druk, h("button", { type: "button", class: "link", onclick: () => A().go({ view: "cheat", sid: s.id }) }, "Ściągawka na jedną stronę")));
   }
   // Druk: działy rozwinięte, a na papierze tylko ściąga. Element przenosimy (nie kopiujemy), żeby wzory MathJax zostały złożone;
   // po wydruku wraca na swoje miejsce z tymi samymi działami otwartymi co przedtem.
