@@ -130,7 +130,10 @@ html body #main .ps-h1 { margin: 2px 0 0; font: 800 28px/1.2 var(--f-head, inher
 .ps-dl .ps-nota { margin-top: 16px; }
 .ps-pusto { margin: 16px 0 0; font-size: 16px; line-height: 1.5; max-width: 60ch; }
 .ps-dod { border-bottom: 1px solid var(--dt-line); } .ps-dod > .ps-lista { border-bottom: 0; } .ps-dod > .ps-pre { padding: 16px 0; border-top: 1px solid var(--dt-line); }
-.ps-kroki .ps-l { min-height: 72px; } .ps-kroki .ps-wt b { font: 700 18px/1.3 var(--f-head, inherit); } .ps-kroki .ps-wt small { font-size: 15px; }
+.ps-obraz { flex: none; width: 56px; height: 56px; } .ps-obraz svg { display: block; width: 100%; height: 100%; }
+.ps-pas .dt-scena { height: 112px; margin-top: 14px; border-radius: 20px; overflow: hidden; } .ps-pas .dt-dymek { max-width: 190px; }
+@media (min-width: 900px) { .ps-pas .dt-scena { height: 128px; } .ps-pas .dt-dymek { max-width: 142px; } }
+.ps-kroki .ps-l { min-height: 76px; } .ps-kroki .ps-wt b { font: 700 18px/1.3 var(--f-head, inherit); } .ps-kroki .ps-wt small { font-size: 15px; }
 html body #main .ps-pre h2 { margin: 0; font: 700 18px/1.3 var(--f-head, inherit); }
 /* Ściąga: pojęcie i pod nim tłumaczenie, definicja po dotknięciu */
 .pp-sc { padding-top: 16px; }
@@ -233,9 +236,10 @@ html[data-green="dark"]:not([data-theme]) .lp.lp-lek { --dt-link: var(--h-acc); 
 .lp.lp-lek .lp-top .lp-bar { flex: 1; height: 10px; border-radius: 99px; background: color-mix(in srgb, var(--dt-line) 80%, var(--dt-muted) 12%); overflow: hidden; }
 /* pod paskiem: który to krok lekcji i co teraz zrobić */
 .lp.lp-lek .lp-top { flex-wrap: wrap; row-gap: 2px; }
-.ps-krok { order: 9; flex: 0 0 100%; padding: 0 8px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; font: 400 15px/1.4 var(--f-body, inherit); color: var(--dt-muted); }
+.ps-krok { order: 9; flex: 0 0 100%; padding: 0 8px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; font: 400 15px/1.4 var(--f-body, inherit); color: var(--dt-muted); }
+.ps-kt { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; } .stas-face.ps-buzia { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; }
 .ps-krok[hidden] { display: none; }
-.ps-krok > b { font: 700 16px/1.4 var(--f-head, inherit); color: var(--dt-link); }
+.ps-kt > b { font: 700 16px/1.4 var(--f-head, inherit); color: var(--dt-link); }
 .lp.lp-lek .lp-bar i { background: none; box-shadow: none; }
 .lp.lp-lek .lp-bar i::after { background: var(--dt-acc); box-shadow: none; transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
 .lp.lp-lek :is(.lp-combo, .lp-coinchip, .lp-xpchip, .lp-fb-xp, .lp-fb-combo, .lp-fb-say) { display: none; }
