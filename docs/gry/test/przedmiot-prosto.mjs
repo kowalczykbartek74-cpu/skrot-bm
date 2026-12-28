@@ -92,6 +92,37 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   ok("ekran przedmiotu bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
+// Ściąga A4 (29.12, sciaga-a4.js): nazwa, „Drukuj” i „Pobierz”, kartki, na papierze same kartki; konto bez dostępu bez kartek
+{
+  const sc = { format: "zdawalni-sciaga", v: 1, kartek: 2, pdf: 2, html: [1, 2].map((n) => `<article class="a4 s${n}"><header><h1>Test</h1><span>${n}. Strona</span></header><div class="siatka"><section class="k"><h2>Karta ${n} <small>Card</small></h2><p class="def" onclick="window.__zle=1">Definicja.</p><script>window.__zle=1<\/script></section></div></article>`).join("") };
+  const b64 = Buffer.from("%PDF-1.4 test ściągi").toString("base64");
+  const zA4 = JSON.stringify({ ...docs, materialSimple: { ...docs.materialSimple, ["sciaga~" + A]: sc, [`sciaga~${A}~pdf1`]: { b64: b64.slice(0, 10) }, [`sciaga~${A}~pdf2`]: { b64: b64.slice(10) } } });
+  const p = await open({ ls: { "mock-docs": zA4 }, ctx: { acceptDownloads: true } });
+  await zakl(p, "Ściąga").click(); await p.waitForSelector(".sa4"); await p.waitForTimeout(500);
+  ok("Ściąga A4: nazwa przedmiotu i liczba kartek", /^Ściąga: Analiza matematyczna$/.test(await p.locator(".sa4-h").textContent()) && /2 kartkach A4/.test(await p.locator(".sa4-pod").textContent()));
+  ok("Ściąga A4: dwa przyciski, jeden zielony", (await p.locator(".sa4-btn button").allTextContents()).join("|") === "Drukuj|Pobierz" && (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Drukuj");
+  ok("Ściąga A4: kartki w jednej kolumnie na telefonie, bez skryptów z treści", await p.evaluate(() => { const r = document.querySelector(".sa4-kartki").shadowRoot; return r.querySelectorAll(".a4").length === 2 && !!r.querySelector(".waski") && !r.querySelector("script, [onclick]") && !window.__zle; }) && await szer(p) <= 390);
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Pobierz" }).click()]);
+  ok("Ściąga A4: Pobierz składa PDF z części", dl.suggestedFilename() === `sciaga-${A}.pdf` && Buffer.concat(await (await dl.createReadStream()).toArray()).toString() === "%PDF-1.4 test ściągi");
+  await p.evaluate(() => { window.print = () => { window.__druk = 1; }; }); await p.getByRole("button", { name: "Drukuj" }).click(); await p.waitForFunction(() => window.__druk);
+  await p.emulateMedia({ media: "print" });
+  ok("Ściąga A4: na papierze kartka A4, nie układ z telefonu", await p.evaluate(() => { const r = document.querySelector(".pp-druk-box .sa4-kartki").shadowRoot; return !r.querySelector(".waski") && Math.round(r.querySelector(".a4").getBoundingClientRect().width) === 794; }));
+  await p.emulateMedia({ media: "screen" }); await p.evaluate(() => dispatchEvent(new Event("afterprint")));
+  ok("Ściąga A4: po wydruku wraca na stronę", await p.locator(".sa4 > .sa4-kartki").count() === 1 && !(await p.locator(".pp-druk-box").count()));
+  await p.locator(".sa4-lista > summary").click(); await p.waitForSelector(".sa4-lista .pp-sc input");
+  await p.locator(".sa4-lista .pp-sc input").fill("nachylenie"); await p.waitForTimeout(400);
+  ok("Ściąga A4: szukanie pojęć pod kartkami", /Slope/.test(await p.locator(".pp-sc-wynik").textContent()));
+  ok("Ściąga A4: bez błędów w konsoli", !p.errors.length, p.errors);
+  await p.context().close();
+  const en = await open({ lang: "en", ls: { "mock-docs": zA4 } });
+  await zakl(en, "Cheat sheet").click(); await en.waitForSelector(".sa4"); await en.waitForTimeout(400);
+  ok("Ściąga A4: EN", (await en.locator(".sa4-btn button").allTextContents()).join("|") === "Print|Download" && /The whole subject on 2 A4 pages/.test(await en.locator(".sa4-pod").textContent()), await en.locator(".sa4").textContent());
+  await en.context().close();
+  const bez = await open({ konto: "darmowe", ls: { "mock-docs": zA4 } });
+  await zakl(bez, "Ściąga").click(); await bez.waitForTimeout(500);
+  ok("Ściąga A4: bez dostępu nie ma kartek", !(await bez.locator(".sa4").count()) && /pełnym dostępie/.test(await bez.locator("#ps-panel").textContent()));
+  await bez.context().close();
+}
 // 2. Lekcja: etapy, teoria najpierw, „Przyda się…”, karty teorii, suwak, pojęcie w oknie, rozgrzewka po teorii
 {
   const p = await open({ hash: "/material/L2" });
