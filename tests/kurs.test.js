@@ -43,6 +43,16 @@ test("kurs: nieznany adres prowadzi do Przedmiotów", () => {
   K.trasa();
   assert.equal(app.S.route.view, "materials");
 });
+test("kurs: treść w częściach składa się w całość, a różne wersje dają błąd", async () => {
+  const dok = { "materialContent/kurs~an": { wersja: "1", czesci: 2, kod: "a", lekcje: ["k1"] }, "materialContent/kurs~an~2": { wersja: "1", kod: "b" }, "materialContent/kurs~mk": { kod: "c", lekcje: ["mk1"] } };
+  const { K, app } = wczytaj();
+  app.S.db = { doc: (n) => ({ get: async () => ({ exists: !!dok[n], data: () => dok[n] }) }) };
+  assert.equal((await K.tresc("an")).kod, "ab");
+  assert.equal((await K.tresc("mk")).kod, "c");
+  assert.equal(await K.tresc("lg"), null);
+  dok["materialContent/kurs~an~2"].wersja = "2";
+  await assert.rejects(K.tresc("an"));
+});
 test("kurs: w repozytorium jest sam silnik, bez lekcji", () => {
   const pliki = fs.readdirSync(path.join(R, "kurs"));
   assert.deepEqual(pliki.sort(), ["kurs.css", "silnik.js"]);

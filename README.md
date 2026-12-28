@@ -248,7 +248,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 
 Krótkie lekcje na obrazkach dla osób, które zaczynają od podstaw. Wejście: karta nad działami przedmiotu (tylko BM), adres `#/kurs/an` (lista lekcji), `#/kurs/k1` (lekcja), `#/kurs/k1-5` (ekran).
 
-- **Treść jest płatna i leży tylko w bazie:** `materialContent/kurs~<skrót>` = `{ kurs, v, wersja, lekcje: [id…], css, kod }`. Czytają ją osoby z dostępem (ta sama reguła RLS co przy lekcjach). W repozytorium jest sam silnik: `kurs/silnik.js` i `kurs/kurs.css`. Nie wkładaj tu lekcji (pilnuje tego test).
+- **Treść jest płatna i leży tylko w bazie:** `materialContent/kurs~<skrót>` = `{ kurs, v, wersja, lekcje: [id…], css, kod, czesci }`. Dokument w bazie ma limit 300 000 bajtów, więc duży kurs ma dalsze części: `kurs~an~2` = `{ kurs, wersja, czesc, kod }`. Przy zmianie wgraj najpierw dalsze części, na końcu pierwszą. Czytają ją osoby z dostępem (ta sama reguła RLS co przy lekcjach). W repozytorium jest sam silnik: `kurs/silnik.js` i `kurs/kurs.css`. Nie wkładaj tu lekcji (pilnuje tego test).
 - **Okno:** pełny ekran nad stroną, ramka `sandbox` bez `allow-same-origin`, więc kurs nie widzi konta ani pamięci przeglądarki. Komunikaty: `adres`, `gotowe`, `wyjdz` (z ramki) i `idz` (do ramki).
 - **Postęp:** `progress.kurs = { an: ["k1"] }`, bez punktów i monet.
 - **Budowanie** (prywatny folder z lekcjami, poza repozytorium): `buduj.py --silnik` odświeża `kurs/`, `buduj.py --apka an mk` robi paczki do bazy.

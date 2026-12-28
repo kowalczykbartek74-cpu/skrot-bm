@@ -48,12 +48,20 @@
   const STAN = {}; // id → "laduje" | "blad" | "brak" | { css, kod, lekcje }
   let silnik = null;
   const plik = async (n) => { const r = await fetch(`kurs/${n}?v=${WERSJA}`); if (!r.ok) throw new Error(n + " " + r.status); return r.text(); };
+  // Dokument w bazie ma limit 300 000 bajtów, więc duży kurs leży w częściach: kurs~an, kurs~an~2, … (ta sama wersja we wszystkich).
+  async function tresc(id) {
+    const czytaj = async (n) => { const s = await A().S.db.doc("materialContent/kurs~" + id + (n > 1 ? "~" + n : "")).get(); return s.exists ? s.data() : null; };
+    const d = await czytaj(1);
+    if (!d || !(d.czesci > 1)) return d;
+    const reszta = await Promise.all(Array.from({ length: d.czesci - 1 }, (_, i) => czytaj(i + 2)));
+    if (reszta.some((x) => !x || x.wersja !== d.wersja)) throw new Error("części kursu mają różne wersje");
+    return { ...d, kod: d.kod + reszta.map((x) => x.kod).join("") };
+  }
   function wczytaj(id) {
     if (STAN[id] && STAN[id] !== "blad") return;
     STAN[id] = "laduje";
     silnik ||= Promise.all([plik("silnik.js"), plik("kurs.css")]);
-    Promise.all([silnik, A().S.db.doc("materialContent/kurs~" + id).get()]).then(([[js, css], snap]) => {
-      const d = snap.exists ? snap.data() : null;
+    Promise.all([silnik, tresc(id)]).then(([[js, css], d]) => {
       STAN[id] = d && typeof d.kod === "string" && Array.isArray(d.lekcje) ? { js, css: css + (d.css || ""), kod: d.kod, lekcje: d.lekcje } : "brak";
     }).catch((e) => { console.warn("[Zdawalni] kurs", id, e); silnik = null; STAN[id] = "blad"; }).then(() => { if (A().S.route.view === "kurs") A().render(); });
   }
@@ -112,5 +120,5 @@
   }
 
   const lista = () => (BM() ? Object.values(KURSY) : []); // do wyszukiwarki funkcji w Koncie
-  window.ZD_KURS = { karta, trasa, widok, lista, kursZ };
+  window.ZD_KURS = { karta, trasa, widok, lista, kursZ, tresc };
 })();
