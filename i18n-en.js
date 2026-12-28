@@ -91,6 +91,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Makroekonomia od zera": "Macroeconomics from scratch",
 "Logistyka od zera": "Logistics from scratch",
 "Finanse od zera": "Finance from scratch",
+"Zarządzanie od zera": "Management from scratch",
 "Narzędzia IT od zera": "IT tools from scratch",
 "Ekonomia biznesu od zera": "Business economics from scratch",
 "krótkie lekcje na obrazkach, gdy zaczynasz od podstaw": "short picture lessons for starting from the basics (in Polish)",
