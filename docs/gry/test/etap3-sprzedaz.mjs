@@ -38,8 +38,8 @@ const pomiar = (p) => p.evaluate(() => {
   ok("Dziś: jeden zielony przycisk", await p.locator("#main .btn.primary").count() === 1);
   ok("Dziś nie pyta bazy o bossa", !(await p.evaluate(() => window.__bossyN || 0)));
   ok("Dziś bez baneru odznaki", !(await p.locator(".ux5-baner, .lp-banner").count()));
-  await p.locator(".dt-meta").click(); await p.waitForTimeout(1200);
-  ok("zaliczenie na Dziś prowadzi do zakładki Zaliczenie", (await p.locator('.ps-tabs [aria-selected="true"]').textContent()) === "Zaliczenie");
+  await p.locator(".dt-linki .link", { hasText: "Zasady zaliczenia" }).click(); await p.waitForTimeout(1200);
+  ok("„Zasady zaliczenia” na Dziś prowadzi do zakładki Zaliczenie", (await p.locator('.ps-tabs [aria-selected="true"]').textContent()) === "Zaliczenie");
   ok("Dziś bez błędów", !p.errors.length, p.errors); await p.context().close();
 }
 // 2. Zaliczenie: każda data raz, próbny test od razu, dawne Ćwicz

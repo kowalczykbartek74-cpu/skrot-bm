@@ -19008,7 +19008,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
         h("button", { type: "button", class: "link", "aria-label": "Ukryj na dziś", onclick: () => { ls.set("bm-ld-prof", String(dayN())); render(); } }, icon("zamknij"))) : null);
   }
   // ================= Dziś: jeden przedmiot i jego następna lekcja (22.12.2026, przegląd BM, etap 2) =================
-  // Przedmiot = najbliższe zaliczenie, w którym zostały lekcje; ręczny wybór (link „Zmień”) w progress.pref.dzis.
+  // Przedmiot = najbliższe zaliczenie, w którym zostały lekcje; ręczny wybór (przełącznik przedmiotu) w progress.pref.dzis.
   // Lekcje idą po kolei i otwierają się od razu z kart (przedmiot-prosto.js), bez pytań o grupę i preferencje.
   // Stare Dziś (testy): localStorage bm-start-flag = "0".
   const START_WSZYSCY = true;
@@ -19070,10 +19070,10 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const wierszZ = (x, close) => { const n = lessonsOf(x.sid), d = n.filter(lessonDone).length;
       return dtWiersz(x.sid, [!x.t.date ? "data jeszcze nieznana" : (x.t.est ? (EN ? "around " : "ok. ") : "") + dtDzien(x.t.date), EN ? `${d} of ${n.length} lessons` : `${d} z ${n.length} lekcji`],
         () => wybierz(x === w.kol.find((y) => y.l) ? null : x.sid, close), { ten: x.sid === w.sid, stop: !x.l }); };
-    modal((close) => [h("h2", { text: "Czego się uczysz?" }), h("p", { class: "muted", text: "Domyślnie najbliższe zaliczenie." }),
+    modal((close) => [h("h2", { text: "Czego się uczysz?" }), h("p", { class: "muted", text: "Lekcje od zera i lekcje z przedmiotów dopasują się do wyboru." }),
       h("div", { class: "dt-lista" }, w.kol.filter((x) => !inny.includes(x)).map((x) => wierszZ(x, close))), dtInnySem(inny, (x) => wierszZ(x, close))], "dt-okno");
   }
-  const DT_ICO = { idz: '<path d="M5 12h14M13 6l6 6-6 6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', kl: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
+  const DT_ICO = { dol: '<path d="M6 9.500l6 6 6-6"/>', idz: '<path d="M5 12h14M13 6l6 6-6 6"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', kl: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
   const dtIco = (k) => { const e = h("span", { class: "dt-ico", "aria-hidden": "true" }); e.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${DT_ICO[k]}</svg>`; return e; };
   const dtAv = (sid) => h("span", { class: "dt-av", style: `--pc:${subjPc(sid)}`, translate: "no", "aria-hidden": "true", text: stInit(sid) });
   // Scenki na dużych przyciskach: „droga” (Staś jeszcze nie wie, przed nim droga do celu) i „biurko” (Staś już wie: książki i pomysł).
@@ -19093,6 +19093,15 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     stas.innerHTML = `<svg viewBox="42 68 216 196">${DT_ZNAK[jaka]}<g class="sf-float">${STAS_BODY}<g class="sf-head">${STAS_HEAD_A}${brwi}${usta}${dodatek}${STAS_HEAD_B}${oczy}${STAS_GLINT}</g></g></svg>`;
     return h("span", { class: "dt-scena" }, tlo, stas, tekst ? h("span", { class: "dt-dymek" }, tekst) : null);
   }
+  // Przełącznik przedmiotu (29.12.2026): cała karta jest przyciskiem i mówi wprost, że od wyboru zależą obie lekcje niżej.
+  // Gdy przedmiot jest tylko jeden, nie ma czego zmieniać: zostaje sama nazwa i data.
+  function dtPrzelacznik(sid, zmiana) {
+    const gora = h("span", { class: "dt-pg" }, dtAv(sid),
+      h("span", { class: "dt-pt" }, h("b", { translate: "no", text: sFull(sid) }), h("span", { text: dtPelny(sid) })));
+    if (!zmiana) return h("div", { class: "dt-przed" }, gora);
+    return h("button", { type: "button", class: "dt-przed", "aria-haspopup": "dialog", onclick: dtZmien }, gora,
+      h("span", { class: "dt-zmien" }, h("span", {}, h("b", { text: "Zmień przedmiot" }), h("span", { text: "Obie lekcje niżej się dopasują" })), dtIco("dol")));
+  }
   function dtKarta() {
     const w = dtPrzedmiot();
     if (!w) return h("section", { class: "dt-karta" }, h("p", { class: "muted", text: "Lekcje z Twojego kierunku są w przygotowaniu." }));
@@ -19104,7 +19113,8 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const zamk = l && !readable(l), prawdziwa = dtPrawdziwa(t), kurs = window.ZD_KURS?.dzis?.(sid);
     const data = !prawdziwa && DT.data ? h("label", { class: "dt-data" }, h("span", { text: "Data zaliczenia" }),
       h("input", { type: "date", class: "input", min: todayKey(), onchange: (e) => { DT.data = false; saveExamSet(sid, t.part, { date: e.target.value || null }); render(); } })) : null;
-    const linki = [!prawdziwa && !DT.data ? h("button", { type: "button", class: "link", onclick: () => { DT.data = true; render(); document.querySelector(".dt-data input")?.focus(); } }, zalPartOf(sid, t.part)?.f === "E" ? "Wpisz datę egzaminu" : "Wpisz datę zaliczenia") : null,
+    const linki = [h("button", { type: "button", class: "link", onclick: () => go({ view: "subject", id: sid, tab: "zal" }) }, "Zasady zaliczenia"),
+      !prawdziwa && !DT.data ? h("button", { type: "button", class: "link", onclick: () => { DT.data = true; render(); document.querySelector(".dt-data input")?.focus(); } }, zalPartOf(sid, t.part)?.f === "E" ? "Wpisz datę egzaminu" : "Wpisz datę zaliczenia") : null,
       needGroup() ? h("button", { type: "button", class: "link", onclick: openGroupPicker }, "Wybierz grupę") : null].filter(Boolean);
     // Dwa duże przyciski (28.12.2026, decyzja Bartka): „od zera” dla kogoś, kto nie zna tematu, i zwykłe lekcje dla kogoś, kto już wie, o co chodzi.
     // Główny (zielony) jest „od zera”, dopóki są w nim lekcje do zrobienia. Bez kursu zostaje jeden przycisk, wtedy bez podpowiedzi, co wybrać.
@@ -19117,9 +19127,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     const nast = kol.filter((x) => x.sid !== sid && dtPrawdziwa(x.t)).slice(0, 2);
     return h("div", { class: "dt" },
       h("section", { class: "dt-karta dt-teraz", "aria-label": "Czego się teraz uczysz" },
-        h("div", { class: "dt-przed", style: `--pc:${subjPc(sid)}` }, dtAv(sid),
-          h("div", { class: "dt-pt" }, h("h2", { translate: "no", text: sFull(sid) }), h("button", { type: "button", class: "dt-meta", onclick: () => go({ view: "subject", id: sid, tab: "zal" }) }, dtPelny(sid))),
-          kol.length > 1 ? h("button", { type: "button", class: "link", "aria-label": "Zmień przedmiot", onclick: dtZmien }, "Zmień") : null),
+        dtPrzelacznik(sid, kol.length > 1),
         h("div", { class: "dt-wybory" },
           kurs ? wybor({ kl: "dt-zero", glowny: !kurs.koniec, scena: "droga", mina: "oops", kiedy: EN ? ["If you ", h("b", { text: "don't know the topic" }), ", start with this."] : ["Jeżeli ", h("b", { text: "nie znasz tematu" }), ", zacznij od tego."],
             t: "Lekcje od zera", opis: "Poznaj temat całkowicie od zera i dowiedz się, jak to się robi.", ile: kurs.ile, znak: kurs.wolna, pod: h("span", { text: kurs.pod }), fn: kurs.otworz }) : null,

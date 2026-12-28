@@ -40,7 +40,7 @@ const pc = {};
 const plakietka = (e) => { const av = e.querySelector(".dt-av"), c = getComputedStyle(av); return [getComputedStyle(av).getPropertyValue("--pc").trim(), av.textContent, c.backgroundColor, c.color]; };
 await go(p, "/materials"); pc.kafel = await p.locator("#subj-lista .dt-row", { hasText: "Analiza matematyczna" }).first().evaluate(plakietka);
 await go(p, "/"); pc.dzis = await p.locator(".dt-przed").evaluate(plakietka);
-await p.click('.dt-przed [aria-label="Zmień przedmiot"]'); pc.wybor = await p.locator("#layer .dt-row", { hasText: "Analiza matematyczna" }).evaluate(plakietka); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+await p.click('button.dt-przed'); pc.wybor = await p.locator("#layer .dt-row", { hasText: "Analiza matematyczna" }).evaluate(plakietka); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 await go(p, "/subject/" + A); pc.okladka = await p.locator("section.cover").first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), getComputedStyle(e.querySelector(".pat")).backgroundColor, getComputedStyle(e.querySelector(".pat")).backgroundImage]);
 ok("przedmiot ma ten sam pastel na kaflu, w wyborze, na Dziś i na okładce", !!pc.kafel[0] && pc.kafel[0] === pc.wybor[0] && pc.wybor[0] === pc.dzis[0] && pc.dzis[0] === pc.okladka[0], pc);
 ok("te same inicjały na kaflu, w wyborze i na Dziś", pc.kafel[1] === pc.wybor[1] && pc.wybor[1] === pc.dzis[1], pc);
