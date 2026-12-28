@@ -2,7 +2,7 @@
    Nowe wnętrze przedmiotu kierunku BM:
    - ekran przedmiotu: karta „Teraz”, zakładki Kurs · Ściąga · Ćwicz · Zaliczenie, ścieżka bieżącego działu (inne działy zwinięte
      z nazwami tematów), materiały z prezentacji pod działami;
-   - lekcja: trzy etapy (Teoria → Trening → Bilet wyjścia), rozgrzewka i zagadka po teorii;
+   - lekcja: wybór na liście od razu otwiera karty; jeden ciąg w trzech krokach (Zrozum → Poćwicz → Sprawdź się), rozgrzewka i zagadka po teorii;
    - karty teorii (dokument materialSimple/<id>~karty, format „zdawalni-karty-teorii” v1, treść w prywatnym zdawalni-tresci):
      co to jest → po co → jak działa (wykres z suwakiem) → definicja → 2 przykłady → zapamiętaj → sprawdź się, kolejne zagadnienia krócej;
    - wykresy SVG (osiem trybów do całej Analizy) ze wzorów czytanych bezpiecznym parserem (bez eval), walidator waliduj();
@@ -727,14 +727,32 @@
   }
   // Poprawka tekstu w lekcji zmienia sig: zrobione części zostają, dopóki lekcja ma tyle samo części (tak samo robi lpLoad).
   function stan(m, deck) { try { const s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); return s && (s.sig === deck.sig || s.n === deck.bites.length) ? s : null; } catch { return null; } }
+  // Trzy kroki lekcji: tak samo nazwane na ekranie lekcji i nad kartami. co = czego jest w kroku, rob = co teraz zrobić.
+  const KROK = {
+    sec: { t: "Zrozum", co: "Wyjaśnienia i przykłady", rob: "Czytaj po kolei i patrz na przykłady." },
+    practice: { t: "Poćwicz", co: "Zadania z tego tematu", rob: "Rozwiąż zadania. Możesz się mylić." },
+    final: { t: "Sprawdź się", co: "Kilka pytań na koniec", rob: "Przypomnij sobie najważniejsze i odpowiedz na pytania." },
+  };
+  // Kroki, które ta lekcja naprawdę ma: [{ k, t, co, rob, czesci: [[część, numer w talii]] }]. Zadania dla chętnych nie są krokiem.
+  const kroki = (deck) => Object.keys(KROK).map((k) => ({ k, ...KROK[k], czesci: deck.bites.map((b, i) => [b, i]).filter(([b]) => !b.optional && b.kind === k) })).filter((x) => x.czesci.length);
   const DOL = { "Dalej": "Next", "Sprawdź": "Check", "Rozumiem": "Got it", "Nie rozumiem": "I don’t get it", "Ściąga": "Cheat sheet" };
   function otworz(m, c, bi) {
     const base = P().lpLessonSource(m, c);
     // Jeden link języka w nagłówku: karty teorii i pytania do nich po angielsku albo po polsku (dalsze części są tylko po angielsku).
     const LP = A().LP, jez = h("button", { type: "button", class: "link pp-jez", hidden: true, onclick: () => { setLang(lang() === "pl" ? "en" : "pl"); LP.deck = talia(m, c); P().lpRefresh(); } });
+    // Pasek pod górą odtwarzacza: który to krok i co w nim zrobić.
+    const gdzie = h("div", { class: "ps-krok" });
+    const pokazKrok = () => {
+      const b = LP.deck.bites[LP.st.bite], ks = kroki(LP.deck), i = ks.findIndex((x) => x.k === b.kind);
+      if (!gdzie.isConnected) LP.el.head.append(gdzie);
+      gdzie.hidden = !!LP.el.stage.querySelector(".lp-koniec");
+      const nowy = b.optional ? "chetni" : b.kind; if (gdzie.dataset.k === nowy) return; gdzie.dataset.k = nowy;
+      gdzie.replaceChildren(...(b.optional || i < 0 ? [h("b", { text: "Dla chętnych" }), h("span", { text: "Trudniejsze zadania." })]
+        : [h("b", {}, h("span", { text: P().EN ? `Step ${i + 1} of ${ks.length}` : `Krok ${i + 1} z ${ks.length}` }), ": ", h("span", { text: ks[i].t })), h("span", { text: ks[i].rob })]));
+    };
     const ok = P().playerOpen({ ...base, prosto: true, stateKey: STATE_K(m.id), build: () => talia(m, c), sciaga: () => sciagaLekcji(m, c),
       decorTop: (el) => el.head.append(jez),
-      onShow: () => { jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
+      onShow: () => { pokazKrok(); jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
         // Karta po angielsku ma też angielskie przyciski na dole (na polskiej stronie; angielską tłumaczy i18n.js).
         if (!jez.hidden && !pl) for (const b of [LP.el.cta, LP.el.help]) if (DOL[b.textContent]) b.textContent = DOL[b.textContent]; } }, bi);
     return ok;
@@ -778,7 +796,7 @@
   const wierszL = (o) => h("li", { class: o.kl || null },
     h("button", { type: "button", class: "ps-l", "aria-current": o.kl === "teraz" ? "step" : null, onclick: o.fn },
       h("span", { class: "ps-nr num", "aria-hidden": "true" }, o.ikona ? ico(o.ikona) : o.nr),
-      h("span", { class: "ps-wt" }, h("b", { text: o.tytul }), o.pod ? h("small", { text: o.pod }) : null, o.stan ? h("span", { class: "vh", text: ", " + o.stan }) : null)));
+      h("span", { class: "ps-wt" }, h("b", { text: o.tytul }), o.pod ? h("small", {}, o.pod) : null, o.stan ? h("span", { class: "vh", text: ", " + o.stan }) : null)));
   const zamekKonta = () => { const trial = A().canTrial?.(); return { trial, fn: () => (trial ? window.skrot?.startTrial?.() : window.skrot?.buy?.()) }; };
 
   // Fiszki, quiz i cała lekcja tekstem: ten sam pas co na ekranie lekcji, tylko z nazwą kroku zamiast przycisku.
@@ -793,36 +811,47 @@
       h("p", { class: "ps-pusto" }, [[m.quizCount, "pytanie", "pytania", "pytań"], [m.flashcardCount, "fiszka", "fiszki", "fiszek"], [m.conceptCount, "pojęcie", "pojęcia", "pojęć"]].filter(([k]) => k).map(([k, a, b, c]) => `${k} ${P().plural(k, a, b, c)}`).join(" · ")),
       o.login ? h("button", { type: "button", class: "btn", onclick: o.login }, "Mam już dostęp, zaloguj się") : null));
 
-  // ---------- ekran lekcji: części po kolei, a pod nimi fiszki, quiz i reszta ----------
+  // ---------- ekran lekcji (29.12.2026): jeden przycisk, trzy kroki, reszta zwinięta w „Dodatkach” ----------
+  // Wybór lekcji z listy: od razu karty, bez ekranu po drodze (ten czeka pod spodem, po zamknięciu kart). Zrobiona lekcja zostaje na swoim ekranie.
+  let START = null;
+  function wejdz(l) { START = P().locked(l) ? null : l.id; A().go({ view: "material", id: l.id }); }
   function lekcja(m, c, back) {
     kartyWant(m.id);
+    if (START && START !== m.id) START = null;
     if (m.karty && KC()[m.id] === "loading") return [back, h("p", { class: "muted", text: "Ładuję lekcję…" })];
     const prz = P(), deck = talia(m, c), st = stan(m, deck) || { done: {}, bite: 0, idx: 0 };
-    const doneN = deck.bites.filter((b) => st.done?.[b.id]).length, req = deck.bites.filter((b) => !b.optional);
+    const zrob = ([b]) => !!st.done?.[b.id], doneN = deck.bites.filter((b) => st.done?.[b.id]).length, req = deck.bites.filter((b) => !b.optional);
     const cur = deck.bites.findIndex((b) => !st.done?.[b.id] && !b.optional), wszystko = req.every((b) => st.done?.[b.id]);
     const all = wszystko || (!doneN && prz.lessonDone(m)); // zrobiona dawniej (bez postępu kart) też jest zrobiona
     const pre = (c.lesson?.prereq || []).map((x) => x.link).filter((id, i, a) => id && a.indexOf(id) === i).map((id) => prz.materialById(id)).filter(Boolean);
-    const K = karty(m.id), n = prz.lessonsOf(m.subjectId).length, min = req.reduce((a, b) => a + (b.min || 0), 0), idz = (route) => () => A().go({ view: "material", id: m.id, ...route });
-    const nazwa = (b) => b.theory ? ui(b.zag.tytul) : b.kind === "sec" ? (ui(K?.czesci?.[b.sec]) || String(b.title || "").replace(/^\s*\d+[.)]\s*/, "")) : b.kind === "practice" ? "Trening" : b.kind === "final" ? "Sprawdzenie na koniec" : b.title;
-    // Części „dla chętnych” to jeden wiersz (otwiera pierwszą niezrobioną), żeby lekcja nie wyglądała na dłuższą, niż jest.
-    const opcj = deck.bites.map((b, i) => [b, i]).filter(([b]) => b.optional), opcjN = opcj.reduce((a, [b]) => a + b.cards.length - 1, 0);
-    const czesci = deck.bites.map((b, i) => [b, i]).filter(([b]) => !b.optional).map(([b, i], k) => { const ok = !!st.done?.[b.id];
-      return wierszL({ kl: ok ? "ok" : i === cur && !all ? "teraz" : "", nr: String(k + 1), ikona: ok ? "check" : null, tytul: nazwa(b), pod: ok || !b.min ? null : `${b.min} min`, stan: ok ? "zrobione" : null, fn: () => otworz(m, c, i) }); });
-    if (opcj.length) { const ok = opcj.every(([b]) => st.done?.[b.id]);
-      czesci.push(wierszL({ kl: ok ? "ok" : "", ikona: ok ? "check" : "star", tytul: "Dla chętnych", pod: `${opcjN} ${prz.plural(opcjN, "trudniejsze zadanie", "trudniejsze zadania", "trudniejszych zadań")}`, fn: () => otworz(m, c, (opcj.find(([b]) => !st.done?.[b.id]) || opcj[0])[1]) })); }
+    const n = prz.lessonsOf(m.subjectId).length, min = req.reduce((a, b) => a + (b.min || 0), 0), idz = (route) => () => A().go({ view: "material", id: m.id, ...route });
+    const otw = (i) => () => otworz(m, c, i), gra = otw(cur >= 0 ? cur : 0);
+    if (START === m.id) {
+      START = null;
+      if (!all) setTimeout(() => { const r = A().S.route; if (!A().LP.open && r.view === "material" && r.id === m.id) gra(); }, 0);
+    }
+    const ks = kroki(deck), curK = ks.findIndex((k) => !k.czesci.every(zrob));
+    const wiersze = ks.map((k, i) => { const ok = all || k.czesci.every(zrob), ile = k.czesci.reduce((a, [b]) => a + (b.min || 0), 0);
+      return wierszL({ kl: ok ? "ok" : i === curK ? "teraz" : "", nr: String(i + 1), ikona: ok ? "check" : null, tytul: k.t, pod: [h("span", { text: k.co }), ile ? [", ", h("span", { text: `${ile} min` })] : null], stan: ok ? "zrobione" : null,
+        fn: otw((k.czesci.find((x) => !zrob(x)) || k.czesci[0])[1]) }); });
+    const opcj = deck.bites.map((b, i) => [b, i]).filter(([b]) => b.optional), nast = all ? prz.nextLesson(m.subjectId)?.m : null, dalej = nast && nast.id !== m.id ? nast : null;
     const w = (tytul, fn) => h("button", { type: "button", class: "ps-w", onclick: fn }, h("span", { class: "ps-wt" }, h("b", { text: tytul })), ico("chev", "ps-dalej"));
     return [h("div", { class: "ps" },
       pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m),
-        h("p", {}, h("span", { text: prz.EN ? `Lesson ${prz.lessonNo(m)} of ${n}` : `Lekcja ${prz.lessonNo(m)} z ${n}` }), min ? [", ", h("span", { text: `${min} min` })] : null),
-        przycisk(all ? "Powtórz lekcję" : doneN ? "Wróć do lekcji" : "Zacznij lekcję", () => otworz(m, c, cur >= 0 ? cur : 0))),
+        h("p", {}, h("span", { text: nrLekcji(m) }), all ? [", ", h("span", { text: "zrobiona" })] : min ? [", ", h("span", { text: `${min} min` })] : null),
+        dalej ? przycisk("Następna lekcja", () => wejdz(dalej)) : przycisk(all ? "Powtórz lekcję" : doneN ? "Wróć do lekcji" : "Zacznij lekcję", gra)),
       h("div", { class: "ps-tresc" },
-        h("ol", { class: "ps-lek", "aria-label": "Części lekcji" }, czesci),
-        h("nav", { class: "ps-lista", "aria-label": "Inne sposoby nauki tej lekcji" },
-          w("Ściąga z tej lekcji", () => sciagaLekcji(m, c)), w("Fiszki", idz({ tab: "fiszki" })), w("Quiz", idz({ tab: "quiz" })),
-          w("Cała lekcja tekstem", () => { A().S.route = { ...A().S.route, lpText: true }; A().render(); }),
-          m.teoria ? w("Mapa teorii do druku", () => A().go({ view: "teoria", id: m.id, th: 1 })) : null),
-        pre.length ? h("section", { class: "ps-pre" }, h("h2", { text: "Przyda się z wcześniejszych lekcji" }),
-          h("div", { class: "ps-linki" }, pre.map((x) => h("button", { type: "button", class: "link", onclick: () => A().go({ view: "material", id: x.id }) }, krotko(x))))) : null))];
+        h("ol", { class: "ps-lek ps-kroki", "aria-label": "Kroki lekcji" }, wiersze),
+        // Zrobiona lekcja: przyszło się tu powtarzać, więc sposoby powtórki są od razu widoczne.
+        h("details", { class: "ps-dz ps-dod", open: all ? true : null }, h("summary", {}, h("b", { text: all ? "Powtórz po swojemu" : "Dodatki" }), all ? null : h("span", { class: "ps-ile", text: "ściąga, fiszki, quiz" }), ico("chev", "ps-chev")),
+          h("nav", { class: "ps-lista", "aria-label": "Inne sposoby nauki tej lekcji" },
+            all && dalej ? w("Cała lekcja jeszcze raz", otw(0)) : null,
+            w("Ściąga z tej lekcji", () => sciagaLekcji(m, c)), w("Fiszki", idz({ tab: "fiszki" })), w("Quiz", idz({ tab: "quiz" })),
+            opcj.length ? w("Trudniejsze zadania", otw((opcj.find((x) => !zrob(x)) || opcj[0])[1])) : null,
+            w("Cała lekcja tekstem", () => { A().S.route = { ...A().S.route, lpText: true }; A().render(); }),
+            m.teoria ? w("Mapa teorii do druku", () => A().go({ view: "teoria", id: m.id, th: 1 })) : null),
+          pre.length ? h("section", { class: "ps-pre" }, h("h2", { text: "Przyda się z wcześniejszych lekcji" }),
+            h("div", { class: "ps-linki" }, pre.map((x) => h("button", { type: "button", class: "link", onclick: () => A().go({ view: "material", id: x.id }) }, krotko(x))))) : null)))];
   }
 
   // ---------- ekran przedmiotu ----------
@@ -871,11 +900,11 @@
     const sek = (tytul, lista) => lista.length ? h("details", { class: "ps-dz ps-mat" }, h("summary", {}, h("b", { text: tytul }), h("span", { class: "ps-ile num", text: String(lista.length) }), ico("chev", "ps-chev")), prz.materialList(lista)) : null;
     return [sek("Materiały z prezentacji", pliki), sek("Przegląd przedmiotu", mapy)];
   }
-  // Wiersz lekcji prowadzi na jej ekran (części, fiszki, quiz); od razu do kart prowadzi zielony przycisk u góry.
+  // Wiersz lekcji od razu otwiera karty (zrobiona i zamknięta lekcja: jej ekran).
   function wezel(r, next) {
     const prz = P(), l = r.l, ok = prz.lessonDone(l), lock = prz.locked(l), teraz = next && next.id === l.id, slabo = ok && prz.topicScore?.(l)?.state === "weak";
     return wierszL({ kl: ok ? "ok" : teraz ? "teraz" : lock ? "zamk" : "", nr: String(prz.lessonNo(l)), ikona: ok ? "check" : lock ? "lock" : null, tytul: krotko(l),
-      pod: slabo ? "Warto powtórzyć" : !ok && r.state === "doing" ? "Zaczęta" : null, stan: ok ? "zrobione" : lock ? "w pełnym dostępie" : null, fn: () => A().go({ view: "material", id: l.id }) });
+      pod: slabo ? "Warto powtórzyć" : !ok && r.state === "doing" ? "Zaczęta" : null, stan: ok ? "zrobione" : lock ? "w pełnym dostępie" : null, fn: () => wejdz(l) });
   }
 
   // ---------- Ściąga przedmiotu: wszystkie pojęcia i wzory, działami, szukanie PL/EN ----------
