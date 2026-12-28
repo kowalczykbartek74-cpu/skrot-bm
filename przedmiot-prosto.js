@@ -22,11 +22,11 @@
       return localStorage.getItem("bm-prosto") || "";
     } catch { return ""; }
   };
-  // Włącza się przedmiot po przedmiocie: gdy lekcje mają działy z „Paczki kart teorii” (wdrożenie kodu samo nic nie zmienia).
+  // Włącza się przedmiot po przedmiocie: gdy lekcje mają działy albo karty z „Paczki kart teorii” (wdrożenie kodu samo nic nie zmienia).
   // Przedmiot bez lekcji (same prezentacje) zostaje w starym wyglądzie.
   const on = (sid) => {
     const f = flag(), ls = sid && f !== "0" ? P().lessonsOf?.(sid) || [] : [];
-    return !!ls.length && (f === "1" || ls.some((l) => l.dzial?.nr != null));
+    return !!ls.length && (f === "1" || ls.some((l) => l.dzial?.nr != null || l.karty));
   };
   const h = (...a) => A().h(...a);
 
