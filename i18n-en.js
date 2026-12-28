@@ -89,6 +89,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Nie udało się otworzyć kursu. Sprawdź internet i spróbuj jeszcze raz.": "The course could not be opened. Check your internet and try again.",
 "Analiza od zera": "Calculus from scratch",
 "Makroekonomia od zera": "Macroeconomics from scratch",
+"Logistyka od zera": "Logistics from scratch",
 "krótkie lekcje na obrazkach, gdy zaczynasz od podstaw": "short picture lessons for starting from the basics (in Polish)",
 "Egzamin pisemny, około 5 pytań otwartych. Zalicza co najmniej 50% punktów.": "Written exam with about 5 open questions. You need at least 50% of the points to pass.",
 "Projekt: biznesplan i analiza strategiczna wybranej firmy.": "Project: a business plan with a strategic analysis of a chosen company.",

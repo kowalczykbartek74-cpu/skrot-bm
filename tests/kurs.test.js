@@ -25,7 +25,7 @@ const tekst = (e) => (e == null ? "" : [e.a?.text || "", ...(e.k || []).map((x) 
 
 test("kurs: adres lekcji wskazuje kurs", () => {
   const { K } = wczytaj();
-  for (const [a, w] of [["an", "an"], ["k1", "an"], ["k1-12", "an"], ["e6", "an"], ["r2-3", "an"], ["mk", "mk"], ["mk10-4", "mk"]]) assert.equal(K.kursZ(a), w, a);
+  for (const [a, w] of [["an", "an"], ["k1", "an"], ["k1-12", "an"], ["e6", "an"], ["r2-3", "an"], ["mk", "mk"], ["mk10-4", "mk"], ["lg9", "lg"]]) assert.equal(K.kursZ(a), w, a);
   for (const a of ["", "1k", "k1-", "k1/2", "<b>", "K1"]) assert.equal(K.kursZ(a), null, a);
 });
 test("kurs: karta tylko przy przedmiocie z kursem i tylko na kierunku BM", () => {

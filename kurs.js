@@ -12,6 +12,8 @@
   const KURSY = {
     "analiza-matematyczna": { id: "an", t: "Analiza od zera", en: "Calculus from scratch", n: 25,
       ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#E3F0FD"/><path d="M16 62V16M16 62h50" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><path d="M18 58C34 56 48 46 60 20" fill="none" stroke="#1C6FB8" stroke-width="6" stroke-linecap="round"/><path d="M36 56L64 26" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/>' },
+    logistyka: { id: "lg", t: "Logistyka od zera", en: "Logistics from scratch", n: 9,
+      ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#F3E3FA"/><rect x="12" y="26" width="34" height="28" rx="4" fill="#7A3A9A"/><path d="M46 34h12l10 11v9H46z" fill="#F08A24"/><path d="M51 39h6l5 6H51z" fill="#E3F0FD"/><path d="M12 54h56" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="57" r="7" fill="#26382E"/><circle cx="56" cy="57" r="7" fill="#26382E"/><circle cx="25" cy="57" r="2.500" fill="#fff"/><circle cx="56" cy="57" r="2.500" fill="#fff"/>' },
     makroekonomia: { id: "mk", t: "Makroekonomia od zera", en: "Macroeconomics from scratch", n: 10,
       ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#CFE9FA"/><path d="M12 54c10-6 46-6 56 0v8a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z" fill="#6BB2DE"/><path d="M18 54c4-14 40-14 44 0z" fill="#F3D9A0"/><path d="M42 44c1-10 0-16-3-22" fill="none" stroke="#8A5A2B" stroke-width="4" stroke-linecap="round"/><path d="M39 22c-8-6-15-3-17 3 7-2 12-1 17-3zM39 22c8-6 15-3 17 3-7-2-12-1-17-3z" fill="#1A7F45"/>' },
   };
