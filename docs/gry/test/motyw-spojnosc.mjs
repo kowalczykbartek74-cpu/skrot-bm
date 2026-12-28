@@ -47,9 +47,9 @@ ok("te same inicjały na kaflu, w wyborze i na Dziś", pc.kafel[1] === pc.wybor[
 ok("kółko przedmiotu na Dziś: ciemne litery na pastelu ≥ 7:1, okładka bez wzoru", cr(pc.dzis[3], pc.dzis[2]) >= 7 && pc.okladka[2] === "none", pc);
 // główny przycisk po najechaniu ciemnieje
 await go(p, "/");
-const hov = await p.evaluate(() => { const bt = document.querySelector(".dt-start"); const przed = getComputedStyle(bt).backgroundColor; return { przed, kolor: getComputedStyle(bt).color }; });
-await p.locator(".dt-start").hover(); await p.waitForTimeout(350);
-hov.po = await p.locator(".dt-start").evaluate((e) => getComputedStyle(e).backgroundColor);
+const hov = await p.evaluate(() => { const bt = document.querySelector(".dt-wyb.primary"); const przed = getComputedStyle(bt).backgroundColor; return { przed, kolor: getComputedStyle(bt).color }; });
+await p.locator(".dt-wyb.primary").hover(); await p.waitForTimeout(350);
+hov.po = await p.locator(".dt-wyb.primary").evaluate((e) => getComputedStyle(e).backgroundColor);
 ok("główny przycisk po najechaniu jest ciemniejszy, biały tekst ≥ 4,5:1", lum(hov.po) < lum(hov.przed) && cr("rgb(255,255,255)", hov.po) >= 4.5, hov);
 // ---- poprawki 2.12: objaśnienie ekranu pod „?” przy tytule (bez akapitu wstępu), Profil bez karty w karcie, 10 pasteli ----
 const POMOC = [["Słowniczek", "/glossary", "Jak działa Słowniczek"], ["Staś", "/stas", "Jak działa Stażysta Staś"], ["Po zajęciach", "/po", "Jak działa 5 minut po zajęciach"],

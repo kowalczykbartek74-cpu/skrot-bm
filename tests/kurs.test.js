@@ -40,6 +40,13 @@ test("kurs: karta pokazuje postęp, a bez dostępu darmową lekcję", () => {
   assert.match(tekst(wczytaj({ platne: false }).K.karta("analiza-matematyczna")), /Pierwsza lekcja za darmo/);
   assert.match(tekst(wczytaj({ platne: false, progress: { kurs: { an: ["r1"] } } }).K.karta("analiza-matematyczna")), /Zrobione 1 z \d+/);
 });
+test("kurs: przycisk na Dziś ma ten sam stan co karta i prowadzi do listy lekcji", () => {
+  const { K, historia } = wczytaj({ progress: { kurs: { mk: Array.from({ length: 10 }, (_, i) => "mk" + (i + 1)) } } });
+  assert.equal(K.dzis("marketing"), null);
+  assert.equal(K.dzis("logistyka").koniec, false); assert.equal(K.dzis("makroekonomia").koniec, true); assert.match(K.dzis("makroekonomia").pod, /Zrobione 10 z 10/);
+  K.dzis("logistyka").otworz(); assert.deepEqual({ ...historia.at(-1) }, { view: "kurs", id: "lg" });
+  assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.dzis("logistyka"), null);
+});
 test("kurs: bez dostępu strona prosi bazę tylko o darmową paczkę, a przy zamkniętej lekcji o nic", async () => {
   const pytania = async (o) => {
     const p = [], db = { doc: (n) => ({ get: async () => (p.push(n), { exists: false }) }) };

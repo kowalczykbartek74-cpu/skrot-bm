@@ -30,12 +30,15 @@ const karta = (p) => p.locator(".dt-karta").innerText();
   const p = await open(), t = await karta(p);
   ok("bez pytań na start, bez okien i wycieczki", !(await p.locator(".st-start, .tour, #layer .scrim").count()));
   ok("najbliższe zaliczenie wybiera przedmiot (logistyka, 12 stycznia)", /Logistyka/.test(t) && /Zapasy/.test(t) && /12 stycznia/.test(t) && /za\s21\sdni/.test(t), t);
+  ok("dwa duże przyciski, nad każdym zdanie, kiedy go wybrać", /nie znasz tematu, zacznij od tego\.\s+Lekcje od zera[\s\S]*już wiesz, o co chodzi, przejdź do tego\.\s+Lekcje z przedmiotów/.test(t) && (await p.locator(".dt-wyb").count()) === 2, t);
+  ok("oba przyciski nad dolnym menu", await p.evaluate(() => [...document.querySelectorAll(".dt-wyb")].every((e) => e.getBoundingClientRect().bottom <= document.querySelector("#nav").getBoundingClientRect().top)));
   ok("jeden główny przycisk na ekranie", (await p.locator("main .btn.primary:visible").count()) === 1, await p.locator("main .btn.primary:visible").allInnerTexts());
   ok("na Dziś nie ma XP, monet ani rangi", !/XP|monet|ranga/i.test(await p.locator("main .greet").innerText()) && !(await p.locator("main .rk").count()));
   await p.click('.dt-przed [aria-label="Zmień przedmiot"]'); await p.waitForSelector(".dt-lista");
   ok("okno „Czego się uczysz?”: tylko przedmioty z lekcjami, bieżący zaznaczony", (await p.locator("#layer .dt-row").count()) === 2 && /Logistyka/.test(await p.locator('#layer .dt-row[aria-current="true"]').innerText()));
   await p.locator("#layer .dt-row", { hasText: "Makroekonomia" }).click(); await p.waitForTimeout(400);
-  ok("wybór przedmiotu działa od razu", /Makroekonomia/.test(await karta(p)) && /Rzadkość/.test(await karta(p)) && /Lekcja 1 z 3/.test(await karta(p)), await karta(p));
+  ok("wybór przedmiotu działa od razu", /Makroekonomia/.test(await karta(p)) && /Następna: Rzadkość/.test(await karta(p)), await karta(p));
+  await p.click(".dt-zero"); await p.waitForTimeout(400); ok("„Lekcje od zera” otwierają kurs wybranego przedmiotu", (await p.evaluate(() => location.hash)) === "#/kurs/mk"); await p.goBack(); await p.waitForSelector(".dt-karta");
   await p.waitForTimeout(1500); await p.reload(); await p.waitForSelector(".dt-karta"); await p.waitForTimeout(500);
   ok("wybór zostaje po odświeżeniu", /Makroekonomia/.test(await karta(p)), await karta(p));
   ok("Dziś bez błędów w konsoli", !p.errors.length, p.errors); await p.context().close();
@@ -66,7 +69,7 @@ const przejdz = async (p, dobrze) => {
   ok("koniec: „Lekcja zrobiona” i zdanie o fiszkach", /Lekcja zrobiona/.test(k) && /2 fiszki/.test(k), k);
   ok("koniec: jeden przycisk „Gotowe”, bez XP i monet", (await p.locator(".lp-cta").innerText()) === "Gotowe" && !/XP|monet/i.test(k), k);
   await p.click(".lp-cta"); await p.waitForTimeout(900); const t = await karta(p);
-  ok("po „Gotowe”: Dziś, lekcja 1 zrobiona, następna gotowa", /Rzadkość[\s\S]*Zrobione[\s\S]*Popyt[\s\S]*Lekcja 2 z 3/.test(t), t);
+  ok("po „Gotowe”: Dziś z następną lekcją", /Następna: Popyt/.test(t) && !/Rzadkość/.test(t), t);
   ok("po lekcji bez okna na środku ekranu", !(await p.locator("#layer .scrim").count()));
   ok("lekcja bez błędów w konsoli", !p.errors.length, p.errors); await p.context().close();
 }
@@ -75,6 +78,15 @@ const przejdz = async (p, dobrze) => {
   ok("słaby wynik: liczba dobrych i „Spróbuj jeszcze raz”, bez „Lekcja zrobiona”", /Dobrze: 0 z 3/.test(k) && /Spróbuj jeszcze raz/.test(k) && !/Lekcja zrobiona/.test(k), k);
   await p.locator(".lp-kdalej .link", { hasText: "Spróbuj jeszcze raz" }).click(); await p.waitForTimeout(500);
   ok("„Spróbuj jeszcze raz” wraca do pytań", !(await p.locator(".lp-koniec").count()) && (await p.locator(".lp-stage .opt").count()) >= 2); await p.context().close();
+}
+// 3a. Kurs skończony albo wszystkie lekcje zrobione: główny jest ten przycisk, w którym jest jeszcze coś do zrobienia
+{
+  const mk = Array.from({ length: 10 }, (_, i) => "mk" + (i + 1)), p = await open({ prog: { pref: { dzis: M }, kurs: { mk } } });
+  ok("po całym kursie główne są zwykłe lekcje", (await p.locator(".btn.primary.dt-start").count()) === 1 && !(await p.locator(".btn.primary.dt-zero").count()), await karta(p)); await p.context().close();
+  const g = await open({ prog: { done: { K1: 1, K2: 1, K3: 1, G1: 1 } } }), t = await karta(g);
+  ok("wszystkie lekcje zrobione: drugi przycisk to próbny test", /Próbny test[\s\S]*Wszystkie lekcje zrobione/.test(t) && !/Następna/.test(t), t); await g.context().close();
+  const f = await open({ lang: "pl", ls: { "bm-rocznik": "wefiz-fir-1-st-2026" }, prog: { pref: { dzis: M } } }); await f.evaluate(() => { window.SKROT_ROCZNIK = { id: "wefiz-fir-1-st-2026" }; ZD_APP.render(); }); const x = await karta(f);
+  ok("kierunek bez kursów: jeden zielony przycisk, bez zdań „co wybrać”", (await f.locator(".dt-wyb").count()) === 1 && (await f.locator(".btn.primary.dt-start").count()) === 1 && !/Jeżeli/.test(x), x); await f.context().close();
 }
 // 3. Rodzaje kont
 {
@@ -91,7 +103,7 @@ const przejdz = async (p, dobrze) => {
   const e = await open({ lang: "en", w: 360, h: 740 }), t = (await e.locator("main").innerText()).replace(/zł/g, "");
   ok("EN 360: bez polskich tekstów i przewijania w bok", !/[ąćęłńóśźż]/i.test(t) && (await e.evaluate(() => document.documentElement.scrollWidth <= innerWidth)), t.match(/.*[ąćęłńóśźż].*/gi)); await e.context().close();
   const k = await open({ w: 1280, h: 800, ctx: { colorScheme: "dark" } });
-  ok("1280 ciemny: „Zacznij” na pierwszym ekranie, bez przewijania w bok", await k.locator(".dt-start").evaluate((x) => x.getBoundingClientRect().bottom < innerHeight && document.documentElement.scrollWidth <= innerWidth)); await k.context().close();
+  ok("1280 ciemny: oba przyciski na pierwszym ekranie, bez przewijania w bok", await k.locator(".dt-start").evaluate((x) => x.getBoundingClientRect().bottom < innerHeight && document.documentElement.scrollWidth <= innerWidth)); await k.context().close();
 }
 await b.close();
 for (const w of wyniki) console.log(w.join(" "));
