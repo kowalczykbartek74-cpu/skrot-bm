@@ -231,7 +231,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 - `prefers-reduced-motion` i `html.calm`: animacje nie startują same.
 
 **Włączanie:**
-- przedmiot po przedmiocie, gdy jego lekcje mają `dzial` z paczki;
+- przedmiot po przedmiocie, gdy jego lekcje mają `dzial` albo `karty` z paczki;
 - `?prosto=0` wyłącza (zapamiętane w `localStorage bm-prosto`), `?prosto=1` włącza bez paczki;
 - testy starego wyglądu dostają `bm-prosto = "0"` w `docs/gry/test/lib.mjs`.
 
