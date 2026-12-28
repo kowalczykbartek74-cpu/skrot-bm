@@ -96,9 +96,9 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 {
   const p = await open({ hash: "/material/L2" });
   await p.waitForSelector(".ps-lek li", { timeout: 10000 }).catch(() => {});
-  const cz = await p.locator(".ps-lek b").allTextContents();
-  ok("ekran lekcji: najpierw teoria, potem trening i sprawdzenie", cz[0] === "Pochodna" || (cz.indexOf("Trening") > 0 && cz.indexOf("Sprawdzenie na koniec") > cz.indexOf("Trening")), cz);
-  ok("ekran lekcji: ściąga, fiszki, quiz i cała lekcja pod częściami", (await p.locator(".ps-lista b").allTextContents()).join("|").startsWith("Ściąga z tej lekcji|Fiszki|Quiz|Cała lekcja tekstem"));
+  const cz = await p.locator(".ps-kroki b").allTextContents();
+  ok("ekran lekcji: kroki Zrozum, Poćwicz, Sprawdź się", cz.join("|") === "Zrozum|Poćwicz|Sprawdź się", cz);
+  ok("ekran lekcji: ściąga, fiszki i quiz zwinięte w „Dodatkach”", !(await p.locator(".ps-dod").evaluate((d) => d.open)) && (await p.locator(".ps-lista b").allTextContents()).join("|").startsWith("Ściąga z tej lekcji|Fiszki|Quiz|"));
   ok("„Przyda się z wcześniejszych lekcji” z lekcją 1", /Short 1|Funkcje test/.test(await p.locator(".ps-pre").textContent()));
   ok("jeden przycisk „Zacznij lekcję”", (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję");
   await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
@@ -121,6 +121,28 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   // rozgrzewka po teorii: w talii przed treningiem, nie na początku
   const kol = await p.evaluate(() => { const Z = window.ZD_APP, m = Z.S.materials.find((x) => x.id === "L2"); const d = window.ZD_PROSTO.talia(m, Z.S.content.L2); return d.bites.map((x) => x.kind + ":" + x.cards.filter((c) => /^w-/.test(c.id)).length); });
   ok("rozgrzewka nie przed teorią, tylko w treningu", kol[0].startsWith("sec:0") && kol.some((x) => /^practice:[1-9]/.test(x)), kol);
+  await p.context().close();
+}
+// 2a. Lekcja jednym ciągiem (29.12.2026): wybór z listy otwiera karty, nad kartami krok, po zamknięciu ekran lekcji, zrobiona lekcja prowadzi dalej
+{
+  const p = await open(), wiersz = (n) => p.locator(".ps-kurs .ps-lek .ps-l", { hasText: n });
+  await wiersz("Pochodna test").click(); await p.waitForSelector(".lp", { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
+  ok("wybór lekcji z listy od razu otwiera karty", await p.locator(".lp .lp-card").count() === 1);
+  ok("nad kartami: krok i co zrobić", /^Krok 1 z 3: Zrozum/.test(await p.locator(".ps-krok").textContent()), await p.locator(".ps-krok").textContent());
+  ok("karty: bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
+  await p.goBack(); await p.waitForTimeout(900);
+  ok("„wstecz” zamyka karty i zostawia ekran lekcji", await p.locator(".lp").count() === 0 && await p.locator(".ps-kroki").count() === 1);
+  await p.locator(".ps-kroki .ps-l").nth(2).click(); await p.waitForTimeout(700);
+  ok("krok 3 z ekranu lekcji", /^Krok 3 z 3: Sprawdź się/.test(await p.locator(".ps-krok").textContent()), await p.locator(".ps-krok").textContent());
+  await p.locator(".lp-x").click(); await p.waitForTimeout(700);
+  await p.goBack(); await p.waitForSelector(".ps-kurs"); await p.waitForTimeout(500);
+  ok("„wstecz” z ekranu lekcji wraca do przedmiotu, karty nie otwierają się same", await p.locator(".lp").count() === 0);
+  await p.locator(".ps-dz > summary").first().click(); await wiersz("Funkcje test").click(); await p.waitForTimeout(1200);
+  ok("zrobiona lekcja: zostaje jej ekran, powtórka rozwinięta", await p.locator(".lp").count() === 0 && await p.locator(".ps-dod").evaluate((d) => d.open));
+  ok("zrobiona lekcja: przycisk „Następna lekcja”", (await p.locator(".ps-btn").textContent()) === "Następna lekcja");
+  await p.locator(".ps-btn").click(); await p.waitForSelector(".lp", { timeout: 8000 }).catch(() => {});
+  ok("„Następna lekcja” otwiera karty następnej", await p.locator(".lp").count() === 1 && (await p.locator(".ps-h1").textContent()) === "Pochodna test");
+  ok("lekcja jednym ciągiem bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
 // 2b. Schematy: walidator bez uwag, „Co to jest?” w stanie końcowym, „Jak to działa?” prowadzi przypadek, suwak cofa

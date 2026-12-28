@@ -215,7 +215,9 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 - Zaliczenie (`subjectZal` w `index.html`): każda data raz, próbny test jednym dotknięciem, pod nim krótki quiz, fiszki, plan i zwinięte szczegóły.
 
 **Lekcja:**
-- ten sam pas, lista części (teoria → trening → sprawdzenie na koniec), pod nią ściąga, fiszki, quiz i cała lekcja tekstem;
+- wybór lekcji z listy od razu otwiera karty (`wejdz`); cała lekcja to jeden ciąg, a pasek nad kartami mówi, który to krok i co w nim zrobić (`KROK`);
+- po zamknięciu kart widać ekran lekcji: ten sam pas, trzy kroki (Zrozum → Poćwicz → Sprawdź się) i zwinięte „Dodatki” (ściąga, fiszki, quiz, trudniejsze zadania, cała lekcja tekstem);
+- zrobiona lekcja nie otwiera kart sama: jej przycisk prowadzi do następnej lekcji, a sposoby powtórki są rozwinięte;
 - rozgrzewka i zagadka są po teorii, na początku treningu.
 
 **Karty teorii:**
