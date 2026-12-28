@@ -68,7 +68,7 @@
     { id: "rozroznij", nazwa: "Rozróżnij", typ: "sprawdzam", energia: "zywa", min: 1, rola: ["sprawdzam"], wymaga: function (c) { return t0(c.atomy) >= 2; } },
     // Zastępstwo z etapu 0: pytania z quizu tematu z „Pewny / Zgaduję” i „Dlaczego?”.
     { id: "pytania", nazwa: "Pytania", typ: "sprawdzam", energia: "spokojna", min: 2, rola: ["sprawdzam"], wymaga: function (c) { return t0(c.quiz) >= 3; } },
-    { id: "rewanze", nazwa: "Rewanże", typ: "sprawdzam", energia: "spokojna", min: 1.5, rola: ["poGrze"], wymaga: function (c) { return t0(c.rewanze) >= 1; } },
+    { id: "rewanze", nazwa: "Powtórka błędów", typ: "sprawdzam", energia: "spokojna", min: 1.5, rola: ["poGrze"], wymaga: function (c) { return t0(c.rewanze) >= 1; } },
     { id: "wyjasnij", nazwa: "Wyjaśnij", typ: "tworze", energia: "spokojna", min: 2.5, pisanie: true, rola: ["tworze"], wymaga: function (c) { return !!c.recap; } },
     { id: "cwiczenie", nazwa: "Ćwiczenie", typ: "tworze", energia: "spokojna", min: 3, pisanie: true, rola: ["tworze"], wymaga: function (c) { return t0(c.cwiczenia) >= 1; } },
     { id: "zadanie", nazwa: "Zadanie krok po kroku", typ: "tworze", energia: "spokojna", min: 3, pisanie: true, opcje: ["zdjecie"], rola: ["tworze"], wymaga: function (c) { return t0(c.worked) >= 1; } },
@@ -218,7 +218,7 @@
   function powodTekst(p) {
     switch (p.k) {
       case "kolokwium": return p.dni <= 0 ? "Zaliczenie dziś" : p.dni === 1 ? "Zaliczenie jutro" : "Zaliczenie za " + p.dni + " dni";
-      case "rewanz": return "Czeka rewanż na dziś";
+      case "rewanz": return "Czeka pytanie do poprawy";
       case "po-zajeciach": return "Zajęcia z tego tematu były " + KIEDY[p.kiedy];
       case "przed-zajeciami": return "Zajęcia z tego tematu " + KIEDY[p.kiedy];
       case "zapominanie": return "Fiszki z tego tematu właśnie się zapominają";
