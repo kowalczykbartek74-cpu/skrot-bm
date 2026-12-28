@@ -6,7 +6,7 @@
   "use strict";
   const A = () => window.ZD_APP || {};
   const h = (...a) => A().h(...a);
-  const VER = "20261229", STYLE = ["fonts/katex/katex.css?v=" + VER, "sciaga-a4.css?v=" + VER];
+  const VER = "20261229-2", STYLE = ["fonts/katex/katex.css?v=" + VER, "sciaga-a4.css?v=" + VER];
   const DOK = {}; // id przedmiotu → "loading" | dokument | null
   const ID = (sid) => "sciaga~" + sid;
 
@@ -15,7 +15,7 @@
     DOK[sid] = "loading";
     db.doc("materialSimple/" + ID(sid)).get().then((s) => { const d = s.exists ? s.data() : null; DOK[sid] = d?.format === "zdawalni-sciaga" && d.html ? d : null; })
       .catch(() => { delete DOK[sid]; return "blad"; })
-      .then((e) => { if (e !== "blad" && A().S.route.view === "subject") A().render(); });
+      .then((e) => { if (e !== "blad" && ["subject", "cheat"].includes(A().S.route.view)) A().render(); });
   }
   const stan = (sid) => { chce(sid); return DOK[sid]; };
   const jest = (sid) => { const d = stan(sid); return !!d && typeof d === "object"; };
@@ -49,10 +49,11 @@
   }
 
   async function drukuj(s) {
-    const k = kartki(s.id), miejsce = document.createComment("sciaga");
+    const k = kartki(s.id);
     await k.gotowe;
-    if (k.host.closest(".pp-druk-box")) return;
-    k.host.replaceWith(miejsce);
+    if (k.miejsce) return;
+    // Gdy strona przerysuje się w trakcie druku, widok() wstawi nowy znacznik zamiast kartek, więc nie wyjmie ich z wydruku.
+    k.miejsce = document.createComment("sciaga"); k.host.replaceWith(k.miejsce);
     k.wnetrze.className = ""; k.wnetrze.style.zoom = "";
     // Bez marginesów, bo kartka ma swoje; nazwa strony trafia do nazwy pliku przy „Zapisz jako PDF”.
     const strona = h("style", { text: "@page { size: A4; margin: 0 !important } @media print { html.pp-druk, html.pp-druk body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: #fff !important } }" });
@@ -61,7 +62,7 @@
     document.title = "Ściąga: " + s.pl;
     addEventListener("afterprint", () => {
       document.documentElement.classList.remove("pp-druk"); document.title = tytul; strona.remove();
-      if (miejsce.isConnected) miejsce.replaceWith(k.host);
+      const m = k.miejsce; k.miejsce = null; if (m.isConnected) m.replaceWith(k.host);
       box.remove(); k.dopasuj();
     }, { once: true });
     await document.fonts?.ready;
@@ -96,7 +97,7 @@
       h("h2", { class: "sa4-h", text: EN ? `Cheat sheet: ${s.en || s.pl}` : `Ściąga: ${s.pl}` }),
       h("p", { class: "sa4-pod", text: d.kartek === 1 ? "Cały przedmiot na 1 kartce A4." : EN ? `The whole subject on ${d.kartek} A4 pages.` : `Cały przedmiot na ${d.kartek} kartkach A4.` }),
       h("div", { class: "sa4-btn" }, guzik("Drukuj", "druk", " primary", () => drukuj(s)), d.pdf ? guzik("Pobierz", "plik", "", (b) => pobierz(s, b, info)) : null),
-      info, k.host);
+      info, k.miejsce ? (k.miejsce = document.createComment("sciaga")) : k.host);
   }
 
   // ---------- Panel AI → „Ściągi A4” (tylko admin) ----------
