@@ -8,18 +8,24 @@ html[data-green="dark"]:not([data-theme]) :is(.dt, .dt-okno, .dt-karta, .ps, .ps
 :is(.dt, .dt-okno, .ps, .ps-1, .uxw-linia) .link:hover { text-decoration-color: currentColor; }
 .dt h2 { margin: 0; font: 700 20px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
 .dt-karta { background: var(--dt-card); border: 1px solid var(--dt-line); border-radius: 28px; padding: 16px; color: var(--dt-ink); }
-.dt-przed { display: flex; align-items: center; gap: 14px; margin: -16px -16px 14px; padding: 10px 16px; border-radius: 27px 27px 0 0; background: color-mix(in srgb, var(--pc) 38%, var(--dt-card)); }
-.dt-pt { flex: 1; min-width: 0; }
-.dt-przed > .link { flex: none; }
-.dt-przed .link { color: var(--dt-ink); }
+/* Przełącznik przedmiotu na Dziś: biała karta-przycisk z krawędzią, zielone „Zmień” i zielony pasek z wyjaśnieniem. */
+.dt-przed { display: block; width: 100%; margin: 0 0 18px; padding: 0; overflow: hidden; border: 2px solid var(--dt-line); border-radius: 24px; background: var(--dt-card); color: var(--dt-ink); font: inherit; text-align: left; }
+button.dt-przed { border-color: var(--dt-acc); box-shadow: 0 5px 0 var(--h-acc-edge, var(--dt-acc)); cursor: pointer; }
+button.dt-przed:hover .dt-zmien b { text-decoration: underline; text-underline-offset: 4px; }
+button.dt-przed:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--h-acc-edge, var(--dt-acc)); }
+.dt-pg { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.dt-pt { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.dt-pt > span { font-size: var(--fs-s); line-height: 1.35; color: var(--dt-muted); }
+.dt-pt b { font: 700 var(--fs-l)/1.2 var(--f-head, inherit); }
+.dt-zmien { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px 6px 14px; background: var(--h-acc-soft, var(--accent-soft)); font-size: var(--fs-s); line-height: 1.35; }
+.dt-zmien > span:first-child { display: grid; }
+.dt-zmien b { font: 700 var(--fs-m)/1.35 var(--f-head, inherit); }
+.dt-zmien .dt-ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
 .dt-av { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #10231A; font: 700 15px/1 var(--f-head, inherit); }
 .dt-ico { display: inline-grid; place-items: center; }
-.dt-meta { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; color: var(--dt-ink); font: 500 15px/1.4 var(--f-body, inherit); text-align: left; cursor: pointer; }
-.dt-meta:hover { text-decoration: underline; text-underline-offset: 4px; }
 .dt-linki { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 14px; } .dt-karta > .dt-data { margin-top: 20px; }
 /* Dwa duże przyciski: „Lekcje od zera” i „Lekcje z przedmiotów”. U góry scenka, w której Staś mówi w dymku, kiedy go wybrać. */
 .dt-karta.dt-teraz { padding: 0; border: 0; border-radius: 0; background: none; }
-.dt-teraz > .dt-przed { margin: 0 0 18px; border-radius: 22px; }
 .dt-wybory { display: grid; gap: 22px; }
 .btn.dt-wyb { width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden; border-width: 2px; border-radius: 24px; text-align: left; white-space: normal; font-weight: 500; }
 .btn.dt-wyb:not(.primary) { border-color: var(--dt-line); background: var(--dt-card); color: var(--dt-ink); box-shadow: 0 5px 0 var(--dt-line); }
@@ -64,8 +70,7 @@ html[data-green="dark"]:not([data-theme]) .dt-stas .s7 { stroke: #8CC2F5; } html
 @media (min-width: 900px) {
   .dt { grid-template-columns: minmax(0, 1fr) 340px; gap: 48px; align-items: start; }
   .dt-karta { padding: 32px; }
-  .dt-przed { margin: -32px -32px 28px; padding: 18px 32px; }
-  .dt-teraz > .dt-przed { margin: 0 0 24px; padding: 18px 24px; }
+  .dt-przed { margin-bottom: 24px; } .dt-pg { padding: 16px 20px; } .dt-zmien { padding: 8px 18px 8px 20px; }
   .dt-wybory { gap: 24px; }
   .dt-scena { height: 128px; } .stas-face.dt-stas { width: 104px; height: 94px; } .dt-dymek { max-width: 142px; margin-bottom: 22px; }
   .dt-wtx { gap: 5px; padding: 16px 18px 20px; } .dt-wtx > b { font-size: 21px; }
