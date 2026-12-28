@@ -92,6 +92,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Logistyka od zera": "Logistics from scratch",
 "Finanse od zera": "Finance from scratch",
 "Zarządzanie od zera": "Management from scratch",
+"Zarządzanie ludźmi od zera": "HR management from scratch",
 "Własność intelektualna od zera": "Intellectual property from scratch",
 "Narzędzia IT od zera": "IT tools from scratch",
 "Ekonomia biznesu od zera": "Business economics from scratch",
