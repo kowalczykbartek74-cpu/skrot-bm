@@ -9,7 +9,7 @@
 (() => {
   "use strict";
   const A = () => window.ZD_APP || {}, P = () => A().pp || {}, h = (...a) => A().h(...a);
-  const WERSJA = "20261228-3"; // podbij przy zmianie kurs/silnik.js albo kurs/kurs.css
+  const WERSJA = "20261228-4"; // podbij przy zmianie kurs/silnik.js albo kurs/kurs.css
   const KURSY = {
     "analiza-matematyczna": { id: "an", t: "Analiza od zera", en: "Calculus from scratch", n: 25,
       ikona: '<rect x="6" y="6" width="68" height="68" rx="18" fill="#E3F0FD"/><path d="M16 62V16M16 62h50" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><path d="M18 58C34 56 48 46 60 20" fill="none" stroke="#1C6FB8" stroke-width="6" stroke-linecap="round"/><path d="M36 56L64 26" stroke="#F08A24" stroke-width="5" stroke-linecap="round"/>' },
