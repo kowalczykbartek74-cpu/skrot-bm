@@ -19551,7 +19551,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   }
   // Fiszki z jednego przedmiotu (29.12.2026): wybór przedmiotu → 10 fiszek → na końcu „Dodaj 5 fiszek”. Najwyżej 15, żeby to było krótkie.
   const FISZ_START = 10, FISZ_WIECEJ = 5;
-  const fiszSid = () => { const ma = (x) => !!x && studyMats(x).length > 0; return [S.route.sid, ls.get("bm-fisz-sid")].find(ma) || dtPrzedmiot()?.sid || ""; };
+  // Przedmioty, w których jest z czego robić fiszki; na start ten sam przedmiot co na Dziś.
+  const fiszKol = () => SUBJECTS.map((x) => x.id).filter((x) => studyMats(x).length);
+  const fiszSid = () => { const kol = fiszKol(); return [S.route.sid, ls.get("bm-fisz-sid"), dtPrzedmiot()?.sid].find((x) => kol.includes(x)) || kol[0] || ""; };
   const fiszDzis = (sid) => { const d = srsDue(sid); return d.due.length + d.fresh.length; };
   const fiszTxt = (n) => `${n} ${plural(n, "fiszka", "fiszki", "fiszek")}`;
   const fiszRusz = (n, slowo) => (EN ? `${slowo === "Dodaj" ? "Add" : "Start"} ${n} ${n === 1 ? "flashcard" : "flashcards"}` : `${slowo} ${n} ${plural(n, "fiszkę", "fiszki", "fiszek")}`);
@@ -19579,8 +19581,9 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
   function fiszkiSource(sid, cards, reszta) {
     const src = reviewSource(sid, cards), koniec = src.done;
     return { ...src, id: "fiszki:" + src.id, title: "Fiszki", label: "Fiszki: " + sFull(sid), stateKey: "bm-pl:fiszki:" + sid, build: () => { const x = src.build(); return { ...x, bites: x.bites.map((b) => ({ ...b, title: "Fiszki" })) }; },
-      done: (st) => ({ ...koniec(st), compact: true, text: reszta.length ? "Możesz skończyć albo wziąć jeszcze kilka." : "Na dziś wystarczy.",
-        actions: reszta.length ? [{ label: fiszRusz(reszta.length, "Dodaj"), fn: () => lpSwap(fiszkiSource(sid, reszta, [])) }] : [] }) };
+      done: (st) => { const k = koniec(st), bledy = LP.deck.bites.flatMap((b) => lpCards(LP.deck.bites.indexOf(b))).some((x) => x.again);
+        return { ...k, compact: true, text: bledy ? k.text : reszta.length ? "Możesz skończyć albo wziąć jeszcze kilka." : "Na dziś wystarczy.",
+        actions: reszta.length ? [{ label: fiszRusz(reszta.length, "Dodaj"), fn: () => lpSwap(fiszkiSource(sid, reszta, [])) }] : [] }; } };
   }
   function fiszkiStart(sid) {
     if (S.route.rvLoading) return;
@@ -19594,7 +19597,7 @@ Format JSON: {"items": [{"k": "klucz bloku przepisany bez zmian", "t": "...", "e
     }).catch(() => { trasa.rvLoading = false; render(); toast("Nie udało się wczytać kart. Spróbuj ponownie."); });
   }
   function fiszkiZmien() {
-    const ten = fiszSid(), kol = (dtPrzedmiot()?.kol || []).filter((x) => studyMats(x.sid).length), inny = kol.filter((x) => subjectById(x.sid)?.sem);
+    const ten = fiszSid(), kol = fiszKol().map((sid) => ({ sid })), inny = kol.filter((x) => subjectById(x.sid)?.sem);
     modal((close) => { const w = (x) => { const n = fiszDzis(x.sid);
         return dtWiersz(x.sid, [n ? `${fiszTxt(n)} na dziś` : null], () => { ls.set("bm-fisz-sid", x.sid); close(); if (S.route.sid) go({ view: "review", sid: x.sid }); else render(); }, { ten: x.sid === ten }); };
       return [h("h2", { text: "Wybierz przedmiot" }), h("div", { class: "dt-lista" }, kol.filter((x) => !inny.includes(x)).map(w)), dtInnySem(inny, w)]; }, "dt-okno");

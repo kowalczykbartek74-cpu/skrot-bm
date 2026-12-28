@@ -134,11 +134,11 @@ let prog = { group: "C111", sub: "A" };
   const p = await strona({ group: "C111", sub: "A", rew: { "z:m2:1": [[day - 2, 0]], "z:m1:0": [[day, 0]] } }, {}, "en");
   await otworz(p, null, 0);
   const panel = await p.locator(".rv-rew").innerText().catch(() => "");
-  ok("E: EN: blok Rematches", /Rematches/.test(panel) && /1 question is waiting for a rematch today\./.test(panel) && !/[ąęłśżź]/.test(panel), panel);
+  ok("E: EN: blok Fix mistakes", /Fix mistakes/.test(panel) && /Fix 1 question/.test(panel) && !/[ąęłśżź]/.test(panel), panel);
   await shot(p, "rew-powtorki-en");
   await p.goto(BASE + "index.html#/"); await p.waitForTimeout(1500);
   const dz = await p.locator(".sk-now").innerText();
-  ok("E: EN: Dziś „Including 1 rematch”", /Including 1 rematch\./.test(dz), dz);
+  ok("E: EN: Dziś „Including 1 question to fix”", /Including 1 question to fix\./.test(dz), dz);
   ok("E: bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
