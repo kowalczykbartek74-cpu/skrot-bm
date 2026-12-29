@@ -48,7 +48,7 @@ const b = await chromium.launch();
 // ---------- Terminy ----------
 { const p = await open(b, { konto: "platne", hash: "/terms", ls: LS });
   const w = (await p.locator(".tr-lista .tr-w").allInnerTexts()).map((t) => t.replace(/\s+/g, " "));
-  ok("terminy: jedna lista po kolei, z własnym wpisem i liczbą dni", /Logistyka Raport z logistyki, 9 listopada, 23:59 3 dni/.test(w[0]) && /Makroekonomia Kolokwium 1: PKB, 10 listopada, 10:00 4 dni/.test(w[1]) && /Nauka do kolokwium Twój wpis, 11 listopada, 18:00/.test(w[2]), w);
+  ok("terminy: jedna lista po kolei, z własnym wpisem i liczbą dni", /^9 lis Logistyka Raport z logistyki, 23:59$/.test(w[0]) && /^10 lis Makroekonomia Kolokwium 1: PKB, 10:00 4 dni$/.test(w[1]) && /^11 lis Nauka do kolokwium Twój wpis, 18:00/.test(w[2]), w);
   ok("terminy: do odhaczenia tylko zadania i projekty", await p.locator(".tr-w", { hasText: "Raport" }).locator(".tr-odhacz").count() === 1 && await p.locator(".tr-w", { hasText: "Kolokwium 1" }).locator(".tr-odhacz").count() === 0);
   await p.locator(".tr-odhacz").first().click(); await p.waitForTimeout(1600); await p.locator("#tr-zrobione > summary").click(); await p.waitForTimeout(300);
   ok("terminy: odhaczone trafia do zwiniętej sekcji „Zrobione”", await p.locator("#tr-zrobione .tr-w.done").count() === 1);

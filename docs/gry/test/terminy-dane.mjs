@@ -1,0 +1,35 @@
+// Terminy roku do testów i zrzutów zakładki Terminy (same nazwy i daty zaliczeń, bez treści lekcji i bez danych osób). Zegar: 29.12.2026.
+export const UID = "00000000-0000-4000-8000-000000000001", ZEGAR = "2026-12-29T12:00:00+01:00";
+const AM = "analiza-matematyczna", M = "makroekonomia", PF = "podstawy-finansow", IT = "narzedzia-it-w-zarzadzaniu", ZZL = "zarzadzanie-zasobami-ludzkimi", L = "logistyka", PZ = "podstawy-zarzadzania", EB = "ekonomia-biznesu";
+const t = (title, type, subjectId, date, o = {}) => ({ title, type, subjectId, date, createdAt: 1, ...o }), ok = { approx: true }, g = (...groups) => ({ groups });
+export const deadlines = Object.fromEntries([
+  t("Projekt z IT Tools: analiza danych w Excelu (lab A)", "projekt", IT, "2026-11-26", g("C112")),
+  t("Obowiązkowy test poziomujący z języka obcego", "test", null, "2026-12-31"),
+  t("Kolokwium z ćwiczeń (próg 50%)", "kolokwium", AM, "2027-01-15", { part: "CW", ...ok, ...g("C112") }),
+  t("Kolokwium z wykładu (test, ponad 50%)", "kolokwium", M, "2027-01-15", { part: "W" }),
+  t("Kolokwium z ćwiczeń (test i pytania otwarte)", "kolokwium", M, "2027-01-15", { part: "CW", ...g("C111") }),
+  t("Test z wykładu w Forms (sala 002)", "test", PF, "2027-01-20", { part: "W", time: "12:00" }),
+  t("Projekt grupowy z analizy danych (lab A, 40% oceny)", "projekt", IT, "2027-01-22", { ...ok, ...g("C111") }),
+  t("Kolokwium z ćwiczeń (próg 50%)", "kolokwium", AM, "2027-01-22", { part: "CW", ...ok, ...g("C111", "C113") }),
+  t("Kolokwium z ćwiczeń (test i pytania otwarte)", "kolokwium", M, "2027-01-22", { part: "CW", ...g("C112", "C113") }),
+  t("Projekt semestralny: analiza logistyki w prawdziwej firmie", "projekt", L, "2027-01-26", g("C112")),
+  t("Zaliczenie wykładu: test jednokrotnego wyboru", "kolokwium", "prawo", "2027-01-26", { part: "W" }),
+  t("Zaliczenie ćwiczeń (testy, zaangażowanie)", "kolokwium", L, "2027-01-26", { part: "CW", ...ok, ...g("C111", "C112") }),
+  t("Zaliczenie wykładu (pytania otwarte)", "kolokwium", IT, "2027-01-27", { part: "W" }),
+  t("Test z wykładu", "kolokwium", L, "2027-01-27", { part: "W", ...ok }),
+  t("Drugie kolokwium z ćwiczeń (próg 60%)", "kolokwium", PZ, "2027-01-27", { part: "CW", ...ok, ...g("C112", "C113") }),
+  t("Projekt grupowy z analizy danych (lab A, 40% oceny)", "projekt", IT, "2027-01-28", { ...ok, ...g("C112", "C113") }),
+  t("Test na ostatnich ćwiczeniach (próg 60%)", "kolokwium", ZZL, "2027-01-29", { part: "CW", ...ok, ...g("C111") }),
+  t("Test na ostatnich ćwiczeniach (próg 60%)", "kolokwium", ZZL, "2027-02-01", { part: "CW", ...ok, ...g("C112") }),
+  t("Kolokwium z ćwiczeń: studium przypadku", "kolokwium", EB, "2027-02-01", { part: "CW", ...ok }),
+  t("Drugie kolokwium z ćwiczeń (próg 60%)", "kolokwium", PZ, "2027-02-01", { part: "CW", ...ok, ...g("C111") }),
+  t("Egzamin pisemny (w sesji 2–15.02)", "egzamin", AM, "2027-02-02", { part: "W", ...ok }),
+  t("Egzamin pisemny (w sesji 2–15.02)", "egzamin", ZZL, "2027-02-02", { part: "W", ...ok }),
+  t("Egzamin (w sesji 2–15.02, próg 60%)", "egzamin", PZ, "2027-02-02", { part: "W", ...ok }),
+  t("Sesja egzaminacyjna (do 15.02)", "wydarzenie", null, "2027-02-02"),
+  t("Egzamin: studium przypadku (w sesji 2–15.02)", "egzamin", EB, "2027-02-02", { part: "W", ...ok }),
+  t("Sesja poprawkowa (do 28.02)", "wydarzenie", null, "2027-02-22"),
+  t("Termin rozliczenia semestru zimowego", "formalnosci", null, "2027-02-28"),
+  t("Prezentacja tematów 1–6", "prezentacja", PF, "2026-10-20"),
+  t("Zaliczenie wykładu (najpewniej test)", "kolokwium", "ochrona-wlasnosci-intelektualnej", "2026-11-23", { part: "W", ...ok }),
+].map((x, i) => ["d" + i, x]));
