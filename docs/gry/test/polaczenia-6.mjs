@@ -40,6 +40,23 @@ await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 await p.goBack(); await p.waitForTimeout(400); ok("„wstecz” wraca do listy przedmiotów", (await p.evaluate(() => location.hash)) === "#/mapa" && (await p.locator(".mt-w").count()) > 0);
 ok("mapa: bez tekstu o różnicy liczników", !/Licznik „umiesz”/.test(await p.locator("main").innerText()), "");
 await shot(p, "polaczenia6-mapa");
+// Komputer: nagłówek mapy przewija się razem ze stroną i nie zasłania tematów; na stronie przedmiotu dalej jest przyklejony.
+const AN = Object.fromEntries(Array.from({ length: 14 }, (_, i) => { const [id, m] = L("an" + (i + 1), i + 1, "Lesson " + (i + 1)); return [id, { ...m, subjectId: "analiza-matematyczna" }]; }));
+const pc = await page(b, { konto: "platne", w: 1280, h: 700, ls: { ...LS, "bm-prosto": "1", "mock-docs": JSON.stringify({ materials: { ...MAT, ...AN } }) } });
+await pc.clock.setFixedTime(new Date("2026-11-04T12:00:00+01:00"));
+await pc.goto(BASE + "index.html#/"); await pc.waitForTimeout(2000);
+for (const w of [960, 1280]) {
+  await pc.setViewportSize({ width: w, height: 700 });
+  await pc.goto(BASE + "index.html#/mapa/analiza-matematyczna"); await pc.waitForTimeout(700);
+  const m = await pc.evaluate(async () => { const zjedz = async (top) => { window.scrollTo({ top, behavior: "instant" }); await new Promise((r) => setTimeout(r, 200)); }; await zjedz(0);
+    const n = document.querySelector(".mt-pas"), a = n.getBoundingClientRect().top; await zjedz(600);
+    const b = n.getBoundingClientRect(); return { y: scrollY, ruch: a - b.top, zaslania: [...document.querySelectorAll(".mt-t, .mt-dz h2")].filter((e) => { const t = e.getBoundingClientRect(); return t.height && t.top < b.bottom - 1 && t.bottom > b.top + 1; }).map((e) => e.innerText) }; });
+  ok(`mapa ${w} px: nagłówek nie zasłania tematów przy przewijaniu`, m.y > 200 && Math.abs(m.ruch - m.y) < 2 && !m.zaslania.length, m);
+  await pc.goto(BASE + "index.html#/subject/analiza-matematyczna"); await pc.waitForTimeout(700);
+  const s = await pc.locator(".ps-pas").first().evaluate((e) => getComputedStyle(e).position);
+  ok(`strona przedmiotu ${w} px: nagłówek dalej przyklejony`, s === "sticky", s);
+}
+ok("komputer: bez błędów", !pc.errors.length, pc.errors);
 ok("bez błędów", !p.errors.length, p.errors);
 const en = await page(b, { konto: "platne", lang: "en", w: 375, h: 800, ls: LS });
 await en.clock.setFixedTime(new Date("2026-11-04T12:00:00+01:00"));

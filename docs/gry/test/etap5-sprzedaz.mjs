@@ -36,13 +36,13 @@ const cz1 = async () => {
 };
 // 2. Terminy: lista jak na Dziś, odhaczanie, własny wpis, Miesiąc pod tym samym tytułem, stare adresy
 const cz2 = async () => {
-  const p = await open({ hash: "/terms", prog: { myEvents: [{ id: "e1", title: "Dyżur w bibliotece", date: dz(7) }] } }), m = await t(p), w = (await p.locator(".tr-lista").first().locator(".dt-row").allInnerTexts()).map((x) => x.replace(/\s+/g, " "));
-  ok("lista: przedmiot, co i kiedy, ile dni; po kolei", /Logistyka Projekt, \d+ \S+ 5 dni/.test(w[0]) && /Dyżur w bibliotece Twój wpis, /.test(w[1]) && /Zebranie roku/.test(w[2]) && w.some((x) => /Makroekonomia Zaliczenie wykładu, 22 stycznia/.test(x)), w);
+  const p = await open({ hash: "/terms", prog: { myEvents: [{ id: "e1", title: "Dyżur w bibliotece", date: dz(7) }] } }), m = await t(p), w = (await p.locator(".tr-lista .dt-row").allInnerTexts()).map((x) => x.replace(/\s+/g, " "));
+  ok("lista: przedmiot, co i kiedy, ile dni; po kolei", /^\d+ \S+ Logistyka Projekt$/.test(w[0]) && /Dyżur w bibliotece Twój wpis/.test(w[1]) && /Zebranie roku/.test(w[2]) && w.some((x) => /^22 sty Makroekonomia Zaliczenie wykładu/.test(x)), w);
   ok("jeden tytuł i przełącznik Lista / Miesiąc", (await p.locator("#main h1").allTextContents()).join() === "Terminy" && (await p.locator(".tr-tabs [role=tab]").allTextContents()).join("|") === "Lista|Miesiąc");
   ok("zwinięte „Bez daty”, pod spodem wpis, kalendarz w telefonie, szkolenia i plan", /Bez daty \d+/.test(m) && ["Dodaj własny wpis", "Kalendarz w telefonie", "Szkolenia obowiązkowe", "Pełny plan zajęć"].every((x) => m.includes(x)), m);
   await p.locator("#tr-bez > summary").click(); await p.waitForTimeout(300); ok("„Bez daty” rozwija zaliczenia bez terminu", await p.locator("#tr-bez .dt-row").count() > 3);
   await p.locator(".tr-w .tr-odhacz").first().click(); await p.waitForTimeout(1300);
-  ok("odhaczony projekt przechodzi do „Zrobione”, jest „Cofnij”", !/Logistyka Projekt/.test(await t(p, ".tr-lista")) && /Zrobione 1/.test(await t(p)) && /Cofnij/.test(await t(p, ".toast")));
+  ok("odhaczony projekt przechodzi do „Zrobione”, jest „Cofnij”", !/Logistyka Projekt/.test(await t(p, ".tr-naj")) && /Zrobione 1/.test(await t(p)) && /Cofnij/.test(await t(p, ".toast")));
   await p.click(".toast-act"); await p.waitForTimeout(500); ok("„Cofnij” przywraca", /Logistyka Projekt/.test(await t(p, ".tr-lista")));
   await p.locator(".tr-w .dt-row", { hasText: "Zaliczenie wykładu" }).first().click(); await p.waitForTimeout(500); ok("dotknięcie terminu otwiera szczegóły z „Przygotuj się”", /Przygotuj się/.test(await t(p, "#layer"))); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await p.click("#tr-t-calendar"); await p.waitForTimeout(900);

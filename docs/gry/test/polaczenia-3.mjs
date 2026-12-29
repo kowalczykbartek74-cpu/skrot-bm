@@ -27,7 +27,7 @@ await p.clock.setFixedTime(CZAS);
 p.on("dialog", (d) => d.accept());
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(2500);
 const t0 = await p.locator(".tr-w", { hasText: "Ochrona własności" }).first().innerText().catch(() => "");
-ok("przed: Terminy OWI „ok. 23 listopada” (data szacowana)", /ok\. 23 listopada/.test(t0), t0);
+ok("przed: Terminy OWI „ok. 23 listopada” (data szacowana)", /ok\.\s+23\s+lis/.test(t0), t0);
 
 // ---- własna data w Przygotuj się
 await p.goto(BASE + `index.html#/exam/${OWI}`); await p.waitForTimeout(1200);
@@ -36,7 +36,7 @@ const hero = await p.locator(".sk-exam").innerText();
 ok("plan: 26 dni do 30.11", /26/.test(hero) && /30 lis/.test(hero), hero.slice(0, 300));
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(900);
 const t1 = await p.locator(".tr-w", { hasText: "Ochrona własności" }).allInnerTexts();
-ok("Terminy: OWI 30 lis z „Twoja data”, bez daty szacowanej", t1.length === 1 && /30 lis/.test(t1[0]) && /Twoja data/i.test(t1[0]) && !/ok\. 30/.test(t1[0]), t1);
+ok("Terminy: OWI 30 lis z „Twoja data”, bez daty szacowanej", t1.length === 1 && /30\s+lis/.test(t1[0]) && /Twoja data/i.test(t1[0]) && !/ok\. 30/.test(t1[0]), t1);
 await p.goto(BASE + "index.html#/calendar"); await p.waitForTimeout(900);
 const cell = (d) => p.locator(".cal .day:not(.out)").filter({ has: p.locator(".num", { hasText: new RegExp(`^${d}$`) }) }).first();
 // od 11.12.2026 siatka ma kropki, a treść dnia jest w karcie pod nią
@@ -71,7 +71,7 @@ const mk = Object.entries(pr2.exams || {}).find(([k]) => k.startsWith("makroekon
 ok("Mój wpis typu kolokwium ustawia datę zaliczenia (jedno miejsce)", mk?.[1]?.date === "2026-12-02" && !(pr2.myEvents || []).some((e) => e.date === "2026-12-02"), { mk, my: pr2.myEvents, partSeg });
 await p.goto(BASE + "index.html#/terms"); await p.waitForTimeout(800);
 const tm = await p.locator(".tr-w", { hasText: "Makroekonomia" }).allInnerTexts();
-ok("Terminy: Makroekonomia 2 gru, Twoja data", tm.some((x) => /2 grudnia/.test(x) && /Twoja data/i.test(x)), tm);
+ok("Terminy: Makroekonomia 2 gru, Twoja data", tm.some((x) => /2\s+gru/.test(x) && /Twoja data/i.test(x)), tm);
 ok("bez błędów w konsoli", !p.errors.length, p.errors);
 
 // ---- EN + 375 px
