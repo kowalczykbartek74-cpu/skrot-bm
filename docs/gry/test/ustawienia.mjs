@@ -9,7 +9,8 @@ const open = async (p, hash) => { await p.goto(BASE + "index.html" + hash); awai
 const p = await page(b, { konto: "platne", ls: { "mock-saldo": "156" } });
 await open(p, "#/more");
 const H = await p.evaluate(() => document.documentElement.scrollHeight);
-ok("Konto na telefonie: najwyżej 1,3 ekranu", H < 844 * 1.3, H);
+// 29.12.2026: na górze doszły Staś i szukanie, osiem funkcji stoi w dwóch działach (razem ze stopką ok. 1,6 ekranu)
+ok("Konto na telefonie: najwyżej 1,65 ekranu", H < 844 * 1.65, H);
 ok("w Koncie nie ma kafli ani przełączników motywów", (await p.locator(".more-tile, .more-themes, .kt [role=switch]").count()) === 0);
 await shot(p, "ust-more");
 await p.locator(".ps-w", { hasText: "Postępy i nagrody" }).click(); await p.waitForTimeout(500);
@@ -33,9 +34,10 @@ await p.locator(".set-tabs .tab", { hasText: "Konto" }).click(); await p.waitFor
 const konto = await p.locator(".more-row").allInnerTexts();
 ok("zakładka Konto: dostęp, hasło, urządzenia, wyloguj", /#\/ustawienia\/konto$/.test(p.url()) && konto.some((x) => /Konto i dostęp/.test(x)) && konto.some((x) => /Wyloguj/.test(x)), [p.url(), konto]);
 await shot(p, "ust-konto");
-await p.locator(".set-tabs .tab", { hasText: "Pomoc" }).click(); await p.waitForTimeout(300);
+await open(p, "#/more"); await p.locator(".kt .ps-w", { hasText: "Pomoc" }).click(); await p.waitForTimeout(500);
+ok("Pomoc to osobny ekran: własny tytuł, znak i bez zakładek Ustawień", (await p.locator("#main h1").innerText()).trim() === "Pomoc" && (await p.locator("#main h1 .kt-ik").count()) === 1 && (await p.locator(".set-tabs").count()) === 0);
 const pomoc = await p.locator(".more-row").allInnerTexts();
-ok("zakładka Pomoc: pytania i ikona na ekranie telefonu", pomoc.length === 2 && /Pomoc i kontakt/.test(pomoc[0]) && /na ekranie telefonu/.test(pomoc[1]), pomoc);
+ok("Pomoc: pytania i ikona na ekranie telefonu", pomoc.length === 2 && /Pomoc i kontakt/.test(pomoc[0]) && /na ekranie telefonu/.test(pomoc[1]), pomoc);
 await open(p, "#/shop");
 ok("Polecaj i zarabiaj w sklepie", (await p.locator(".more-row", { hasText: "Polecaj i zarabiaj" }).count()) === 1);
 await p.locator(".more-row", { hasText: "Polecaj i zarabiaj" }).click(); await p.waitForTimeout(500);
