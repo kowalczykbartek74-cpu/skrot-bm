@@ -274,7 +274,8 @@ html.calm .pp-zapisane { animation: none; }
 .kz-karta:hover { border-color: var(--h-acc, var(--accent)); }
 .kz-karta:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .kz-karta:focus-visible { outline: 3px solid var(--h-acc, var(--accent)); outline-offset: 2px; }
-.kz-ik { flex: none; width: 52px; height: 52px; } .kz-ik svg { display: block; width: 100%; height: 100%; }
+.kz-karta > .stas-face { flex: none; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+.kz-op > .kz-kiedy { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--dt-link, var(--accent-text)); }
 .kz-op { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .kz-op b { font: 700 18px/1.3 var(--f-body, inherit); overflow-wrap: break-word; }
 .kz-op small { font-size: 15px; line-height: 1.4; color: var(--dt-muted, var(--muted)); }
@@ -293,3 +294,83 @@ html.calm .pp-zapisane { animation: none; }
 .sa4-lista { margin-top: 24px; }
 @media (max-width: 760px) { .sa4-kartki { margin-inline: calc(-1 * var(--ps-b, 16px)); } }
 @media print { .pp-druk-box .sa4-kartki { margin: 0; } }
+
+/* ---------- Przedmioty (29.12.2026): karty z rysunkami, przedmiot, Lekcje i Zaliczenie jako białe karty ---------- */
+.dt-av.rys { --ik-t: color-mix(in srgb, var(--pc) 58%, #fff); border-radius: 27%; overflow: hidden; background: var(--ik-t); }
+.dt-av.rys svg { display: block; width: 100%; height: 100%; }
+.prz, .prz-przed { --prz-r: 24px; }
+.prz { --dt-acc: var(--h-acc, var(--accent)); --dt-link: var(--h-acc-edge, var(--accent-text, var(--accent))); --dt-line: var(--dt-linia, var(--h-line, var(--line))); --dt-card: var(--h-card, var(--surface)); --dt-ink: var(--h-ink, var(--ink)); --dt-muted: var(--h-muted, var(--muted)); display: grid; gap: 32px; color: var(--dt-ink); }
+html[data-green="dark"]:not([data-theme]) .prz { --dt-link: var(--h-acc); }
+#main .prz[hidden] { display: none; }
+html body #main .prz h2 { margin: 0 0 12px; font: 700 20px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+.prz-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.prz-k { display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0; min-height: 96px; box-sizing: border-box; padding: 12px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); box-shadow: 0 4px 0 var(--dt-line); color: var(--dt-ink); font: inherit; text-align: left; cursor: pointer; }
+.prz-k:hover { border-color: var(--dt-acc); } .prz-k:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dt-line); }
+.prz-k > .dt-av { width: 68px; height: 68px; font-size: 20px; }
+.prz-k > .ico { flex: none; width: 22px; height: 22px; color: var(--dt-muted); }
+.prz-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.prz-t > b { font: 700 18px/1.2 var(--f-head, inherit); overflow-wrap: break-word; }
+.prz-t small, .prz-pas small { font-size: 14px; line-height: 1.4; color: var(--dt-muted); }
+.prz-post { display: flex; align-items: center; gap: 10px; margin-top: 2px; } .prz-post small { flex: none; }
+.prz-pasek { flex: 1; min-width: 40px; height: 10px; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--dt-line) 80%, var(--dt-muted) 12%); }
+.prz-pasek i { display: block; height: 100%; min-width: 10px; border-radius: 99px; background: var(--dt-acc); }
+:is(.prz-t, .prz-pas) .prz-gotowe { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--dt-link); } .prz-gotowe .ico, .prz-gotowe .ico svg { width: 18px; height: 18px; } .prz-gotowe .ico svg { stroke-width: 3; }
+.prz-dod { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.prz-dod button { display: grid; justify-items: start; align-content: space-between; gap: 10px; min-height: 96px; padding: 14px; border: 2px solid var(--dt-line); border-radius: 20px; background: var(--dt-card); color: var(--dt-ink); font: inherit; text-align: left; cursor: pointer; }
+.prz-dod button:hover { border-color: var(--dt-acc); }
+.prz-dod .ico { width: 26px; height: 26px; color: var(--dt-acc); } .prz-dod .ico svg { width: 26px; height: 26px; }
+.prz-dod b { font: 700 16px/1.25 var(--f-head, inherit); }
+@media (min-width: 720px) { .prz-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .prz-dod { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* przedmiot: rysunek obok nazwy, pasek postępu, zakładki z ikonami */
+.prz-pas { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: center; }
+.prz-pas > .ps-wstecz, .prz-pas > .ps-btn { grid-column: 1 / -1; }
+.prz-pas > .dt-av { grid-column: 2; grid-row: 2 / span 2; width: 88px; height: 88px; font-size: 26px; box-shadow: 0 0 0 4px var(--dt-card); }
+.prz-pas > .ps-h1 { align-self: end; } .prz-pas > .ps-pod { align-self: start; }
+.prz-pas .prz-post { margin-top: 8px; } .prz-pas .prz-pasek { background: var(--dt-card); } .prz-pas small { display: block; margin-top: 2px; color: var(--dt-ink); } .prz-pas .prz-post small { margin: 0; } .prz-pas .prz-gotowe { color: var(--dt-ink); }
+.ps-tabs.prz-tabs { gap: 4px; padding: 5px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); }
+.ps-tabs.prz-tabs button { display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 62px; margin: 0; border: 0; border-radius: 17px; }
+.prz-tabs button .pp-ico { width: 24px; height: 24px; }
+.ps-tabs.prz-tabs button[aria-selected="true"] { background: var(--h-acc-soft, var(--accent-soft)); }
+.prz-tabs button:focus-visible { outline: 3px solid var(--dt-acc); outline-offset: 1px; }
+.prz-przed #ps-panel { margin-top: -4px; }
+/* białe karty: działy, ściąga, szczegóły */
+.prz-przed :is(.ps-kurs, .ps-zal, .pp-sc-wynik) > .ps-dz, .prz-przed .sa4-lista { margin: 0; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); }
+.prz-przed .sa4-lista { margin-top: 24px; }
+.prz-przed :is(.ps-kurs, .pp-sc-wynik) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.prz-przed .ps-dz > summary { min-height: 68px; padding: 8px 16px; border-radius: 22px; } .prz-przed .ps-dz > summary > b { font: 700 18px/1.25 var(--f-head, inherit); }
+.prz-przed .ps-dz > summary:focus-visible { outline: 3px solid var(--dt-acc); outline-offset: -1px; }
+.prz-przed .ps-dz > :not(summary) { padding-inline: 16px; }
+.prz-przed .ps-kurs .ps-dz[open] > summary .ps-ile { display: inline; }
+.prz-przed .ps-mat > .list { padding-bottom: 16px; }
+/* lekcje w dziale: kółka na jednej linii, bieżąca wyróżniona */
+.prz-przed .ps-kurs .ps-lek { padding: 0 8px 10px; }
+.prz-przed .ps-lek li { position: relative; }
+.prz-przed .ps-lek li:not(:last-child)::after { content: ""; position: absolute; left: 27px; top: 50%; height: 100%; border-left: 3px solid var(--dt-line); } .prz-przed .ps-lek li.ok:not(:last-child)::after { border-color: var(--dt-acc); }
+.prz-przed .ps-lek .ps-l { position: relative; z-index: 1; min-height: 64px; padding: 8px; border-radius: 18px; }
+.prz-przed .ps-lek .ps-nr { width: 40px; height: 40px; font-size: 16px; }
+.prz-przed .ps-lek .ps-wt b { font-size: 17px; }
+.prz-przed .ps-lek .teraz > .ps-l { background: var(--h-acc-soft, var(--accent-soft)); }
+.prz-przed .ps-lek .teraz .ps-nr { border-color: var(--dt-acc); background: var(--dt-card); } .prz-przed .ps-lek .teraz small { font-weight: 700; color: var(--dt-link); }
+.prz-przed .kz-karta { min-height: 88px; margin: 0; border-radius: var(--prz-r); box-shadow: 0 4px 0 var(--dt-line); } .prz-przed .kz-karta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dt-line); }
+.prz-przed .kz-op b { font: 700 18px/1.25 var(--f-head, inherit); }
+/* Zaliczenie: kartki z kalendarza, próbny test ze Stasiem, ćwiczenia z ikonami */
+.prz-przed .ps-zal.zl { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 0; }
+.zl-karta { box-sizing: border-box; padding: 4px 16px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); } .ps-dl.zl-karta { padding-block: 16px; }
+.zl-cz { display: grid; grid-template-columns: 60px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 0; } .zl-cz + .zl-cz { border-top: 1px solid var(--dt-line); }
+html body #main .zl-cz h2, html body #main .zl-h { margin: 0; font: 700 18px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+html body #main .zl-h { margin-top: 8px; font-size: 20px; }
+.zl-cz p { margin: 2px 0 0; font-size: 16px; line-height: 1.45; } .zl-cz .zl-kiedy { font-size: 14px; color: var(--dt-muted); }
+.zl-data { box-sizing: border-box; display: grid; align-content: center; justify-items: center; width: 60px; min-height: 62px; border: 2px solid var(--dt-acc); border-radius: 16px; background: var(--h-acc-soft, var(--accent-soft)); color: var(--dt-ink); }
+.zl-data small { font: 700 14px/1.1 var(--f-head, inherit); } .zl-data b { font: 800 26px/1.05 var(--f-head, inherit); }
+.zl-data:is(.ok, .brak) { border: 2px dashed var(--dt-muted); background: none; } .zl-data.brak { color: var(--dt-muted); }
+.zl-ocena { display: grid; gap: 2px; margin: 0; padding: 14px 0; border-top: 1px solid var(--dt-line); font-size: 15px; line-height: 1.45; } .zl-ocena b { font: 700 16px/1.3 var(--f-head, inherit); }
+.zl-test { overflow: hidden; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); } .prz-przed .zl-test > .ps-btn { width: calc(100% - 32px); margin: 16px 16px 20px; }
+.prz-przed .zl > .ps-lista { padding: 0 16px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); } .prz-przed .zl > .ps-lista:empty { display: none; }
+.zl > .ps-lista > .ps-w:first-child { border-top: 0; } .zl > .ps-lista > .ps-w { min-height: 70px; }
+.ps-w > .zl-ik { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--h-acc-soft, var(--accent-soft)); color: var(--dt-link); } .zl-ik .ico, .zl-ik .ico svg { width: 24px; height: 24px; }
+@media (min-width: 900px) {
+  .prz-pas { grid-template-columns: minmax(0, 1fr); } .prz-pas > .dt-av { grid-column: 1; grid-row: auto; width: 112px; height: 112px; margin: 4px 0 14px 4px; }
+  .ps-tabs.prz-tabs button { grid-auto-flow: column; justify-content: center; align-items: center; min-height: 52px; gap: 10px; }
+  .prz-przed .zl-test > .ps-btn { width: 360px; }
+}

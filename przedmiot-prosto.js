@@ -58,6 +58,8 @@
     dumbbell: '<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    kartka: '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9.5 13h6M9.5 17h4"/>',
+    cel: '<path d="M5.5 21V4M5.5 4.500h12.500l-2.500 4 2.500 4H5.500"/>',
     warn: '<path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
   };
   function ico(n, cls) {
@@ -840,9 +842,10 @@
   }
 
   // ---------- pas na górze przedmiotu i lekcji (22.12.2026, etap 3): powrót, nazwa, jedno zdanie, jeden zielony przycisk ----------
-  const pas = (sid, dokad, powrot, tytul, pod, btn) => h("section", { class: "ps-pas", style: `--pc:${P().subjPc(sid)}` },
+  // znak: obrazek przedmiotu obok nazwy (tylko ekran przedmiotu).
+  const pas = (sid, dokad, powrot, tytul, pod, btn, znak) => h("section", { class: "ps-pas" + (znak ? " prz-pas" : ""), style: `--pc:${P().subjPc(sid)}` },
     h("button", { type: "button", class: "ps-wstecz", "aria-label": powrot, onclick: () => A().go(dokad) }, ico("chev")),
-    h("h1", { class: "ps-h1", text: tytul }), h("div", { class: "ps-pod" }, pod), btn);
+    znak || null, h("h1", { class: "ps-h1", text: tytul }), h("div", { class: "ps-pod" }, pod), btn);
   const przycisk = (tekst, fn, o = {}) => h("button", { type: "button", class: "btn primary ps-btn", disabled: o.czeka ? true : null, "aria-busy": o.czeka ? "true" : null, onclick: fn }, o.klodka ? ico("lock") : null, h("span", { text: tekst }));
   const wierszL = (o) => h("li", { class: o.kl || null },
     h("button", { type: "button", class: "ps-l", "aria-current": o.kl === "teraz" ? "step" : null, onclick: o.fn },
@@ -910,18 +913,19 @@
   // ---------- ekran przedmiotu ----------
   const OPEN = {}; // rozwinięte działy (w pamięci strony; render() nie zwija tego, co ktoś otworzył)
   const TABS = [["kurs", "Lekcje"], ["sciaga", "Ściąga"], ["zal", "Zaliczenie"]], STARE_TABS = { cwicz: "zal", zaliczenie: "zal" }; // Ćwicz jest w Zaliczeniu
+  const TAB_ICO = { kurs: "book", sciaga: "kartka", zal: "cel" };
   function przedmiot(s, opts) {
     const prz = P(), S = A().S, units = dzialy(s.id), next = prz.nextLesson(s.id)?.m || null;
     const sp = { units, n: units.reduce((a, u) => a + u.rows.length, 0), doneN: units.reduce((a, u) => a + u.rows.filter((r) => prz.lessonDone(r.l)).length, 0) };
     const chce = STARE_TABS[S.route.tab] || S.route.tab, tab = TABS.some(([k]) => k === chce) ? chce : "kurs";
     const setTab = (k) => { S.route = { ...S.route, tab: k }; A().render(); document.getElementById("ps-t-" + k)?.focus({ preventScroll: true }); };
     const strzalki = (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setTab(TABS[(TABS.findIndex(([k]) => k === tab) + d + TABS.length) % TABS.length][0]); } };
-    const tabs = h("div", { class: "ps-tabs", role: "tablist", "aria-label": "Części przedmiotu", onkeydown: strzalki },
-      TABS.map(([k, l]) => h("button", { type: "button", id: "ps-t-" + k, role: "tab", "aria-selected": String(k === tab), "aria-controls": "ps-panel", tabindex: k === tab ? null : "-1", onclick: () => setTab(k) }, l)));
-    return [h("div", { class: "ps" },
+    const tabs = h("div", { class: "ps-tabs prz-tabs", role: "tablist", "aria-label": "Części przedmiotu", onkeydown: strzalki },
+      TABS.map(([k, l]) => h("button", { type: "button", id: "ps-t-" + k, role: "tab", "aria-selected": String(k === tab), "aria-controls": "ps-panel", tabindex: k === tab ? null : "-1", onclick: () => setTab(k) }, ico(TAB_ICO[k]), h("span", { text: l }))));
+    return [h("div", { class: "ps prz-przed" },
       pas(s.id, { view: "materials" }, "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
-        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null],
-        tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
+        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null, prz.pasek?.(sp.doneN, sp.n)],
+        tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next), prz.znak?.(s.id)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
       h("div", { class: "ps-tresc" }, tabs,
         h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : kurs(s, sp, next))))];
   }
@@ -957,7 +961,7 @@
   function wezel(r, next) {
     const prz = P(), l = r.l, ok = prz.lessonDone(l), lock = prz.locked(l), teraz = next && next.id === l.id, slabo = ok && prz.topicScore?.(l)?.state === "weak";
     return wierszL({ kl: ok ? "ok" : teraz ? "teraz" : lock ? "zamk" : "", nr: String(prz.lessonNo(l)), ikona: ok ? "check" : lock ? "lock" : null, tytul: krotko(l),
-      pod: slabo ? "Warto powtórzyć" : !ok && r.state === "doing" ? "Zaczęta" : null, stan: ok ? "zrobione" : lock ? "w pełnym dostępie" : null, fn: () => wejdz(l) });
+      pod: slabo ? "Warto powtórzyć" : !ok && r.state === "doing" ? "Zaczęta" : teraz ? "Teraz" : null, stan: ok ? "zrobione" : lock ? "w pełnym dostępie" : null, fn: () => wejdz(l) });
   }
 
   // ---------- Ściąga przedmiotu: wszystkie pojęcia i wzory, działami, szukanie PL/EN ----------

@@ -46,7 +46,7 @@ const pomiar = (p) => p.evaluate(() => {
 {
   const p = await open({ hash: "/subject/makroekonomia" });
   await p.locator("#ps-t-zal").click(); await p.waitForTimeout(900);
-  const t = await main(p), dt = (await p.locator(".ps-dl dt").allTextContents()).join("|");
+  const t = await main(p), dt = (await p.locator(".zl-karta h2, .zl-ocena b").allTextContents()).join("|");
   ok("daty obu części i ocena, każda raz", dt === "Wykład, 22 stycznia|Ćwiczenia, 22 stycznia|Ocena", dt);
   ok("jedyny zielony przycisk to próbny test z najbliższej części", /^Próbny test z (wykładu|ćwiczeń), \d+ minut/.test((await p.locator("#main .btn.primary").allTextContents()).join("|")), await p.locator("#main .btn.primary").allTextContents());
   const w = await p.locator(".ps-zal .ps-lista b").allTextContents();
@@ -57,7 +57,7 @@ const pomiar = (p) => p.evaluate(() => {
   ok("krótki quiz otwiera się od razu", await p.locator(".lp").count() === 1, await main(p)); await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   if (await p.locator(".lp").count()) { await p.locator(".lp-x").first().click(); await p.waitForTimeout(500); }
   await idz(p, "/subject/makroekonomia"); await p.locator("#ps-t-zal").click(); await p.waitForTimeout(700);
-  await p.locator(".ps-zal > .ps-btn").click(); await p.waitForTimeout(2500);
+  await p.locator(".ps-zal .zl-test > .ps-btn").click(); await p.waitForTimeout(2500);
   ok("próbny test startuje jednym dotknięciem", await p.locator(".lp").count() === 1 && await p.evaluate(() => !!window.ZD_APP.LP?.open && window.ZD_APP.LP.src?.kind === "exam"), await p.evaluate(() => [location.hash, document.querySelector(".toast")?.innerText]));
   ok("Zaliczenie bez błędów", !p.errors.length, p.errors); await p.context().close();
   const q = await open({ hash: "/subject/makroekonomia" });
@@ -66,17 +66,17 @@ const pomiar = (p) => p.evaluate(() => {
   const g = await open({ hash: "/subject/makroekonomia", ls: { "bm-group": "", "bm-sub": "" } });
   ok("bez grupy: link „Wybierz grupę” w pasie", /Wybierz grupę/.test(await g.locator(".ps-pas").textContent()));
   await g.locator("#ps-t-zal").click(); await g.waitForTimeout(700); const gt = await main(g);
-  ok("bez grupy: daty ćwiczeń wszystkich grup zamiast cudzej", (await g.locator(".ps-dl dt").allTextContents())[1] === "Ćwiczenia" && /C112 i C113: 15 stycznia/.test(gt), gt); await g.context().close();
+  ok("bez grupy: daty ćwiczeń wszystkich grup zamiast cudzej", (await g.locator(".zl-karta h2").allTextContents())[1] === "Ćwiczenia" && /C112 i C113: 15 stycznia/.test(gt), gt); await g.context().close();
 }
 // 3. Lista przedmiotów: kolejność zaliczeń, postęp dopiero od pierwszej lekcji; wyszukiwarka
 {
-  const p = await open({ hash: "/materials", prog: { done: { K1: Date.now() } } }), t = await main(p), r = await p.locator("#subj-lista .dt-row").allInnerTexts();
-  ok("lista: Makroekonomia pierwsza, z datą i „1 z 3 lekcji”", /^Makroekonomia\s+22 stycznia, 1 z 3 lekcji/.test(r[0].replace(/^M\s+/, "")), r.slice(0, 3));
+  const p = await open({ hash: "/materials", prog: { done: { K1: Date.now() } } }), t = await main(p), r = await p.locator("#subj-lista .prz-k").allInnerTexts();
+  ok("lista: Makroekonomia pierwsza, z datą i „1 z 3 lekcji”", /^Makroekonomia\s+Zaliczenie 22 stycznia\s+1 z 3 lekcji/.test(r[0].trim()), r.slice(0, 3));
   ok("lista bez „Opanowanie 0%”", !/Opanowanie|0%/.test(t), t);
   await p.fill("#q", "Temat"); await p.waitForTimeout(900);
   ok("wyniki szukania zasłaniają listę", !(await p.locator("#subj-lista").isVisible()) && await p.locator("#sr .item").count() > 0);
   await p.fill("#q", ""); await p.waitForTimeout(300);
-  await p.locator("#subj-lista .dt-row").first().click(); await p.waitForTimeout(1200);
+  await p.locator("#subj-lista .prz-k").first().click(); await p.waitForTimeout(1200);
   ok("wiersz otwiera przedmiot z przyciskiem następnej lekcji", (await p.locator(".ps-btn").textContent()) === "Zacznij lekcję 2");
   await p.locator(".ps-lek .ok .ps-l").click(); await p.waitForTimeout(1200);
   ok("zrobiona lekcja: prowadzi do następnej, a nie „Zacznij”", (await p.locator(".ps-btn").textContent()) === "Następna lekcja");
