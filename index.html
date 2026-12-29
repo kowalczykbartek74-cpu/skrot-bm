@@ -8626,6 +8626,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     if (S.group) { let d = new Date(); for (let i = 0; i < 30 && !nextClass; i++, d = addDays(d, 1)) { const k = dkey(d); const c = classesDz(k, S.group, S.sub).find((e) => slug(e.pl) === s.id && !e.off && (k !== dkey(new Date()) || hm(clsEnd(e)) > new Date().getHours() * 60 + new Date().getMinutes())); if (c) nextClass = { k, c }; } }
     const topic = nextClass ? topicAt(s.id, nextClass.c.k, nextClass.k, nextClass.c.s) : null;
     // Podgląd 4.12.2026 „Przedmiot prościej” (przedmiot-prosto.js): ścieżka działu, Ściąga; na razie flaga i tylko Analiza matematyczna.
+    if (!S.ready && !S.materials.length) return [backLink({ view: "materials" }), h("p", { class: "muted", text: "Ładuję…" })]; // bez migania starego ekranu
     if (window.ZD_PROSTO?.on?.(s.id)) return window.ZD_PROSTO.przedmiot(s, { back: backLink({ view: "materials" }), zal: (o) => subjectZal(s, o),
       zajecia: nextClass ? `${fmtKey(nextClass.k)}, ${clsStart(nextClass.c)} · ${KIND[nextClass.c.k].toLowerCase()}${nextClass.c.r ? " · " + nextClass.c.r : ""}` : null,
       ludzie: people, temat: topic ? topic.topics.join(" · ") : null });
@@ -9033,6 +9034,7 @@ html .bar .lang-btn { min-width: 44px; min-height: 44px; }
     const c = S.content[m.id];
     if (c === undefined) getContent(m.id).then(render).catch(() => { S.content[m.id] = null; render(); });
     if (isLesson(m) && c?.lesson?.v2 && !S.route.lpText && [undefined, "lekcja", "czytaj"].includes(S.route.tab) && window.ZD_PROSTO?.on?.(m.subjectId)) return window.ZD_PROSTO.lekcja(m, c, backLink(backTo));
+    if (c === undefined && isLesson(m) && !S.route.lpText && [undefined, "lekcja", "czytaj"].includes(S.route.tab) && window.ZD_PROSTO?.on?.(m.subjectId)) return [backLink(backTo), h("p", { class: "muted", text: "Ładuję lekcję…" })]; // bez migania starego ekranu
     if (S.route.tab === "prosto") S.route.simple = true;
     const step = STEP_OF[S.route.tab] || "czytaj";
     if (S.route.tab !== step) S.route.tab = step;
@@ -21970,7 +21972,11 @@ Reply with only one JSON object: {"items": [{"n": 0, "rubric": [{"t": "element",
       // otwarty adres gry (#/gra/frun): gra startuje, gdy są już materiały
       if (S.ready && bootGra) { const g = GRY_TILES.find((x) => x.id === bootGra && !x.soon); bootGra = null; if (g) gryOpenTile(g.id, null); }
     };
-    db.collection("materials").orderBy("createdAt", "desc").limit(1000).onSnapshot((snap) => {
+    // Baza bywa szybsza niż pliki dopisane na końcu strony (przedmiot-prosto.js i inne). Bez nich lekcja na chwilę pokazywała stary wygląd,
+    // więc materiały trafiają na ekran dopiero po nich (najwyżej 8 s czekania, gdyby plik utknął).
+    const pliki = document.readyState !== "loading" ? null : Promise.race([new Promise((ok) => addEventListener("DOMContentLoaded", ok, { once: true })), new Promise((ok) => setTimeout(ok, 8000))]);
+    db.collection("materials").orderBy("createdAt", "desc").limit(1000).onSnapshot(async (snap) => {
+      if (pliki) await pliki;
       S.materials = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       odswiezPrzedmioty(); markReady("materials");
       if (S.canEdit && !AI.busy) aiRefresh();
