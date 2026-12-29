@@ -1146,6 +1146,7 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Powtórka błędów {0}–{1}": "Fix mistakes {0}–{1}",
 "Popraw pytania, które nie wyszły w ostatniej nauce.": "Fix the questions you got wrong in your recent study.",
 "Kilka fiszek i gotowe!": "A few flashcards and you're done!",
+"Każda lekcja to nowe XP.": "Every lesson earns you XP.",
 "Na dziś poprawione. Następne jutro.": "All fixed for today. The next ones come tomorrow.",
 "Na dziś poprawione. Następne za {0} {1}.": "All fixed for today. The next ones come in {0} {1}.",
 "Dotknij, żeby zmienić": "Tap to change",

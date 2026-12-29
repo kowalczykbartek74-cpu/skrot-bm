@@ -70,7 +70,7 @@ for (const lang of ["pl", "en"]) for (const [w, hh] of [[375, 812], [1280, 900]]
     ok(`${w} G: EN bez polskich znaków (poza nazwą Zdawalni w stopce)`, !PL_ZN.test(t.replace(/Skrót BM/g, "")) && /Shared goal this week/.test(t) && /Duo of the week/.test(t) && /Leave the squad/.test(t), t.slice(0, 1500));
   }
   await shot(p, `paczka-${w}-${lang}`);
-  await p.locator(".pk-share").scrollIntoViewIfNeeded(); await shot(p, `paczka-${w}-${lang}-dol`);
+  await p.locator(".pk-share").scrollIntoViewIfNeeded().catch(() => {}); /* ekran bywa rysowany drugi raz po danych */ await shot(p, `paczka-${w}-${lang}-dol`);
   ok(`${w} ${lang} B: bez błędów w konsoli`, !p.errors.length, p.errors);
   await p.context().close();
 }

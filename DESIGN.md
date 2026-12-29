@@ -39,6 +39,10 @@ Kolory i kontrast: [PALETA.md](PALETA.md) (pilnuje go `tests/tresci.test.js`). P
 7. **Bez ozdobników i krzyczących etykiet:** bez kratki i wzorów w tle, falek pod tytułami, naklejek i tekstu z gradientem. Etykiety (`.eyebrow`, `.sk-kick`, `.lp-kick`, `.st-nd`, `.st-krok`, `.typechip`) piszemy zwykłym pismem w Baloo, bez WERSALIKÓW i rozstrzelenia (także nagłówki tabel i skróty dni w kalendarzu); wersaliki zostają tylko w literach Hasła dnia. Etykieta nad nagłówkiem jest tylko wtedy, gdy niesie informację (rodzaj karty, krok, dzień), nigdy dla ozdoby.
 8. **Mało tekstu poza lekcjami.** Jedna karta = jedno zdanie. Pod tytułem ekranu nie ma akapitu wstępu. Objaśnienie całego ekranu idzie pod „?” po prawej stronie tytułu (`titleHelp(tytuł, etykieta, treść)` w kodzie; ten sam przycisk i okno „Jak działa …” na każdym ekranie), a objaśnienie jednej karty pod mały „?” obok jej nagłówka (`qh(tekst, etykieta)`). Na wierzchu zostaje tylko to, bez czego nie wolno podjąć decyzji: ostrzeżenie (Usuń konto), oferta (Polecaj) i zdanie o prywatności pliku (Wgraj swój materiał). Każdy przedmiot ma swój pastel (`subjPc(id)`, `--pc`) i te same inicjały (`stInit(id)`) na każdym ekranie.
 
+## Nowy motyw (29.12.2026)
+
+Pozostałe ekrany (Postępy, Ranking, Sklep, Oceny, Ustawienia, Moje materiały, Gry, „5 minut”, Stażysta Staś, Lektury) mają style w `nowy-motyw.css`, ładowanym jako ostatni. Zasady: linia `#E8DEC8`, białe karty 24 px bez cienia, bez karty w karcie, przy przedmiocie zawsze rysunek `dtAv(sid)`, przy funkcji kolorowy znak z `KT`, strzałki z `icon("dalej")`. Nowy ekran: dopisz go do `KT` i do listy `data-view` w tym pliku.
+
 ## Jak sprawdzać
 
 - Nowy CSS: tylko `var(--fs-*)`, `var(--r-*)` i kolory z PALETA.md. Szybki test: `grep -o "font-size: *[0-9.]*\(px\|rem\)" index.html` powinien znaleźć tylko rozmiary emoji i ikon.
