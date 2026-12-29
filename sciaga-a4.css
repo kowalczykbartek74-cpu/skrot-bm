@@ -1,0 +1,47 @@
+/* Ściąga A4 (sciaga-a4.js): wygląd samych kartek. Ładuje się w shadow root, więc nie miesza się ze stylami strony.
+   --s na .a4 (style kartki) skaluje litery kart tak, żeby strona była pełna. Ten sam układ jest na ekranie, w druku i w pobranym PDF; .waski = telefon, jedna kolumna z większymi literami. */
+*{box-sizing:border-box;margin:0}
+:host{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.a4{font:400 calc(9.2pt*var(--s,1))/1.32 Onest,sans-serif;width:210mm;height:297mm;background:#fff;color:#10231B;padding:6mm 8mm 4mm;display:flex;flex-direction:column;break-after:page;overflow:hidden}
+.a4:last-child{break-after:auto}
+header{display:flex;align-items:baseline;gap:4mm;margin-bottom:1.8mm}
+h1,h2{font-family:"Baloo 2",Onest,sans-serif;font-weight:800;line-height:1}
+h1{font-size:21pt}header span{font:800 12pt "Baloo 2",Onest,sans-serif;color:#1A7F45}
+.siatka{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.8mm 5mm;align-content:space-between}
+.k{border-top:1.6pt solid #10231B;padding-top:1.6mm;display:flex;flex-direction:column;gap:1mm;min-width:0}
+.szer{grid-column:1/-1}
+h2{font-size:calc(14.5pt*var(--s,1))}h2 small{font:500 calc(9pt*var(--s,1)) Onest,sans-serif;color:#4c5a52}
+.def{font-size:calc(11pt*var(--s,1));font-weight:700;line-height:1.2;color:#0E5A30}
+.tr{display:flow-root}.tr p{margin-top:.8mm}
+.tr ul:not(.w){padding-left:3.6mm}.tr ul:not(.w) li{margin:.55mm 0}.tr ul:not(.w) li::marker{color:#1A7F45}
+code{font:600 .92em ui-monospace,Menlo,monospace;background:#eef1ec;border-radius:1mm;padding:0 .8mm}
+.tr i{font-style:normal;color:#33443b}
+.rys{float:right;width:27mm;margin:0 0 1mm 2mm;font-family:Onest,sans-serif}
+ul.w{list-style:none;padding:0}ul.w li{margin:.7mm 0}
+.dwa{display:grid;grid-template-columns:1fr 1.15fr;gap:0 5mm;margin-top:1mm}
+.duzy{font-size:calc(12pt*var(--s,1));margin:.8mm 0}
+.tab{display:grid;grid-template-columns:repeat(5,1fr);border-top:.5pt solid #c9cfc8;border-left:.5pt solid #c9cfc8}
+.tab div{border:solid #c9cfc8;border-width:0 .5pt .5pt 0;padding:.8mm 2mm;display:flex;justify-content:space-between;align-items:center;min-height:8mm}
+.tab span{color:#4c5a52}
+.tab div>span::after{content:" →";font-size:calc(8pt*var(--s,1));color:#1A7F45}
+.kroki{columns:4;padding-left:5mm}.kroki li::marker{font-weight:800;color:#1A7F45}
+.sko{background:#FFF1C9;border-radius:2mm;padding:1.3mm 2.4mm;margin-top:auto;font-weight:500}
+.sko b{font-family:"Baloo 2",Onest,sans-serif;font-weight:800;margin-right:1mm}
+footer{font-size:7pt;color:#4c5a52;margin-top:1.2mm}
+.katex{font-size:1.1em}
+/* komputer: kartki jedna pod drugą */
+.szeroki .a4+.a4{margin-top:8mm}
+.szeroki .a4{outline:1px solid #d9ddd6;outline-offset:-1px}
+/* telefon */
+.waski .a4{font-size:16px;line-height:1.4;width:auto;height:auto;padding:20px 16px;overflow:visible}
+.waski .siatka{display:block}
+.waski .k{margin-bottom:26px;gap:8px;padding-top:12px}
+.waski h1{font-size:28px}.waski header{display:block}.waski header span{font-size:18px}
+.waski h2{font-size:24px}.waski h2 small{font-size:14px;display:block;margin-top:4px}
+.waski .def{font-size:19px}
+.waski .tab{grid-template-columns:1fr 1fr}.waski .tab div{padding:8px 12px}
+.waski :is(.dwa,.kroki){display:block;columns:1}
+.waski .kroki{padding-left:24px}
+.waski .duzy{font-size:20px;margin:8px 0}
+.waski .sko{padding:10px 14px;border-radius:12px}
+.waski .rys{width:120px}.waski ul.w li{margin:8px 0}.waski .tr ul:not(.w){padding-left:20px}.waski .tr ul:not(.w) li{margin:6px 0}.waski code{overflow-wrap:anywhere}.waski .tr{overflow-x:auto}.waski footer{font-size:12px}

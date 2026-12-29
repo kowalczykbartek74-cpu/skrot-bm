@@ -2,36 +2,11 @@
    Zasady: jedna karta = jedna decyzja, jeden główny przycisk na ekranie, liczby w Baloo, kolor zawsze z drugim sygnałem (słowo, ikona).
    Układ nowych elementów działa we wszystkich motywach (zmienne bazowe), mocny kontrast tylko w zielonych (html:not([data-theme])). */
 
-/* ---------- Powtórki: prognoza „Najbliższe 7 dni” (wszystkie motywy) ---------- */
-.rv-week .panel-head { margin-bottom: 4px; }
-.rv-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.rv-bar { display: grid; grid-template-rows: auto 72px auto; justify-items: center; gap: 4px; min-width: 0; }
-.rv-bar b { font-family: var(--f-head, inherit); font-size: var(--fs-m); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
-.rv-bar.zero b { color: var(--muted); font-weight: 500; }
-.rv-col { position: relative; width: 100%; max-width: 44px; height: 72px; display: flex; align-items: flex-end; border-bottom: 2px solid var(--line); }
-.rv-col i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: var(--muted); transform-origin: bottom; }
-.rv-bar.rv-today .rv-col i { background: var(--accent); }
-.rv-day { font-size: var(--fs-xs); font-weight: 700; color: var(--muted); white-space: nowrap; }
-.rv-bar.rv-today .rv-day { color: var(--ink); }
-.rv-later { margin: 10px 0 0; font-size: var(--fs-s); color: var(--muted); }
-@media (prefers-reduced-motion: no-preference) {
-  .rv-col i { animation: rv-grow .5s cubic-bezier(.2, .8, .2, 1) both; }
-  .rv-bar:nth-child(2) .rv-col i { animation-delay: .04s; } .rv-bar:nth-child(3) .rv-col i { animation-delay: .08s; }
-  .rv-bar:nth-child(4) .rv-col i { animation-delay: .12s; } .rv-bar:nth-child(5) .rv-col i { animation-delay: .16s; }
-  .rv-bar:nth-child(6) .rv-col i { animation-delay: .2s; } .rv-bar:nth-child(7) .rv-col i { animation-delay: .24s; }
-}
-@keyframes rv-grow { from { transform: scaleY(0); } }
-html.calm .rv-col i { animation: none; }
 .pm-av { display: none; }
 
 /* ---------- Powtórki w zielonych motywach: ciemna karta „na dziś” jak panel Stasia na Dziś (#133B2A), limonkowa liczba i przycisk ---------- */
 /* nic na dziś: zwykła biała karta, jedno zdanie */
 /* spokojny stan (wszystko zrobione) zostaje w limonce z motywu: to nagroda (DESIGN: limonka tylko na start i nagrody) */
-/* prognoza: słupki w kolorze krawędzi (≥ 3:1 na bieli), dziś zielony */
-html:not([data-theme]) .rv-week .rv-col { border-bottom-color: var(--h-edge); }
-html:not([data-theme]) .rv-week .rv-col i { background: var(--h-edge); }
-html:not([data-theme]) .rv-week .rv-bar.rv-today .rv-col i { background: var(--h-acc); }
-html:not([data-theme]) .rv-week .rv-bar b { color: var(--h-ink); }
 /* gry: jeden rząd czterech małych kafli zamiast dwóch rzędów dużych */
 /* mapa: kółko z inicjałami przedmiotu (pastel), nazwa bez ucinania, licznik po prawej, kwadraty pod spodem */
 html:not([data-theme]) .rv-map .pm-name .dot { display: none; }

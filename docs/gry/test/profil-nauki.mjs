@@ -20,12 +20,8 @@ await p.clock.install({ time: new Date("2026-11-03T18:00:00+01:00") });
 // ---- Powtórki: oceny liczy FSRS
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
 ok("learner.js wczytany", await p.evaluate(() => !!window.SkrotLearner?.memory?.reviewStoredCard), "");
-// Przejrzyście (7.12.2026): zamiast mapy pudełek prognoza „Najbliższe 7 dni” (dni, nie pudełka 1/3/7).
-await p.locator("#rv-tydzien > summary").click(); await p.waitForTimeout(400); // prognoza jest zwinięta od 24.12.2026
-const wk = await p.locator(".rv-week").innerText({ timeout: 3000 }).catch(() => "");
-ok("prognoza fiszek: dni tygodnia, nie pudełka 1/3/7", /dziś/.test(wk) && /jutro/.test(wk) && !/pudeł|60 dni/i.test(wk), wk);
 await shot(p, "pn-powtorki");
-await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(800);
+await p.locator(".rv-fisz .ps-btn").click(); await p.waitForTimeout(800);
 await shot(p, "pn-player");
 // Spacja odwraca kartę, klawisz 3 = „Pamiętam”.
 for (let i = 0; i < 2; i++) {

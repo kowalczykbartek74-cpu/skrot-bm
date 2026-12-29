@@ -92,13 +92,50 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   ok("ekran przedmiotu bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
+// Ściąga A4 (29.12, sciaga-a4.js): nazwa, „Drukuj” i „Pobierz”, kartki, na papierze same kartki; konto bez dostępu bez kartek
+{
+  const sc = { format: "zdawalni-sciaga", v: 1, kartek: 2, pdf: 2, html: [1, 2].map((n) => `<article class="a4 s${n}"><header><h1>Test</h1><span>${n}. Strona</span></header><div class="siatka"><section class="k"><h2>Karta ${n} <small>Card</small></h2><p class="def" onclick="window.__zle=1">Definicja.</p><script>window.__zle=1<\/script></section></div></article>`).join("") };
+  const b64 = Buffer.from("%PDF-1.4 test ściągi").toString("base64");
+  const zA4 = JSON.stringify({ ...docs, materialSimple: { ...docs.materialSimple, ["sciaga~" + A]: sc, [`sciaga~${A}~pdf1`]: { b64: b64.slice(0, 10) }, [`sciaga~${A}~pdf2`]: { b64: b64.slice(10) } } });
+  const p = await open({ ls: { "mock-docs": zA4 }, ctx: { acceptDownloads: true } });
+  await zakl(p, "Ściąga").click(); await p.waitForSelector(".sa4"); await p.waitForTimeout(500);
+  ok("Ściąga A4: nazwa przedmiotu i liczba kartek", /^Ściąga: Analiza matematyczna$/.test(await p.locator(".sa4-h").textContent()) && /2 kartkach A4/.test(await p.locator(".sa4-pod").textContent()));
+  ok("Ściąga A4: dwa przyciski, jeden zielony", (await p.locator(".sa4-btn button").allTextContents()).join("|") === "Drukuj|Pobierz" && (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Drukuj");
+  ok("Ściąga A4: kartki w jednej kolumnie na telefonie, bez skryptów z treści", await p.evaluate(() => { const r = document.querySelector(".sa4-kartki").shadowRoot; return r.querySelectorAll(".a4").length === 2 && !!r.querySelector(".waski") && !r.querySelector("script, [onclick]") && !window.__zle; }) && await szer(p) <= 390);
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "Pobierz" }).click()]);
+  ok("Ściąga A4: Pobierz składa PDF z części", dl.suggestedFilename() === `sciaga-${A}.pdf` && Buffer.concat(await (await dl.createReadStream()).toArray()).toString() === "%PDF-1.4 test ściągi");
+  await p.evaluate(() => { window.print = () => { window.__druk = 1; }; }); await p.getByRole("button", { name: "Drukuj" }).click(); await p.waitForFunction(() => window.__druk);
+  await p.emulateMedia({ media: "print" });
+  ok("Ściąga A4: na papierze kartka A4, nie układ z telefonu", await p.evaluate(() => { const r = document.querySelector(".pp-druk-box .sa4-kartki").shadowRoot; return !r.querySelector(".waski") && Math.round(r.querySelector(".a4").getBoundingClientRect().width) === 794; }));
+  await p.evaluate(() => window.ZD_APP.render());
+  ok("Ściąga A4: przerysowanie strony nie wyjmuje kartek z druku", await p.locator(".pp-druk-box .sa4-kartki").count() === 1);
+  await p.emulateMedia({ media: "screen" }); await p.evaluate(() => dispatchEvent(new Event("afterprint")));
+  ok("Ściąga A4: po wydruku wraca na stronę", await p.locator(".sa4 > .sa4-kartki").count() === 1 && !(await p.locator(".pp-druk-box").count()));
+  await p.locator(".sa4-lista > summary").click(); await p.waitForSelector(".sa4-lista .pp-sc input");
+  await p.locator(".sa4-lista .pp-sc input").fill("nachylenie"); await p.waitForTimeout(400);
+  ok("Ściąga A4: szukanie pojęć pod kartkami", /Slope/.test(await p.locator(".pp-sc-wynik").textContent()));
+  ok("Ściąga A4: bez błędów w konsoli", !p.errors.length, p.errors);
+  await p.context().close();
+  const stara = await open({ hash: "/cheat/" + A, ls: { "mock-docs": zA4 } });
+  await stara.waitForSelector(".sa4", { timeout: 6000 }).catch(() => {});
+  ok("Ściąga A4: także pod dawnym adresem ściągawki", await stara.locator(".sa4-btn button").count() === 2 && !(await stara.locator(".cheat-page").count()) && await szer(stara) <= 390);
+  await stara.context().close();
+  const en = await open({ lang: "en", ls: { "mock-docs": zA4 } });
+  await zakl(en, "Cheat sheet").click(); await en.waitForSelector(".sa4"); await en.waitForTimeout(400);
+  ok("Ściąga A4: EN", (await en.locator(".sa4-btn button").allTextContents()).join("|") === "Print|Download" && /The whole subject on 2 A4 pages/.test(await en.locator(".sa4-pod").textContent()), await en.locator(".sa4").textContent());
+  await en.context().close();
+  const bez = await open({ konto: "darmowe", ls: { "mock-docs": zA4 } });
+  await zakl(bez, "Ściąga").click(); await bez.waitForTimeout(500);
+  ok("Ściąga A4: bez dostępu nie ma kartek", !(await bez.locator(".sa4").count()) && /pełnym dostępie/.test(await bez.locator("#ps-panel").textContent()));
+  await bez.context().close();
+}
 // 2. Lekcja: etapy, teoria najpierw, „Przyda się…”, karty teorii, suwak, pojęcie w oknie, rozgrzewka po teorii
 {
   const p = await open({ hash: "/material/L2" });
   await p.waitForSelector(".ps-lek li", { timeout: 10000 }).catch(() => {});
-  const cz = await p.locator(".ps-lek b").allTextContents();
-  ok("ekran lekcji: najpierw teoria, potem trening i sprawdzenie", cz[0] === "Pochodna" || (cz.indexOf("Trening") > 0 && cz.indexOf("Sprawdzenie na koniec") > cz.indexOf("Trening")), cz);
-  ok("ekran lekcji: ściąga, fiszki, quiz i cała lekcja pod częściami", (await p.locator(".ps-lista b").allTextContents()).join("|").startsWith("Ściąga z tej lekcji|Fiszki|Quiz|Cała lekcja tekstem"));
+  const cz = await p.locator(".ps-kroki b").allTextContents();
+  ok("ekran lekcji: kroki Zrozum, Poćwicz, Sprawdź się", cz.join("|") === "Zrozum|Poćwicz|Sprawdź się", cz);
+  ok("ekran lekcji: ściąga, fiszki i quiz zwinięte w „Dodatkach”", !(await p.locator(".ps-dod").evaluate((d) => d.open)) && (await p.locator(".ps-lista b").allTextContents()).join("|").startsWith("Ściąga z tej lekcji|Fiszki|Quiz|"));
   ok("„Przyda się z wcześniejszych lekcji” z lekcją 1", /Short 1|Funkcje test/.test(await p.locator(".ps-pre").textContent()));
   ok("jeden przycisk „Zacznij lekcję”", (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję");
   await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
@@ -121,6 +158,28 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   // rozgrzewka po teorii: w talii przed treningiem, nie na początku
   const kol = await p.evaluate(() => { const Z = window.ZD_APP, m = Z.S.materials.find((x) => x.id === "L2"); const d = window.ZD_PROSTO.talia(m, Z.S.content.L2); return d.bites.map((x) => x.kind + ":" + x.cards.filter((c) => /^w-/.test(c.id)).length); });
   ok("rozgrzewka nie przed teorią, tylko w treningu", kol[0].startsWith("sec:0") && kol.some((x) => /^practice:[1-9]/.test(x)), kol);
+  await p.context().close();
+}
+// 2a. Lekcja jednym ciągiem (29.12.2026): wybór z listy otwiera karty, nad kartami krok, po zamknięciu ekran lekcji, zrobiona lekcja prowadzi dalej
+{
+  const p = await open(), wiersz = (n) => p.locator(".ps-kurs .ps-lek .ps-l", { hasText: n });
+  await wiersz("Pochodna test").click(); await p.waitForSelector(".lp", { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
+  ok("wybór lekcji z listy od razu otwiera karty", await p.locator(".lp .lp-card").count() === 1);
+  ok("nad kartami: krok i co zrobić", /^Krok 1 z 3: Zrozum/.test(await p.locator(".ps-krok").textContent()), await p.locator(".ps-krok").textContent());
+  ok("karty: bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
+  await p.goBack(); await p.waitForTimeout(900);
+  ok("„wstecz” zamyka karty i zostawia ekran lekcji", await p.locator(".lp").count() === 0 && await p.locator(".ps-kroki").count() === 1);
+  await p.locator(".ps-kroki .ps-l").nth(2).click(); await p.waitForTimeout(700);
+  ok("krok 3 z ekranu lekcji", /^Krok 3 z 3: Sprawdź się/.test(await p.locator(".ps-krok").textContent()), await p.locator(".ps-krok").textContent());
+  await p.locator(".lp-x").click(); await p.waitForTimeout(700);
+  await p.goBack(); await p.waitForSelector(".ps-kurs"); await p.waitForTimeout(500);
+  ok("„wstecz” z ekranu lekcji wraca do przedmiotu, karty nie otwierają się same", await p.locator(".lp").count() === 0);
+  await p.locator(".ps-dz > summary").first().click(); await wiersz("Funkcje test").click(); await p.waitForTimeout(1200);
+  ok("zrobiona lekcja: zostaje jej ekran, powtórka rozwinięta", await p.locator(".lp").count() === 0 && await p.locator(".ps-dod").evaluate((d) => d.open));
+  ok("zrobiona lekcja: przycisk „Następna lekcja”", (await p.locator(".ps-btn").textContent()) === "Następna lekcja");
+  await p.locator(".ps-btn").click(); await p.waitForSelector(".lp", { timeout: 8000 }).catch(() => {});
+  ok("„Następna lekcja” otwiera karty następnej", await p.locator(".lp").count() === 1 && (await p.locator(".ps-h1").textContent()) === "Pochodna test");
+  ok("lekcja jednym ciągiem bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
 // 2b. Schematy: walidator bez uwag, „Co to jest?” w stanie końcowym, „Jak to działa?” prowadzi przypadek, suwak cofa
@@ -160,8 +219,12 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   const s1 = await open({ ls: { "bm-prosto": "" } });
   ok("bez wyłącznika: lekcje z działami z paczki → nowy wygląd", await s1.locator(".ps-kurs").count() === 1);
   await s1.context().close();
+  const s3 = await open({ ls: { "bm-prosto": "", "mock-docs": JSON.stringify(bezNaz) } });
+  ok("lekcje z kartami, ale bez działów → też nowy wygląd", await s3.locator(".ps-kurs").count() === 1);
+  await s3.context().close();
+  for (const m of Object.values(bezNaz.materials)) delete m.karty;
   const s2 = await open({ ls: { "bm-prosto": "", "mock-docs": JSON.stringify(bezNaz) } });
-  ok("przed wgraniem paczki (lekcje bez działów) → stary wygląd", await s2.locator(".ps-kurs").count() === 0 && await s2.locator(".subj-tabs").count() === 1);
+  ok("przed wgraniem paczki (lekcje bez działów i kart) → stary wygląd", await s2.locator(".ps-kurs").count() === 0 && await s2.locator(".subj-tabs").count() === 1);
   await s2.context().close();
   const d = await open({ konto: "darmowe" });
   ok("konto bez dostępu: jeden przycisk próby albo odblokowania, nie „wszystko zrobione”", /^(Zacznij 3 dni za darmo|Odblokuj wszystkie lekcje)$/.test((await d.locator("#main .btn.primary").allTextContents()).join("|")), await d.locator("#main .btn.primary").allTextContents());

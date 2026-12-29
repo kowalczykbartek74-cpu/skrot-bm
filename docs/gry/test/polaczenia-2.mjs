@@ -34,11 +34,10 @@ const LS = { "bm-group": "C112", "bm-sub": "A", "mock-progress": JSON.stringify(
 const p = await page(b, { konto: "platne", ls: LS });
 await p.clock.setFixedTime(CZAS);
 await p.goto(BASE + "index.html#/review"); await p.waitForTimeout(2500);
-const hint = await p.locator(".rv-karta").innerText().catch(() => ""); // etap 5 (24.12.2026): karta podaje tylko „Najpierw: <tematy>”, powód decyduje o kolejności
-ok("Powtórki: najpierw temat z OWI", /Najpierw: Industrial property/.test(hint), hint);
-ok("Powtórki: nie zaczyna od Debt management", !/Najpierw: Debt/.test(hint), hint);
+const hint = await p.locator(".rv-fisz").innerText().catch(() => ""); // 29.12.2026: karta podpowiada jeden przedmiot
+ok("Powtórki: podpowiada OWI", /Ochrona własności intelektualnej/.test(hint), hint);
 // start powtórki → pierwsza karta
-await p.locator(".rv-karta .ps-btn").click(); await p.waitForTimeout(1500);
+await p.locator(".rv-fisz .ps-btn").click(); await p.waitForTimeout(1500);
 const first = await p.locator(".lp-root, .lp, [class*=lp-card]").first().innerText().catch(() => "");
 ok("pierwsza karta w powtórce: OWI (IND)", /IND: pojęcie/.test(first) && !/DEBT|WARE/.test(first.split("\n").slice(0, 12).join(" ")), first.slice(0, 400));
 await shot(p, "polaczenia2-powtorka");
@@ -51,8 +50,8 @@ ok("bez błędów w konsoli", !p.errors.length, p.errors);
 const en = await page(b, { konto: "platne", lang: "en", ls: LS });
 await en.clock.setFixedTime(CZAS);
 await en.goto(BASE + "index.html#/review"); await en.waitForTimeout(2500);
-const hintEn = await en.locator(".rv-karta").innerText().catch(() => "");
-ok("EN: karta po angielsku", /First: Industrial property/.test(hintEn) && !/[ąćęłńóśźż]/i.test(hintEn), hintEn);
+const hintEn = await en.locator(".rv-fisz").innerText().catch(() => "");
+ok("EN: karta po angielsku", /Intellectual Property Protection/.test(hintEn) && !/[ąćęłńóśźż]/i.test(hintEn), hintEn);
 ok("EN: bez błędów", !en.errors.length, en.errors);
 
 await b.close();

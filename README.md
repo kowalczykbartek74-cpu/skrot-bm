@@ -212,10 +212,13 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 **Ekran przedmiotu:**
 - kolorowy pas: powrót, nazwa, data zaliczenia w jednym zdaniu i jeden zielony przycisk, który od razu otwiera karty następnej lekcji (`pas`, `glowny`);
 - zakładki Lekcje · Ściąga · Zaliczenie; bieżący dział otwarty, inne zwinięte, materiały z prezentacji pod działami;
+- Ściąga A4 (`sciaga-a4.js`, `sciaga-a4.css`): gdy w bazie jest `materialSimple/sciaga~<przedmiot>`, zakładka Ściąga pokazuje cały przedmiot na kartkach A4 z „Drukuj” i „Pobierz” (PDF w częściach `~pdf<n>`), a pojęcia są zwinięte pod spodem. Wgrywanie: Panel AI → „Ściągi A4”. Treść nigdy w repo;
 - Zaliczenie (`subjectZal` w `index.html`): każda data raz, próbny test jednym dotknięciem, pod nim krótki quiz, fiszki, plan i zwinięte szczegóły.
 
 **Lekcja:**
-- ten sam pas, lista części (teoria → trening → sprawdzenie na koniec), pod nią ściąga, fiszki, quiz i cała lekcja tekstem;
+- wybór lekcji z listy od razu otwiera karty (`wejdz`); cała lekcja to jeden ciąg, a pasek nad kartami mówi, który to krok i co w nim zrobić (`KROK`);
+- po zamknięciu kart widać ekran lekcji: ten sam pas, trzy kroki (Zrozum → Poćwicz → Sprawdź się) i zwinięte „Dodatki” (ściąga, fiszki, quiz, trudniejsze zadania, cała lekcja tekstem);
+- zrobiona lekcja nie otwiera kart sama: jej przycisk prowadzi do następnej lekcji, a sposoby powtórki są rozwinięte;
 - rozgrzewka i zagadka są po teorii, na początku treningu.
 
 **Karty teorii:**
@@ -229,7 +232,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 - `prefers-reduced-motion` i `html.calm`: animacje nie startują same.
 
 **Włączanie:**
-- przedmiot po przedmiocie, gdy jego lekcje mają `dzial` z paczki;
+- przedmiot po przedmiocie, gdy jego lekcje mają `dzial` albo `karty` z paczki;
 - `?prosto=0` wyłącza (zapamiętane w `localStorage bm-prosto`), `?prosto=1` włącza bez paczki;
 - testy starego wyglądu dostają `bm-prosto = "0"` w `docs/gry/test/lib.mjs`.
 
