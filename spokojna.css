@@ -151,7 +151,8 @@ html body #main .ps .pp-sc-lh h4 { margin: 0 0 2px; font: 700 15px/1.3 var(--f-h
 .ps .pp-wz > b { font: 600 15px/1.3 var(--f-body, inherit); letter-spacing: 0; text-transform: none; color: var(--dt-ink); }
 @media (min-width: 900px) {
   .ps { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; align-items: start; }
-  .ps-pas { margin: 0; padding: 16px 24px 24px; border-radius: 28px; position: sticky; top: 96px; }
+  .ps-pas { margin: 0; padding: 16px 24px 24px; border-radius: 28px; }
+  .ps > .ps-pas { position: sticky; top: 96px; } /* przyklejony tylko tam, gdzie stoi w osobnej kolumnie; mapa tematów ma jedną */
   .ps-tresc > .ps-lek { margin-top: -8px; }
   .ps-zal > .ps-btn { max-width: 360px; }
 }
