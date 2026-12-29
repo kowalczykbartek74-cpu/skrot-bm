@@ -90,8 +90,9 @@ for (const [w, hgt] of [[390, 844], [1280, 800]]) {
   await p.goto(BASE + "index.html#/gry"); await p.waitForTimeout(2200);
   ok("< 6 par → kafelek wyszarzony „za mało pojęć”", (await p.locator("#gra-pary button.primary").isDisabled()) && /za mało pojęć/.test(await p.locator("#gra-pary").innerText()));
   await p.goto(BASE + "index.html#/glossary"); await p.waitForTimeout(2000);
-  const btn = p.getByRole("button", { name: /Pary ze słowniczka/ });
-  ok("Słowniczek → „Pary ze słowniczka”", (await btn.count()) === 1);
+  await p.locator(".sl .prz-k", { hasText: "Makroekonomia" }).click(); await p.waitForTimeout(500); // 29.12.2026: gra jest w słowniczku przedmiotu
+  const btn = p.getByRole("button", { name: "Zagraj w pary" });
+  ok("Słowniczek przedmiotu → „Zagraj w pary”", (await btn.count()) === 1);
   await btn.click(); await p.waitForTimeout(400);
   await p.locator(".modal .sk-seg button", { hasText: "Łatwa" }).click();
   await p.getByRole("button", { name: "Zaczynamy" }).click();
