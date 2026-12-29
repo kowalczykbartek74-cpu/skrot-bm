@@ -374,3 +374,44 @@ html body #main .zl-h { margin-top: 8px; font-size: 20px; }
   .ps-tabs.prz-tabs button { grid-auto-flow: column; justify-content: center; align-items: center; min-height: 52px; gap: 10px; }
   .prz-przed .zl-test > .ps-btn { width: 360px; }
 }
+
+/* ---------- Plan studiów (29.12.2026): wejście na dole Przedmiotów, rok po roku, karta przedmiotu z prowadzącymi ---------- */
+.pl-wejscie { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; padding: 0 0 16px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); overflow: hidden; background: var(--dt-card); box-shadow: 0 4px 0 var(--dt-line); color: var(--dt-ink); font: inherit; text-align: left; cursor: pointer; }
+.pl-wejscie:hover { border-color: var(--dt-acc); } .pl-wejscie:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dt-line); }
+.pl-wejscie > .dt-scena { grid-column: 1 / -1; margin-bottom: 14px; }
+.pl-wejscie > .ico { width: 24px; height: 24px; margin-right: 16px; color: var(--dt-muted); }
+.pl-wt { display: grid; gap: 3px; padding-left: 16px; } .pl-wt b { font: 700 20px/1.25 var(--f-head, inherit); } .pl-wt small { font-size: 15px; line-height: 1.4; color: var(--dt-muted); }
+.pl, .pl-przed { --prz-r: 24px; }
+.pl .prz-tabs button { min-height: 52px; } .pl .prz-tabs button[aria-pressed="true"] { background: var(--h-acc-soft, var(--accent-soft)); color: var(--dt-link); }
+.pl .prz-tabs { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+.pl-rok { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.pl-sem { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pl-sg { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .pl-sg span { font-size: 15px; color: var(--dt-muted); }
+html body #main .pl-sg h2 { margin: 0; font: 700 22px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+.pl-sem > .pl-lista, .pl-sem > .ps-dz { border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); overflow: hidden; }
+.pl-sem > .ps-dz > summary { padding: 8px 16px; } .pl-sem > .ps-dz > summary > b { font: 700 17px/1.25 var(--f-head, inherit); } .pl-sem .ps-dz[open] > summary .ps-ile { display: inline; }
+.pl-sem > .ps-dz > .pl-lista { border-top: 1px solid var(--dt-line); }
+.pl-w + .pl-w { border-top: 1px solid var(--dt-line); }
+.pl .prog-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; box-sizing: border-box; padding: 12px 14px; border: 0; background: none; color: var(--dt-ink); font: inherit; text-align: left; cursor: pointer; }
+.pl .prog-row:hover { background: color-mix(in srgb, var(--dt-acc) 7%, transparent); } .pl .prog-row:focus-visible { outline: 3px solid var(--dt-acc); outline-offset: -3px; border-radius: 20px; }
+.pl .prog-row > .dt-av { flex: none; width: 52px; height: 52px; font-size: 16px; } .pl .prog-row > .dt-av:not(.rys) { border-radius: 27%; }
+.pl .prog-row > .ico { flex: none; width: 20px; height: 20px; color: var(--dt-muted); }
+.pl-t { flex: 1; min-width: 0; display: grid; gap: 2px; } .pl-t b { font: 700 17px/1.25 var(--f-head, inherit); overflow-wrap: break-word; } .pl-t small { font-size: 14px; line-height: 1.4; color: var(--dt-muted); } .pl-t strong { font-weight: 700; color: var(--dt-ink); }
+.pl .cmp-tog { position: static; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -8px 14px 6px 80px; font-size: 14px; color: var(--dt-muted); cursor: pointer; } .pl .cmp-tog input { width: 20px; height: 20px; margin: 0; accent-color: var(--dt-acc); }
+.pl-sem > .link { justify-self: start; } .pl-stopka { display: grid; gap: 12px; } .pl-stopka p { margin: 0; }
+/* karta przedmiotu z sylabusa */
+.pl-przed .ps-pod p { margin: 0; } .pl-przed .prz-pas > div:first-child { grid-column: 1 / -1; margin: 4px 0 8px; } .pl-przed .dt-av:not(.rys) { border-radius: 27%; }
+.pl-tresc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.pl-karta { padding: 18px 16px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); } .pl-karta > p { margin: 0; font-size: 16px; line-height: 1.5; }
+html body #main .pl-karta h2 { margin: 0 0 12px; font: 700 20px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+.pl-kto { display: grid; gap: 12px; } .pl-kto > div { display: grid; gap: 1px; } .pl-kto b { font: 700 17px/1.35 var(--f-head, inherit); } .pl-karta small { font-size: 14px; line-height: 1.4; color: var(--dt-muted); }
+.pl-tez { display: grid; justify-items: start; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--dt-line); } .pl-tez .link { text-align: left; }
+.pl-fakty > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 10px 0; } .pl-fakty > div + div { border-top: 1px solid var(--dt-line); } .pl-fakty > div:last-child { padding-bottom: 0; }
+.pl-fakty b, .pl-fakty .num { font: 700 16px/1.4 var(--f-head, inherit); } .pl-fakty small { grid-column: 1 / -1; }
+#main .pl-karta .syl-tcol h3 { font: 700 16px/1.3 var(--f-head, inherit); } #main .pl-karta .syl-tcol li { padding: 8px 0; border-radius: 0; background: none; font-size: 15px; line-height: 1.45; } #main .pl-karta .syl-tcol li + li { border-top: 1px solid var(--dt-line); }
+#main .pl-karta .syl-tcol ol { gap: 0; } #main .pl-karta .syl-tcol li { grid-template-columns: 26px minmax(0, 1fr) auto; } #main .pl-karta .syl-tcol .hrs { margin: 2px 0 0; font-size: 14px; } #main .pl-karta .syl-tcol li::before { background: var(--h-acc-soft, var(--accent-soft)); color: var(--dt-link); }
+.pl-reszta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#main .pl-reszta .syl-more { padding: 0 16px; border: 2px solid var(--dt-line); border-radius: var(--prz-r); background: var(--dt-card); } #main .pl-reszta .syl-more[open] { padding-bottom: 16px; }
+#main .pl-reszta .syl-more summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: -5px 6px 0 auto; border: solid var(--dt-muted); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); } #main .pl-reszta .syl-more[open] summary::after { margin-top: 5px; transform: rotate(-135deg); }
+#main .pl-reszta .syl-more summary { display: flex; align-items: center; gap: 12px; min-height: 60px; margin: 0; font: 700 17px/1.3 var(--f-head, inherit); color: var(--dt-ink); } #main .pl-reszta .syl-more :is(p, li, b) { font-size: 15px; line-height: 1.5; }
+@media (min-width: 900px) { main > .ps-1.pl { max-width: none; } .pl .prz-tabs { max-width: 480px; width: 100%; } .pl-rok { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; } }
