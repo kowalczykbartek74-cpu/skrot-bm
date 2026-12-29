@@ -226,13 +226,35 @@ html body #main .rv-fisz h2 { font-size: 28px; line-height: 1.15; }
 .tr-w { display: flex; align-items: center; border-top: 1px solid var(--dt-line); }
 .tr-w > .dt-row { border-top: 0; min-width: 0; }
 .tr-ile { flex: none; font-size: 14px; color: var(--dt-muted); }
-.tr-w.blisko .tr-ile { font-weight: 700; color: var(--h-orange, var(--warn, var(--dt-ink))); }
-.tr-bez { background: var(--dt-line); color: var(--dt-ink); } .tr-bez .ico svg { width: 22px; height: 22px; }
+.tr-w.blisko .tr-ile { font-weight: 700; color: var(--dt-ink); }
 .tr-w.done b { text-decoration: line-through; } .tr-w.ticking { opacity: .5; }
 .tr-w .tr-odhacz { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 8px; padding: 0; border: 0; background: none; cursor: pointer; }
 .tr-w .tr-odhacz > span { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--dt-muted); border-radius: 8px; color: transparent; }
 .tr-w .tr-odhacz .ico svg { width: 18px; height: 18px; stroke-width: 3; }
 .tr-w .tr-odhacz[aria-pressed="true"] > span { border-color: var(--dt-acc); background: var(--dt-acc); color: var(--h-acc-ink, #fff); }
+/* Kartka z datą: pełna zielona z ptaszkiem = potwierdzona, przerywana ramka i „ok.” = przybliżona, szara = własna. */
+:is(.ps-1, .tsheet) { --tr-ok: var(--h-orange, var(--warn)); --tr-ok-tlo: var(--h-orange-soft, var(--warn-soft)); --tr-pewna: var(--h-acc, var(--accent)); --tr-pewna-ink: var(--h-acc-ink, var(--accent-ink, #fff)); }
+.tr-k { position: relative; flex: none; box-sizing: border-box; width: 58px; min-height: 58px; padding: 5px 2px; border: 2px solid transparent; border-radius: 16px; display: grid; align-content: center; justify-items: center; font: 700 14px/1.1 var(--f-head, inherit); }
+.dt-row .tr-k b { font: 800 24px/1 var(--f-head, inherit); text-decoration: none; } .dt-row .tr-k b.zakres { font-size: 19px; }
+.tr-k.pewna { background: var(--tr-pewna); color: var(--tr-pewna-ink); }
+.tr-k.ok { border: 2px dashed var(--tr-ok); background: var(--tr-ok-tlo); color: var(--tr-ok); }
+.tr-k:is(.moja, .brak, .byla) { border-color: var(--dt-line); background: var(--dt-card); color: var(--dt-ink); }
+.tr-ok { font-size: 12px; line-height: 1; }
+.tr-znak { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--tr-pewna); background: var(--dt-card); color: var(--tr-pewna); }
+.tr-znak .ico svg { display: block; width: 13px; height: 13px; stroke-width: 4; }
+.tr-w .dt-row { padding: 12px 0; } .tr-w .dt-rt small { font-size: 15px; }
+.tr-st { justify-self: start; font: 700 14px/1.4 var(--f-head, inherit); color: var(--tr-ok); } .tr-st.moja { color: var(--dt-link); }
+.tr-w .tr-ile { font: 700 15px/1.2 var(--f-head, inherit); white-space: nowrap; }
+.tr-w.done .tr-k { opacity: .6; } .tr-w.done .tr-k b { text-decoration: none; }
+.tr-m { display: grid; gap: 4px; min-width: 0; }
+html body #main .tr-m h2 { margin: 0; font: 700 22px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+.tr-leg { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; line-height: 1.4; } .tr-leg > span { display: inline-flex; align-items: center; gap: 10px; }
+.tr-lk { flex: none; box-sizing: border-box; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; font: 700 12px/1 var(--f-head, inherit); } .tr-lk .ico svg { display: block; width: 16px; height: 16px; stroke-width: 3.5; }
+.tr-lk.pewna { background: var(--tr-pewna); color: var(--tr-pewna-ink); } .tr-lk.ok { border: 2px dashed var(--tr-ok); background: var(--tr-ok-tlo); color: var(--tr-ok); }
+.tr-naj { justify-items: stretch; gap: 0; padding: 0 16px 16px; overflow: hidden; } .tr-naj > .dt-scena { margin: 0 -16px; }
+.tr-naj .tr-lista, .tr-naj .tr-w { border: 0; } .tr-naj .dt-rt b { font: 700 19px/1.25 var(--f-head, inherit); } .tr-naj:not(:has(> .ps-btn)) { padding-bottom: 6px; } .rv-karta.tr-naj .ps-btn { width: 100%; margin-top: 4px; }
+.tr-info { display: flex; align-items: center; gap: 12px; margin: 4px 0; padding: 12px 14px; border-radius: 16px; background: var(--h-acc-soft, var(--accent-soft)); } .tr-info.ok { background: var(--tr-ok-tlo); }
+.tr-info p { margin: 0; display: grid; gap: 2px; font-size: 15px; line-height: 1.45; } .tr-info b { font: 700 16px/1.3 var(--f-head, inherit); }
 .kt { display: grid; gap: 24px; } .kt[hidden] { display: none; }
 
 /* ---------- lekcja z nowych kart (.lp-lek): tekst na tle, jeden pasek, dół z jednym przyciskiem ---------- */
