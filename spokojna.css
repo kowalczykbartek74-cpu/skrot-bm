@@ -358,3 +358,30 @@ html body #main .mt-dg h2 { margin: 0; font: 700 20px/1.25 var(--f-head, inherit
 .mt-zd { margin: 0; font-size: 16px; line-height: 1.5; } .mt-zd small { display: block; font-size: 14px; color: var(--dt-muted); }
 .mt-proc { flex: none; font: 700 16px/1 var(--f-head, inherit); } .mt-proc.brak { font: 400 14px/1.2 var(--f-body, inherit); color: var(--dt-muted); }
 .mt-egz { display: flex; justify-content: space-between; margin: 0; font-size: 15px; }
+
+/* ---------- Konto (29.12.2026): Staś i szukanie na górze, dwa działy, każda funkcja ma swój kolorowy znak ---------- */
+:root { --kt-fiolet: #6A3FB0; --kt-fiolet-tlo: #EEE6FB; --kt-zolty: #7A5200; --kt-zolty-tlo: #FFF0BF; }
+html[data-green="dark"]:not([data-theme]) { --kt-fiolet: #C9B0F7; --kt-fiolet-tlo: #2C2142; --kt-zolty: #FFD45E; --kt-zolty-tlo: #37300F; }
+.ico.kt-ik { --k: var(--h-acc, var(--accent)); --kt: var(--h-acc-soft, var(--accent-soft)); flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--kt); color: var(--k); }
+.ico.kt-ik svg { width: 24px; height: 24px; }
+.ico.kt-niebieski { --k: var(--h-blue, #1C6FB8); --kt: var(--h-blue-soft, #E3F0FD); } .ico.kt-pomarancz { --k: var(--h-orange, #A34D00); --kt: var(--h-orange-soft, #FFE8CC); }
+.ico.kt-fiolet { --k: var(--kt-fiolet); --kt: var(--kt-fiolet-tlo); } .ico.kt-zolty { --k: var(--kt-zolty); --kt: var(--kt-zolty-tlo); }
+.kt-ekran { gap: 20px; }
+@media (min-width: 900px) { main > .ps-1.kt-ekran { max-width: 960px; } }
+.kt-gora { overflow: hidden; border: 1px solid var(--dt-line); border-radius: 28px; background: var(--dt-card); }
+.kt-gora .more-search { margin: 14px 16px 16px; } .kt-gora .fn-sr:not(:empty) { padding: 0 16px 16px; }
+.kt-dzialy { display: grid; gap: 20px; align-items: start; }
+@media (min-width: 760px) { .kt-dzialy { grid-template-columns: 1fr 1fr; } }
+.kt-dzial { min-width: 0; padding: 14px 16px 4px; border: 1px solid var(--dt-line); border-radius: 28px; background: var(--dt-card); }
+html body #main .kt-dzial h2 { margin: 0 0 6px; font: 700 20px/1.25 var(--f-head, inherit); color: var(--dt-ink); }
+.kt-dzial .ps-lista { border-bottom: 0; } .kt-dzial .ps-w:first-child { border-top: 0; }
+.kt-tyt { display: flex; align-items: center; gap: 12px; text-wrap: balance; }
+.kt-okno { display: flex; align-items: center; gap: 12px; } .kt-okno > div { min-width: 0; } .kt-okno :is(h2, p) { margin: 0; } .kt-okno p { overflow-wrap: anywhere; color: var(--h-muted, var(--muted)); }
+main:is([data-view="profil"], [data-view="grading"], [data-view="mine"], [data-view="polec"], [data-view="ustawienia"]) .back { min-height: 44px; }
+@media (max-width: 380px) { .kt-gora .more-search { margin: 12px 10px; } }
+@media (min-width: 760px) { .kt-gora { display: grid; grid-template-columns: 372px minmax(0, 1fr); align-items: center; } .kt-gora .dt-scena { height: 116px; } .kt-gora .more-search { margin: 0 24px; } .kt-gora .fn-sr:not(:empty) { grid-column: 1 / -1; padding: 16px 24px; border-top: 1px solid var(--dt-line); } .kt-gora .dt-dymek { max-width: 170px; } }
+.acc-dl.kt-dl { grid-template-columns: 1fr; gap: 0; font-size: var(--fs-m); }
+.kt-wpis { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--h-line, var(--line)); } .kt-wpis:first-child { border-top: 0; }
+.kt-wpis > .ico { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--accent); } .kt-wpis > .ico svg { width: 22px; height: 22px; }
+.kt-wpis dt { font-size: var(--fs-s); font-weight: 500; color: var(--h-muted, var(--muted)); } .kt-dl .kt-wpis dd { margin: 0; color: inherit; }
+.kt-dl .kt-wpis:nth-child(-n+2) dd { font-weight: 700; }
