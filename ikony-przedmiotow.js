@@ -18,9 +18,12 @@
     serce: '<path d="M40 66C20 52 11 42 11 30a15 15 0 0 1 29-5 15 15 0 0 1 29 5c0 12-9 22-29 36z" fill="#A3261E"/><path d="M12 40h15l5-11 9 22 6-11h21" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>',
     prad: '<circle cx="40" cy="40" r="27" fill="#26382E"/><path d="M45 15L25 44h13l-4 22 21-30H42z" fill="#FFD45E"/>',
     slupki: '<rect x="13" y="42" width="13" height="22" rx="3" fill="#1C6FB8"/><rect x="33" y="30" width="13" height="34" rx="3" fill="#F08A24"/><rect x="53" y="17" width="13" height="47" rx="3" fill="#1A7F45"/><path d="M10 66h60" stroke="#26382E" stroke-width="4" stroke-linecap="round"/><path d="M15 30l19-13 12 2 12-9" fill="none" stroke="#26382E" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>',
+    kostka: '<rect x="15" y="15" width="50" height="50" rx="12" fill="#A3261E"/><g fill="#fff"><circle cx="28" cy="28" r="5"/><circle cx="52" cy="28" r="5"/><circle cx="40" cy="40" r="5"/><circle cx="28" cy="52" r="5"/><circle cx="52" cy="52" r="5"/></g>',
   };
   // Rysunki z kursów „od zera”: nazwa z „=” to przedmiot z kurs.js.
   const DZIEDZINY = [
+    ["lancuchem-dostaw", "=logistyka"], ["gamifik|^gry-(?!zesp)", "kostka"], ["prognoz|badawcz|badania", "slupki"], ["podstawy-sukcesu", "tarcza"], ["projektowanie|projektami", "zarowka"], ["obieg-dokument|inteligen|webowe|uczenie-maszyn|mediami-cyfr|e-learning", "=narzedzia-it-w-zarzadzaniu"],
+    ["modelowanie-proces|region|turyst", "mapa"], ["jezyk|konflikt|wyklad-ogolno|przywodztwo", "dymki"], ["gry-zesp|fitness|futsal|gimnast|joga|jogging|nordic|plywanie|taniec|taneczn|tenis|trening", "serce"],
     ["handel-miedzynarodowy", "statek"], ["biznesplan", "tarcza"], ["funkcjonowanie-przedsieb|nauka-o-przedsieb|ekonomiki-przedsieb", "firma"], ["globalne|miedzynarodow", "globus"],
     ["kreatywn|tworcz|przedsiebiorcz|innowac", "zarowka"], ["przestrzenn", "mapa"], ["sprawne-zarz", "stoper"], ["zarzadzanie-transportem", "autobus"], ["marketing|konsument", "marketing"],
     ["wlasnosci", "=ochrona-wlasnosci-intelektualnej"], ["zdrow|medyc|pieleg|anatom|chirurg|ortoped", "serce"], ["energ", "prad"], ["komunikac|psycholog|socjolog|relacje|wystapien|etyka|kultura", "dymki"],
