@@ -1,0 +1,115 @@
+/* Nowy motyw na pozostałych ekranach (29.12.2026): Postępy, Ranking, Sklep, Paczka, Oceny, Ustawienia, Moje materiały, Gry, „5 minut”, Stażysta Staś, Lektury.
+   Te same zasady co na Dziś, w Przedmiotach i w Koncie: jasna linia, białe karty 24 px bez cienia, rysunek przedmiotu zamiast kropki, kolorowy znak funkcji.
+   Ładowany po spokojna.css. Bez wyboru motywu ze sklepu (data-theme) zmienia się kolor i kształt; układ jest wspólny dla wszystkich motywów. */
+
+/* ---------- wspólne: jaśniejsze linie zamiast ciemnego złota ---------- */
+html:not([data-theme]):not([data-green="dark"]) body:not(.night) #main { --h-line: #E8DEC8; --line: #E8DEC8; --h-edge: #D3C39D; }
+html:not([data-theme]) #main { --nm-r: 24px; }
+html:not([data-theme]) #main:not([data-view="haslo"]) .back { min-height: 44px; }
+
+/* Karty: jedna ramka, bez cienia */
+html:not([data-theme]) #main:is([data-view="profil"], [data-view="ranking"], [data-view="shop"], [data-view="paczka"], [data-view="polec"], [data-view="grading"], [data-view="mine"], [data-view="myFolder"], [data-view="myUpload"], [data-view="ustawienia"], [data-view="usunKonto"], [data-view="learn"], [data-view="gry"], [data-view="boss"], [data-view="po"], [data-view="jazda"], [data-view="stas"], [data-view="starosta"], [data-view="subjectQuiz"]) :is(.panel, .sk-panel, .sk-card, .zal-rows) { border: 2px solid var(--h-line); border-radius: var(--nm-r); box-shadow: none; }
+html:not([data-theme]) #main:is([data-view="profil"], [data-view="ranking"], [data-view="shop"], [data-view="grading"]) .sk-hero:not(.warn):not(.bad) { border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); box-shadow: none; }
+
+/* Wiersze z ikoną (Ustawienia, Pomoc, Narzędzia starosty): ten sam kwadratowy znak co w Koncie */
+.more-row .chev .ico, .po-subj .chev .ico { display: block; width: 22px; height: 22px; } .more-row .chev .ico svg, .po-subj .chev .ico svg { width: 22px; height: 22px; color: inherit; }
+html:not([data-theme]) #main .more-row > :is(.ico, .ux4-ico, .e):first-child { width: 44px; height: 44px; border-radius: 14px; }
+html:not([data-theme]) #main .more-row > .ico:first-child svg { width: 24px; height: 24px; }
+html:not([data-theme]) #main :is(.panel, .sk-panel) .more-list { gap: 0; }
+html:not([data-theme]) #main :is(.panel, .sk-panel) .more-list > .more-row { padding: 10px 0; border: 0; border-top: 1px solid var(--h-line); border-radius: 0; background: none; }
+html:not([data-theme]) #main :is(.panel, .sk-panel) .more-list > .more-row:first-child { border-top: 0; }
+#main .kt-dzial .more-row { width: 100%; }
+
+/* ---------- Ustawienia: zakładki jak przy przedmiocie ---------- */
+html:not([data-theme]) #main .set-tabs { display: grid; grid-template-columns: repeat(3, auto); gap: 4px; padding: 5px; border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); overflow: visible; }
+html:not([data-theme]) #main .set-tabs .tab { min-width: 0; min-height: 52px; margin: 0; padding: 0 8px; border: 0; border-radius: 17px; background: none; box-shadow: none; transform: none; color: var(--h-muted); justify-content: center; text-align: center; }
+html:not([data-theme]) #main .set-tabs .tab[aria-selected="true"] { background: var(--h-acc-soft); color: var(--h-ink); }
+@media (min-width: 720px) { html:not([data-theme]) #main .set-tabs { max-width: 520px; } }
+
+/* ---------- Postępy i nagrody ---------- */
+#main[data-view="profil"] .sk-profile { overflow: hidden; --dt-card: var(--surface); --dt-ink: var(--ink); --dt-line: var(--line); --dt-link: var(--accent-text, var(--accent)); }
+#main[data-view="profil"] .sk-profile > .dt-scena { margin: -18px -18px 0; }
+@media (min-width: 860px) { #main[data-view="profil"] .sk-profile { position: relative; box-sizing: border-box; min-height: 168px; padding-left: 414px; } #main[data-view="profil"] .sk-profile > .dt-scena { position: absolute; left: 18px; top: 18px; width: 372px; height: 128px; margin: 0; border-radius: 20px; overflow: hidden; } }
+.pz-all { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#main[data-view="profil"] > .ps-1 { max-width: none; }
+#main[data-view="profil"] .kt-dzial { padding-block: 4px; }
+
+/* ---------- Oceny i zasady zaliczeń ---------- */
+#main .zal-row { grid-template-columns: 52px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr) 22px; padding: 12px 16px; }
+#main .zal-row > .dt-av { width: 52px; height: 52px; }
+#main .zal-row .nm { display: block; font: 700 18px/1.25 var(--f-head, inherit); }
+#main .zal-row > .ico { width: 22px; height: 22px; color: var(--muted); } #main .zal-row > .ico svg { width: 22px; height: 22px; }
+#main .zal-row .wh.known { color: var(--accent-text, var(--accent)); }
+#main .calc-row { grid-template-columns: minmax(0, 1.4fr) auto 72px; padding: 14px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; }
+#main .calc-row:first-child { border-top: 0; }
+#main .calc-rows { gap: 0; }
+#main .calc-row .nm { grid-template-columns: 44px 1fr; column-gap: 12px; }
+#main .calc-row .nm > .dt-av { grid-row: 1 / span 2; width: 44px; height: 44px; }
+#main .calc-row .nm small { font-size: var(--fs-s); }
+#main .calc-ins { flex-wrap: nowrap; }
+#main .calc-res { justify-items: center; text-align: center; } #main .calc-res b { font: 800 24px/1.1 var(--f-head, inherit); } #main .calc-res > :is(span, small) { font-size: var(--fs-xs); }
+#main[data-view="grading"] .sk-calc .lp-stats { gap: 8px; }
+html:not([data-theme]) #main[data-view="grading"] .sk-calc { background: var(--h-acc-soft); border: 0; }
+@media (max-width: 640px) {
+  #main .zal-row { grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 22px; gap: 4px 12px; }
+  #main .zal-row > .dt-av { grid-row: 1 / span 4; align-self: start; }
+  #main .zal-row .cell { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; } #main .zal-row .cell small { min-width: 84px; font-size: var(--fs-s); } #main .zal-row .cell small:only-child { display: none; }
+  #main .zal-row .nm { grid-column: 2 / 4; } #main .zal-row > .ico { grid-column: 4; grid-row: 1 / span 4; }
+  #main .zal-row .wh { grid-column: 2 / 4; }
+  #main .calc-row { grid-template-columns: minmax(0, 1fr) 72px; }
+  #main .calc-row .nm { grid-column: 1 / -1; }
+}
+
+/* ---------- Lektury: przedmiot rozwija się po dotknięciu ---------- */
+.nm-lista { display: grid; gap: 12px; }
+.nm-dz { border: 2px solid var(--line); border-radius: 24px; background: var(--surface); }
+.nm-dz > summary { display: flex; align-items: center; gap: 14px; min-height: 76px; box-sizing: border-box; padding: 10px 14px; border-radius: 22px; list-style: none; cursor: pointer; }
+.nm-dz > summary::-webkit-details-marker { display: none; }
+.nm-dz > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
+.nm-dz > summary > .dt-av { flex: none; width: 56px; height: 56px; }
+.nm-dzt { flex: 1; min-width: 0; display: grid; gap: 2px; } #main .nm-dzt h2 { margin: 0; font: 700 18px/1.25 var(--f-head, inherit); } .nm-dzt small { font-size: 14px; color: var(--muted); }
+.nm-dz > summary > .ico { flex: none; width: 22px; height: 22px; color: var(--muted); transition: transform .2s ease; } .nm-dz > summary > .ico svg { width: 22px; height: 22px; } .nm-dz[open] > summary > .ico { transform: rotate(180deg); }
+#main[data-view="reading"] .nm-dz .lits { gap: 0; padding: 0 16px 8px; }
+#main[data-view="reading"] .nm-dz .lit { padding: 12px 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+
+/* ---------- „5 minut” i Stażysta Staś: przedmioty jak karty w Przedmiotach ---------- */
+#main .po-subj { display: flex; align-items: center; gap: 14px; min-height: 84px; padding: 10px 12px; }
+#main .po-subj > .dt-av { flex: none; width: 60px; height: 60px; }
+#main .po-subj-txt { flex: 1; min-width: 0; } #main .po-subj-txt b { font: 700 18px/1.2 var(--f-head, inherit); }
+html:not([data-theme]) #main .po-subj { border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); box-shadow: 0 4px 0 var(--h-line); }
+html:not([data-theme]) #main .po-subj:hover { border-color: var(--h-acc); }
+html:not([data-theme]) #main .po-subj:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--h-line); }
+#main .nm-cover { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 18px; }
+#main .nm-cover > * { grid-column: 1; } #main .nm-cover > .dt-av { grid-column: 2; grid-row: 1 / span 3; width: 88px; height: 88px; font-size: 26px; box-shadow: 0 0 0 4px var(--surface); } #main .nm-cover > :is(h1, p) { margin: 0; }
+@media (max-width: 420px) { #main .nm-cover > .dt-av { width: 64px; height: 64px; } }
+html:not([data-theme]) #main .nm-cover { border: 0; border-radius: var(--nm-r); background: color-mix(in srgb, var(--pc) 38%, var(--h-card)); box-shadow: none; } html:not([data-theme]) #main .nm-cover .eyebrow { color: var(--h-ink); }
+html:not([data-theme])[data-green="dark"] #main .nm-cover { background: color-mix(in srgb, var(--pc) 16%, var(--h-card)); }
+html:not([data-theme]) #main:is([data-view="po"], [data-view="stas"]) .po-list { gap: 0; }
+html:not([data-theme]) #main:is([data-view="po"], [data-view="stas"]) .po-row { padding: 0; border: 0; border-top: 1px solid var(--h-line); border-radius: 0; background: none; box-shadow: none; }
+html:not([data-theme]) #main:is([data-view="po"], [data-view="stas"]) .po-row:first-child { border-top: 0; }
+#main:is([data-view="po"], [data-view="stas"]) .po-open { border: 0; background: none; box-shadow: none; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 6px 12px; padding: 12px 0; }
+#main:is([data-view="po"], [data-view="stas"]) .po-open > .chip { grid-column: 2; justify-self: start; }
+
+/* ---------- Gry ---------- */
+#main .gry-pick { display: flex; align-items: center; gap: 14px; max-width: 560px; } #main .gry-pick > .dt-av { flex: none; width: 68px; height: 68px; }
+#main .gry-pick-t { flex: 1; min-width: 0; display: grid; gap: 6px; }
+html:not([data-theme]) #main .gry-pick { padding: 14px; border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); }
+#main[data-view="gry"] .kt-dzial { --dt-line: var(--line); --dt-card: var(--surface); --dt-ink: var(--ink); --dt-muted: var(--muted); padding-block: 4px; }
+#main .gry-rek { display: grid; gap: 6px; } html:not([data-theme]) #main .gry-rek { padding: 14px 16px; border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); }
+
+/* ---------- Ranking ---------- */
+html:not([data-theme]) #main[data-view="ranking"] .sk-seg { max-width: 420px; padding: 5px; border: 2px solid var(--h-line); border-radius: var(--nm-r); background: var(--h-card); }
+html:not([data-theme]) #main[data-view="ranking"] .sk-seg button { border-radius: 17px; box-shadow: none; } html:not([data-theme]) #main[data-view="ranking"] .sk-seg button[aria-pressed="true"] { background: var(--h-acc-soft); }
+html:not([data-theme]) #main .rk-list { gap: 0; } html:not([data-theme]) #main .rk-row { border: 0; border-top: 1px solid var(--h-line); border-radius: 0; box-shadow: none; } html:not([data-theme]) #main .rk-row:first-child { border-top: 0; } html:not([data-theme]) #main .rk-row.me { border-radius: 14px; }
+
+/* ---------- Sklep: zadania dnia jako lista, bez karty w karcie ---------- */
+html:not([data-theme]) #main .shop-missions { gap: 0; grid-template-columns: minmax(0, 1fr); }
+html:not([data-theme]) #main .shop-mission:not(.week) { padding: 14px 0; border: 0; border-top: 1px solid var(--h-line); border-radius: 0; background: none; box-shadow: none; }
+html:not([data-theme]) #main .shop-mission.mine { border-top: 0; }
+
+html:not([data-theme]):not([data-green="dark"]) body:not(.night) #main .shop-mission.week { border: 0; border-radius: 18px; background: #F0FACB; }
+html:not([data-theme])[data-green="dark"] #main .shop-mission.week { --ink: #E8F2EC; --muted: #A9BDB1; --h-ink: #E8F2EC; --h-muted: #A9BDB1; --accent-text: #9BE3B4; --surface: #17271E; --h-card: #17271E; --h-raised: #17271E; --sunk: #0F1A14; --line: #36503F; --h-line: #36503F; --h-edge: #36503F; border: 0; border-radius: 18px; background: #1C3A28; color: #E8F2EC; }
+html:not([data-theme])[data-green="dark"] #main .shop-mission.week :is(.muted, small, .shop-prize, .eyebrow) { color: #E8F2EC; }
+
+/* ---------- Terminy, miesiąc: dzisiejsza data czytelna także poza bieżącym miesiącem ---------- */
+html:not([data-theme]) #main[data-view="calendar"] .cal .day.today.out { opacity: 1; } html:not([data-theme]) #main[data-view="calendar"] .cal .day.today .dn .num { color: var(--h-paper); }

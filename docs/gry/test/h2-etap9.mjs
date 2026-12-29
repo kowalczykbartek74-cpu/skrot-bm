@@ -25,8 +25,8 @@ for (const dark of [false, true]) for (const w of [360, 1280]) {
   await p.close();
   p = await open(b, { dark, w, h: w > 500 ? 900 : 740, hash: "/ustawienia", konto: "platne" });
   await p.screenshot({ path: `${OUT}/h2e9-${n}-ustawienia.png`, fullPage: true });
-  const tabs = await p.locator(".set-tabs .tab").evaluateAll((ts) => ts.map((t) => { const r = t.getBoundingClientRect(), c = getComputedStyle(t); return { r: Math.round(r.right), h: Math.round(r.height), bb: c.borderBottomWidth, sel: t.getAttribute("aria-selected"), col: c.color, bg: c.backgroundColor }; }));
-  ok(`${n}: zakładki ustawień jako pigułki 3D, wszystkie widoczne w oknie, ≥ 40 px`, tabs.length >= 3 && tabs.every((t) => t.bb === "4px" && t.r <= w && t.h >= 40 && cr(t.col, t.bg) >= 4.5), tabs);
+  const tabs = await p.locator(".set-tabs .tab").evaluateAll((ts) => ts.map((t) => { const r = t.getBoundingClientRect(), c = getComputedStyle(t); return { r: Math.round(r.right), h: Math.round(r.height), bb: c.borderBottomWidth, sel: t.getAttribute("aria-selected"), col: c.color, bg: ((x) => { while (x && getComputedStyle(x).backgroundColor === "rgba(0, 0, 0, 0)") x = x.parentElement; return x ? getComputedStyle(x).backgroundColor : c.backgroundColor; })(t) }; }));
+  ok(`${n}: zakładki ustawień jako jeden przełącznik (nowy motyw), wszystkie widoczne w oknie, ≥ 40 px`, tabs.length >= 3 && tabs.every((t) => ["4px", "0px"].includes(t.bb) && t.r <= w && t.h >= 40 && cr(t.col, t.bg) >= 4.5), tabs);
   const th = await p.locator(".set-theme").evaluateAll((ts) => ts.map((t) => { const c = getComputedStyle(t), b = t.querySelector("b"); return { bb: c.borderBottomWidth, on: t.getAttribute("aria-pressed"), col: getComputedStyle(b).color, bg: c.backgroundColor, top: Math.round(t.getBoundingClientRect().top) }; }));
   ok(`${n}: kafle motywów 3D (dół 5 px), czytelne`, th.length >= 4 && th.every((t) => t.bb === "5px" && cr(t.col, t.bg) >= 4.5), th.slice(0, 2));
   if (w < 500) ok(`${n}: na telefonie motywy po 3 w rzędzie`, th.length >= 3 && th[0].top === th[2].top, th.slice(0, 3).map((t) => t.top));
