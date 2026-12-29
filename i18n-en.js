@@ -41,7 +41,6 @@ window.SKROT_I18N && window.SKROT_I18N.load({
 "Czego się uczysz?": "What are you studying?",
 "Lekcje od zera i lekcje z przedmiotów dopasują się do wyboru.": "Lessons from scratch and subject lessons will match your choice.",
 "Zasady zaliczenia": "Exam rules",
-"Obie lekcje niżej się dopasują": "Both lessons below will follow",
 "Data jeszcze nieznana": "Date not announced yet",
 "data jeszcze nieznana": "date not announced yet",
 "Wpisz datę": "Enter the date",
