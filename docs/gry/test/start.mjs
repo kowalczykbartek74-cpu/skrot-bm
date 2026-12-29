@@ -31,7 +31,7 @@ const karta = (p) => p.locator(".dt-karta").innerText();
   ok("bez pytań na start, bez okien i wycieczki", !(await p.locator(".st-start, .tour, #layer .scrim").count()));
   ok("najbliższe zaliczenie wybiera przedmiot (logistyka, 12 stycznia)", /Logistyka/.test(t) && /Zapasy/.test(t) && /12 stycznia/.test(t) && /za\s21\sdni/.test(t), t);
   ok("w obu przyciskach Staś mówi w dymku, kiedy je wybrać", (await p.locator(".dt-wyb .dt-dymek").count()) === 2 && (await p.locator(".dt-wyb .dt-stas svg").count()) === 2);
-  ok("dwa duże przyciski, na każdym zdanie, kiedy go wybrać", /nie znasz tematu, zacznij od tego\.\s+Lekcje od zera[\s\S]*już wiesz, o co chodzi, przejdź do tego\.\s+Lekcje z przedmiotów/.test(t) && (await p.locator(".dt-wyb").count()) === 2, t);
+  ok("dwa duże przyciski, na każdym zdanie, kiedy go wybrać", /nie znasz tematu, zacznij od tego\.\s+Lekcje od zera[\s\S]*już wiesz, o co chodzi, przejdź do tego\.\s+Ćwiczenia z przedmiotów/.test(t) && (await p.locator(".dt-wyb").count()) === 2, t);
   ok("oba przyciski nad dolnym menu", await p.evaluate(() => [...document.querySelectorAll(".dt-wyb")].every((e) => e.getBoundingClientRect().bottom <= document.querySelector("#nav").getBoundingClientRect().top)));
   ok("jeden główny przycisk na ekranie", (await p.locator("main .btn.primary:visible").count()) === 1, await p.locator("main .btn.primary:visible").allInnerTexts());
   ok("na Dziś nie ma XP, monet ani rangi", !/XP|monet|ranga/i.test(await p.locator("main .greet").innerText()) && !(await p.locator("main .rk").count()));
@@ -61,9 +61,9 @@ const przejdz = async (p, dobrze) => {
 };
 {
   const p = await open({ prog: { pref: { dzis: M } } }); await p.click(".dt-start"); await p.waitForSelector(".lp"); await p.waitForTimeout(500);
-  ok("„Zacznij” od razu otwiera pierwszą kartę", (await p.locator(".lp-card h2").innerText()) === "What is it?" && (await p.evaluate(() => location.hash)) === "#/");
+  ok("„Zacznij” od razu otwiera pierwszą kartę", (await p.locator(".lp-card h2").innerText()) === "Remember" && (await p.evaluate(() => location.hash)) === "#/");
   ok("lekcja nie zaczyna się od zgadywania hasła", (await p.locator(".lp-haslo").count()) === 0);
-  ok("„Po polsku” zmienia kartę", await p.locator(".pp-jez").click().then(async () => { await p.waitForTimeout(300); return (await p.locator(".lp-card h2").innerText()) === "Co to jest?"; }));
+  ok("„Po polsku” zmienia kartę", await p.locator(".pp-jez").click().then(async () => { await p.waitForTimeout(300); return (await p.locator(".lp-card h2").innerText()) === "Zapamiętaj"; }));
   await p.click(".lp-help"); await p.waitForTimeout(400); ok("„Nie rozumiem” otwiera pomoc", (await p.locator(".lp-sheet.on, #layer .scrim").count()) >= 1); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   if (!(await p.locator(".lp").count())) { await p.click(".dt-start"); await p.waitForSelector(".lp"); }
   const w = await przejdz(p, true), k = await p.locator(".lp-koniec").innerText();
