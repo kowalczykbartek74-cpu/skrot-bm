@@ -35,7 +35,7 @@ const karta = (p) => p.locator(".dt-karta").innerText();
   ok("oba przyciski nad dolnym menu", await p.evaluate(() => [...document.querySelectorAll(".dt-wyb")].every((e) => e.getBoundingClientRect().bottom <= document.querySelector("#nav").getBoundingClientRect().top)));
   ok("jeden główny przycisk na ekranie", (await p.locator("main .btn.primary:visible").count()) === 1, await p.locator("main .btn.primary:visible").allInnerTexts());
   ok("na Dziś nie ma XP, monet ani rangi", !/XP|monet|ranga/i.test(await p.locator("main .greet").innerText()) && !(await p.locator("main .rk").count()));
-  ok("przełącznik przedmiotu mówi, że zmieni obie lekcje", /Zmień przedmiot\s+Obie lekcje niżej się dopasują/.test(await p.locator("button.dt-przed").innerText()));
+  ok("przełącznik przedmiotu: „Zmień przedmiot”, bez dopisku o lekcjach", await p.locator("button.dt-przed").innerText().then((x) => /Zmień przedmiot\s*$/.test(x) && !/dopasują/.test(x)));
   await p.click('button.dt-przed'); await p.waitForSelector(".dt-lista");
   ok("okno „Czego się uczysz?”: tylko przedmioty z lekcjami, bieżący zaznaczony", (await p.locator("#layer .dt-row").count()) === 2 && /Logistyka/.test(await p.locator('#layer .dt-row[aria-current="true"]').innerText()));
   await p.locator("#layer .dt-row", { hasText: "Makroekonomia" }).click(); await p.waitForTimeout(400);

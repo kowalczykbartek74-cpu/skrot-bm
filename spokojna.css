@@ -18,7 +18,6 @@ button.dt-przed:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--h
 .dt-pt > span { font-size: var(--fs-s); line-height: 1.35; color: var(--dt-muted); }
 .dt-pt b { font: 700 var(--fs-l)/1.2 var(--f-head, inherit); }
 .dt-zmien { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 12px 6px 14px; background: var(--h-acc-soft, var(--accent-soft)); font-size: var(--fs-s); line-height: 1.35; }
-.dt-zmien > span:first-child { display: grid; }
 .dt-zmien b { font: 700 var(--fs-m)/1.35 var(--f-head, inherit); }
 .dt-zmien .dt-ico { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
 .dt-av { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--pc); color: #10231A; font: 700 15px/1 var(--f-head, inherit); }
