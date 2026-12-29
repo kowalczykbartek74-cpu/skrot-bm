@@ -78,7 +78,7 @@
 .sk-dot .ux5-ico svg { width: 22px; height: 22px; }
 .sk-node .t .sk-state { font-family: var(--f-body, inherit); font-size: var(--fs-s); font-weight: 700; color: var(--h-acc, var(--accent)); }
 #main .ux5-help > summary, #main .src-switch .once-q > summary, #main .book .once-q > summary { min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; }
-#main .cover .po-cover-btn, #main .cover-more > summary, #main .src-switch .seg button, #main .pmap-fold > .fold-sum { min-height: 44px; }
+#main .cover .po-cover-btn, #main .cover-more > summary, #main .src-switch .seg button { min-height: 44px; }
 #main .cover-more > summary { display: flex; align-items: center; }
 .sk-node .t .sk-doing { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-s); font-weight: 700; color: var(--muted); }
 .unit h3 .u-n { margin-left: auto; flex: none; font-size: var(--fs-xs); font-weight: 700; color: var(--muted); }

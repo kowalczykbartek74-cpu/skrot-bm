@@ -14,15 +14,7 @@ for (const dark of [false, true]) {
   ok(`${n}: ikony gier jako SVG (bez emoji)`, svgs.length >= 4 && svgs.every(Boolean), svgs);
   await p.close();
   p = await open(b, { dark, hash: "/review" });
-  await p.locator("details", { hasText: "Mapa tematów" }).locator("summary").click(); await p.waitForTimeout(500); // od 24.12.2026 mapa jest zwinięta
   await p.screenshot({ path: `${OUT}/h2e10-${n}-powtorki.png`, fullPage: true });
-  const sq = await p.locator(".pm-grid .pm-sq").first().evaluate((e) => { const c = getComputedStyle(e); return { bb: c.borderBottomWidth, w: e.getBoundingClientRect().width }; }).catch(() => null);
-  // UX-4 W2: kwadrat mapy 28 px co 44 px (pole trafienia ≥ 44 px bez nakładania sąsiadów); wcześniej 24 px.
-  ok(`${n}: mapa postępów – kwadraty 3D (28 px, dół 4 px)`, sq && sq.bb === "4px" && sq.w === 28, sq);
-  const pm = await p.evaluate(() => { const q = (sel) => { const e = document.querySelector(sel); if (!e) return null; const c = getComputedStyle(e); return { w: Math.round(e.getBoundingClientRect().width), st: c.borderTopStyle, bi: c.backgroundImage }; };
-    const leg = document.querySelector(".pm-legend"); const ls = leg ? [...leg.children].map((x) => Math.round(x.getBoundingClientRect().top)) : [];
-    return { extra: q(".pm-sq.extra"), lk: q(".pm-sq.lk"), leg: q("i.pm-sq"), legRows: new Set(ls).size }; });
-  ok(`${n}: mapa: „dodatkowe” mniejsze i przerywane, legenda drobna w jednym rzędzie, zablokowane kreskowane`, (!pm.extra || (pm.extra.w <= 18 && pm.extra.st === "dashed")) && (!pm.leg || pm.leg.w <= 16) && pm.legRows <= 1 && (!pm.lk || /gradient/.test(pm.lk.bi)), pm);
   await p.evaluate(() => { const x = document.createElement("section"); x.className = "hint"; x.innerHTML = '<span class="eyebrow">Na dziś</span><p>Test</p>'; document.querySelector("main").prepend(x); });
   const hint = await p.locator("main > .hint").first().evaluate((e) => { const c = getComputedStyle(e); return { bb: c.borderBottomWidth, bi: c.backgroundImage, col: getComputedStyle(e.querySelector("p")).color, bg: c.backgroundColor, ey: getComputedStyle(e.querySelector(".eyebrow")).color }; });
   ok(`${n}: karta „Na dziś” 3D bez gradientu, czytelna`, ["5px", "2px"].includes(hint.bb) && hint.bi === "none" && cr(hint.col, hint.bg) >= 4.5 && cr(hint.ey, hint.bg) >= 4.5, hint); /* Wygląd pro: płaska karta z brzegiem 2 px zamiast dołu 3D */
