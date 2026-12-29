@@ -726,7 +726,47 @@
     return { zaczeta: !!st && !st.finished && zostalo > 0 && (Object.keys(st.done || {}).length > 0 || Object.keys(st.ans || {}).length > 0), zostalo: zostalo || suma(req) };
   }
   // Poprawka tekstu w lekcji zmienia sig: zrobione części zostają, dopóki lekcja ma tyle samo części (tak samo robi lpLoad).
-  function stan(m, deck) { try { const s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); return s && (s.sig === deck.sig || s.n === deck.bites.length) ? s : null; } catch { return null; } }
+  function stan(m, deck) {
+    let s = null; try { s = JSON.parse(localStorage.getItem(STATE_K(m.id)) || "null"); } catch {}
+    if (s && s.sig !== deck.sig && s.n !== deck.bites.length) s = null;
+    return zKonta(m, deck, s);
+  }
+  // Miejsce w lekcji na koncie (29.12.2026): progress.lp[id].p = { n: części w talii, d: [zrobione części], b: część, i: karta, at: czas },
+  // żeby na innym urządzeniu lekcja zaczynała się tam, gdzie ktoś skończył. Zrobione części się sumują, miejsce bierzemy nowsze.
+  // Lekcja zaczęta przed tą zmianą ma na koncie tylko liczbę części (lp[id].b): przyjmujemy, że to pierwsze części po kolei.
+  function zKonta(m, deck, s) {
+    const lp = A().S.progress?.lp?.[m.id], ids = deck.bites.map((b) => b.id), req = deck.bites.filter((b) => !b.optional).map((b) => b.id);
+    if (!lp || window.skrot?.podglad || P().lessonDone(m)) return s;
+    const p = lp.p?.n === ids.length ? lp.p : null, mam = s?.done || {};
+    let d = [], gdzie = null;
+    if (p) { d = (p.d || []).filter((x) => ids.includes(x)); if ((p.at || 0) > (s?.at || 0) && ids.includes(p.b)) gdzie = [ids.indexOf(p.b), p.i || 0, p.at]; }
+    else if (!lp.p && lp.b?.[1] === req.length && lp.b[0] > req.filter((x) => mam[x]).length) { d = req.slice(0, lp.b[0]); gdzie = [Math.max(0, ids.indexOf(req[lp.b[0]])), 0, s?.at || 0]; }
+    const nowe = d.filter((x) => !mam[x]);
+    if (!nowe.length && !gdzie) return s;
+    const w = s && s.sig === deck.sig ? s : { sig: deck.sig, n: ids.length, bite: 0, idx: 0, ans: {}, rev: {}, extra: {}, done: { ...mam }, xp: 0, combo: 0, best: 0, bs: {}, checks: {}, paid: {} };
+    for (const x of nowe) w.done[x] = p?.at || Date.now();
+    if (gdzie) {
+      const [bi, i, at] = gdzie, b = deck.bites[bi];
+      // Pytania końcowe zawsze od początku: odpowiedzi są tylko na tamtym urządzeniu, a liczą się do wyniku.
+      if (bi !== w.bite || i !== w.idx) { w.bite = bi; w.idx = b.kind === "final" ? 0 : Math.min(i, b.cards.length - 1); w.extra = { ...w.extra, [bi]: [] }; delete w.bs?.[bi]; }
+      w.at = at;
+    }
+    try { localStorage.setItem(STATE_K(m.id), JSON.stringify(w)); } catch {}
+    return w;
+  }
+  // Zapis miejsca na koncie: przy przejściu do kolejnej części, przy zamknięciu lekcji i gdy strona znika z ekranu (od razu).
+  function naKonto(m, odRazu) {
+    const LP = A().LP, st = LP.st, wszystkie = A().S.progress?.lp || {}, lp = wszystkie[m.id];
+    if (!st || LP.m?.id !== m.id) return;
+    const zapisz = (x) => A()[odRazu ? "saveProgress" : "progSoon"]({ lp: { ...wszystkie, [m.id]: x } });
+    if (P().lessonDone(m)) { if (lp?.p) { const { p, ...reszta } = lp; zapisz(reszta); } return; } // zrobiona lekcja: miejsce już niepotrzebne
+    const d = Object.keys(st.done), b = LP.deck.bites[st.bite].id, i = st.idx;
+    if (!d.length && i < 2 && !Object.keys(st.ans).length) return; // samo otwarcie to jeszcze nie początek
+    if (lp?.p && lp.p.b === b && lp.p.i === i && (lp.p.d || []).length === d.length) return;
+    st.at = Date.now();
+    zapisz({ ...(lp || {}), p: { n: LP.deck.bites.length, d, b, i, at: st.at } });
+  }
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { const LP = window.ZD_APP?.LP; if (document.visibilityState === "hidden" && LP?.open && LP.src?.prosto && LP.src.kind === "lesson") naKonto(LP.m, true); });
   // Obrazki kroków (jak ikony kursów „od zera”): książka z pomysłem, kartka z ołówkiem, tarcza ze strzałą.
   const OBRAZ = {
     sec: '<rect x="4" y="4" width="72" height="72" rx="20" fill="#E3F0FD"/><path d="M40 34c-7-5-15-6-25-5v32c10-1 18 0 25 5 7-5 15-6 25-5V29c-10-1-18 0-25 5z" fill="#1C6FB8"/><path d="M40 36c-6-4-13-5-21-4v25c8-1 15 0 21 4 6-4 13-5 21-4V32c-8-1-15 0-21 4z" fill="#fff"/><path d="M40 36v25M24 40c4 0 7 0 11 2M24 48c4 0 7 0 11 2M56 40c-4 0-7 0-11 2M56 48c-4 0-7 0-11 2" fill="none" stroke="#9CC4E8" stroke-width="2.500" stroke-linecap="round"/><circle cx="40" cy="19" r="8" fill="#FFD45E"/><path d="M37 27h6v4h-6z" fill="#8A6239"/><path d="M26 19h-4M58 19h-4M29 10l-3-2M51 10l3-2" stroke="#F0A81C" stroke-width="3" stroke-linecap="round"/>',
@@ -758,9 +798,12 @@
       gdzie.replaceChildren(buzia || "", h("span", { class: "ps-kt" }, b.optional || i < 0 ? [h("b", { text: "Dla chętnych" }), h("span", { text: "Trudniejsze zadania." })]
         : [h("b", {}, h("span", { text: P().EN ? `Step ${i + 1} of ${ks.length}` : `Krok ${i + 1} z ${ks.length}` }), ": ", h("span", { text: ks[i].t })), h("span", { text: ks[i].rob })]));
     };
+    stan(m, talia(m, c)); // najpierw miejsce z konta (inne urządzenie)
+    let czesc = null;
     const ok = P().playerOpen({ ...base, prosto: true, stateKey: STATE_K(m.id), build: () => talia(m, c), sciaga: () => sciagaLekcji(m, c),
       decorTop: (el) => el.head.append(jez),
-      onShow: () => { pokazKrok(); jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
+      onClose: () => naKonto(m),
+      onShow: () => { pokazKrok(); LP.st.at = Date.now(); if (czesc !== null && czesc !== LP.st.bite) naKonto(m); czesc = LP.st.bite; jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
         // Karta po angielsku ma też angielskie przyciski na dole (na polskiej stronie; angielską tłumaczy i18n.js).
         if (!jez.hidden && !pl) for (const b of [LP.el.cta, LP.el.help]) if (DOL[b.textContent]) b.textContent = DOL[b.textContent]; } }, bi);
     return ok;
