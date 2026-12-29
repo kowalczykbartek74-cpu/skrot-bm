@@ -22,6 +22,8 @@ Przełącznik w Ustawieniach → Wygląd: `html[data-green="light"|"dark"]` (dom
 | `--h-orange` / `-soft` | `#A34D00` / `#FFE8CC` | — | powtórki, ostrzeżenia (tekst na miękkim tle 4,9:1) |
 | `--h-blue` / `-soft` | `#1C6FB8` / `#E3F0FD` | — | informacje, kafle |
 | `--h-red` / `-soft` | `#A3261E` / `#FDE4E1` | — | błędy, termin ≤ 3 dni, toast błędu |
+| `--kt-fiolet` / `-tlo` | `#6A3FB0` / `#EEE6FB` | `#C9B0F7` / `#2C2142` | znaki funkcji w Koncie (`spokojna.css`) |
+| `--kt-zolty` / `-tlo` | `#7A5200` / `#FFF0BF` | `#FFD45E` / `#37300F` | znaki funkcji w Koncie (`spokojna.css`) |
 
 Panel Stasia na Dziś: `#133B2A` / `#1D4A36` w obu wariantach (biały i jasnozielony tekst, limonkowe liczby).
 Moneta: `#FFC83D` / `#E0A20F` (ikona `coin`). Kontrast: każdy tekst ≥ 4,5:1 (duży ≥ 3:1), mierzony testami `docs/gry/test/*`.
