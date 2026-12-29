@@ -233,6 +233,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 
 **Włączanie:**
 - przedmiot po przedmiocie, gdy jego lekcje mają `dzial` albo `karty` z paczki;
+- miejsce w lekcji jest na koncie (`progress.lp[id].p`: zrobione części, część, karta, czas), więc na innym urządzeniu lekcja zaczyna się tam, gdzie ktoś skończył;
 - `?prosto=0` wyłącza (zapamiętane w `localStorage bm-prosto`), `?prosto=1` włącza bez paczki;
 - testy starego wyglądu dostają `bm-prosto = "0"` w `docs/gry/test/lib.mjs`.
 
