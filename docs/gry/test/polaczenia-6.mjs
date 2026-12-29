@@ -49,9 +49,10 @@ for (const w of [960, 1280]) {
   await pc.setViewportSize({ width: w, height: 700 });
   await pc.goto(BASE + "index.html#/mapa/analiza-matematyczna"); await pc.waitForTimeout(700);
   const m = await pc.evaluate(async () => { const zjedz = async (top) => { window.scrollTo({ top, behavior: "instant" }); await new Promise((r) => setTimeout(r, 200)); }; await zjedz(0);
-    const n = document.querySelector(".mt-pas"), a = n.getBoundingClientRect().top; await zjedz(600);
-    const b = n.getBoundingClientRect(); return { y: scrollY, ruch: a - b.top, zaslania: [...document.querySelectorAll(".mt-t, .mt-dz h2")].filter((e) => { const t = e.getBoundingClientRect(); return t.height && t.top < b.bottom - 1 && t.bottom > b.top + 1; }).map((e) => e.innerText) }; });
-  ok(`mapa ${w} px: nagłówek nie zasłania tematów przy przewijaniu`, m.y > 200 && Math.abs(m.ruch - m.y) < 2 && !m.zaslania.length, m);
+    // Element bierzemy na nowo po przewinięciu: ekran bywa rysowany drugi raz, a stary, odpięty nagłówek ma wymiary 0.
+    const pas = () => document.querySelector(".mt-pas").getBoundingClientRect(), a = pas().top; await zjedz(600);
+    const b = pas(); return { y: scrollY, wys: b.height, ruch: a - b.top, zaslania: [...document.querySelectorAll(".mt-t, .mt-dz h2")].filter((e) => { const t = e.getBoundingClientRect(); return t.height && t.top < b.bottom - 1 && t.bottom > b.top + 1; }).map((e) => e.innerText) }; });
+  ok(`mapa ${w} px: nagłówek nie zasłania tematów przy przewijaniu`, m.y > 200 && m.wys > 0 && Math.abs(m.ruch - m.y) < 2 && !m.zaslania.length, m);
   await pc.goto(BASE + "index.html#/subject/analiza-matematyczna"); await pc.waitForTimeout(700);
   const s = await pc.locator(".ps-pas").first().evaluate((e) => getComputedStyle(e).position);
   ok(`strona przedmiotu ${w} px: nagłówek dalej przyklejony`, s === "sticky", s);
