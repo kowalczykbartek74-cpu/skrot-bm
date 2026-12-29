@@ -384,3 +384,25 @@ main:is([data-view="profil"], [data-view="grading"], [data-view="mine"], [data-v
 .kt-wpis > .ico { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--accent); } .kt-wpis > .ico svg { width: 22px; height: 22px; }
 .kt-wpis dt { font-size: var(--fs-s); font-weight: 500; color: var(--h-muted, var(--muted)); } .kt-dl .kt-wpis dd { margin: 0; color: inherit; }
 .kt-dl .kt-wpis:nth-child(-n+2) dd { font-weight: 700; }
+
+/* ---------- słowniczek (29.12.2026): przedmioty jak na liście, w środku działy z lekcji, pojęcie rozwija definicję ---------- */
+.sl-gora { display: grid; gap: 12px; } .prz.sl { gap: 24px; }
+.sl-szukaj { max-width: none; min-height: 52px; box-sizing: border-box; }
+.sl :is(.sl-wyn, .sl-spis) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; } .sl :is(.sl-wyn, .sl-spis)[hidden] { display: none; } .prz .sl-spis { gap: 32px; }
+.sl-ile { margin: 0; font-size: 15px; color: var(--dt-muted); }
+.sl .prz-pas > .sl-wroc { grid-column: 1 / -1; margin: 8px 0 10px; } .sl .back { min-height: 44px; }
+.sl-karta { padding: 4px 16px; border: 2px solid var(--dt-line); border-radius: 24px; background: var(--dt-card); }
+.sl-spis > .ps-dz { border: 2px solid var(--dt-line); border-radius: 24px; background: var(--dt-card); } .sl-dz[open] > summary .ps-ile { display: inline; }
+.sl-dz[open] { padding-bottom: 8px; }
+html body #main .sl-lek h3 { margin: 14px 0 2px; font: 700 16px/1.3 var(--f-head, inherit); color: var(--dt-link); }
+.sl-p { border-top: 1px solid var(--dt-line); } :is(.sl-karta, .sl-lek) > .sl-p:first-child, .sl-lek h3 + .sl-p { border-top: 0; }
+.sl-p > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; box-sizing: border-box; cursor: pointer; }
+.sl-p > summary::-webkit-details-marker { display: none; } .sl-p > summary:focus-visible { outline: 3px solid var(--dt-acc); outline-offset: 2px; border-radius: 10px; }
+.sl-n { flex: 1; min-width: 0; display: grid; gap: 1px; overflow-wrap: break-word; } .sl-n > b { font: 700 17px/1.3 var(--f-head, inherit); color: var(--dt-ink); }
+.sl-n > span { font-size: 15px; line-height: 1.4; color: var(--dt-muted); } .sl-n > small { font-size: 14px; color: var(--dt-link); }
+.sl-p > summary .ico, .sl-p > summary .ico svg { flex: none; width: 20px; height: 20px; color: var(--dt-muted); } .sl-p > summary .ico { transition: transform .2s ease; } .sl-dz[open] .sl-p > summary .ico { transform: none; } .sl .sl-p[open] > summary .ico { transform: rotate(180deg); }
+.sl-o { display: grid; gap: 6px; justify-items: start; margin: 0 0 12px; padding: 12px 14px; border-radius: 16px; background: var(--h-acc-soft, var(--accent-soft)); color: var(--dt-ink); }
+.sl-o p { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.5; } .sl-o .sl-tez { font-size: 14px; } .sl-o .link { min-height: 44px; }
+.sl-kup { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sl-linki { display: flex; flex-wrap: wrap; gap: 4px 24px; } .sl-linki .link { min-height: 44px; }
+@media (min-width: 900px) { .sl-karta .sl-n, .sl-dz .sl-n { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: baseline; } }
