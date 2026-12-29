@@ -57,8 +57,8 @@ const cz3 = async () => {
   const d = Math.floor((Date.now() - new Date(2026, 0, 1).getTime()) / 864e5);
   const p = await open({ hash: "/review" }), m = await t(p);
   ok("bez zrobionych lekcji: wybór przedmiotu i jeden główny przycisk", /Wybierz przedmiot/.test(m) && /^Zacznij \d+ fisz/.test((await p.locator("#main .btn.primary").allTextContents()).join()), m);
-  ok("bez gier i „5 minut”, mapa zwinięta", !/w grze|5 minut/.test(m) && !(await p.locator(".pm").count()), m);
-  await p.locator("#rv-mapa > summary").click(); await p.waitForTimeout(400); ok("mapa tematów rysuje się po rozwinięciu", await p.locator("#rv-mapa .pm").count() === 1);
+  ok("bez gier i „5 minut”, mapa tematów to jeden wiersz", !/w grze|5 minut/.test(m) && (await p.locator(".ps-zwiniete .ps-w", { hasText: "Mapa tematów" }).count()) === 1, m);
+  await p.locator(".ps-w", { hasText: "Mapa tematów" }).click(); await p.waitForTimeout(400); ok("mapa tematów otwiera się na osobnym ekranie", (await p.evaluate(() => location.hash)) === "#/mapa" && await p.locator(".mt-w").count() > 0); await idz(p, "/review", 800);
   ok("Powtórki bez błędów", !p.errors.length, p.errors); await p.context().close();
   // klucz fiszki liczy strona; bierzemy go z niej samej
   const srs = { [`K1:x1`]: [1, d], [`K1:x2`]: [2, d + 1] };
