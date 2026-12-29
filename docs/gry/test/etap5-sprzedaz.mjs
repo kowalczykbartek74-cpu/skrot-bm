@@ -24,14 +24,14 @@ const cz1 = async () => {
   ok("Konto w prawym górnym rogu, cele ≥ 44 px", r.l === "Konto" && r.prawo < 20 && r.w >= 44 && r.h >= 44 && r.cele.every((x) => x >= 44), r);
   await p.click("#moreBtn"); await p.waitForTimeout(700);
   const w = await p.locator(".kt .ps-w b").allTextContents();
-  ok("Konto: siedem wierszy", w.join("|") === "Konto i dostęp|Postępy i nagrody|Oceny i zasady zaliczeń|Moje materiały|Polecaj i zarabiaj|Ustawienia|Pomoc", w);
-  for (const [i, ekran, h] of [[1, /^Postępy i nagrody/, "profil"], [2, /Zasady zaliczeń/, "grading"], [3, /Moje materiały/, "mine"], [4, /./, "polec"], [5, /^Ustawienia/, "ustawienia"], [6, /Pomoc i kontakt/, "ustawienia/pomoc"]]) {
+  ok("Konto: osiem wierszy", w.join("|") === "Konto i dostęp|Postępy i nagrody|Oceny i zasady zaliczeń|Moje materiały|Dodatki|Polecaj i zarabiaj|Ustawienia|Pomoc", w);
+  for (const [i, ekran, h] of [[1, /^Postępy i nagrody/, "profil"], [2, /Zasady zaliczeń/, "grading"], [3, /Moje materiały/, "mine"], [5, /./, "polec"], [6, /^Ustawienia/, "ustawienia"], [7, /Pomoc i kontakt/, "ustawienia/pomoc"]]) {
     await idz(p, "/more", 700); await p.locator(".kt .ps-w").nth(i).click(); await p.waitForTimeout(900); const m = await t(p);
     ok(`Konto → ${w[i]}: ekran, zakładka Konto i powrót do Konta`, ekran.test(m.replace(/^← Konto |^← \S+ /, "")) && (await p.evaluate(() => location.hash)).startsWith("#/" + h) && (await akt(p)) === "Konto" && /← ?Konto/.test(m), m.slice(0, 160));
   }
   await idz(p, "/more", 700); await p.locator(".kt .ps-w").first().click(); await p.waitForTimeout(500); ok("Konto → Konto i dostęp: okno z planem i datą", /Dostęp do/.test(await t(p, "#layer"))); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await p.fill("#more-q", "sklep"); await p.waitForTimeout(400); ok("szukanie znajduje schowany sklep, lista się chowa", /Sklep i monety/.test(await t(p, "#fn-sr")) && !(await p.locator(".kt").isVisible()));
-  for (const [h, z] of [["/", "Dziś"], ["/subject/makroekonomia", "Przedmioty"], ["/gry", "Powtórki"], ["/stas", "Powtórki"], ["/po", "Powtórki"], ["/jazda", "Powtórki"], ["/calendar", "Terminy"], ["/shop", "Konto"], ["/grading", "Konto"]]) { await idz(p, h, 700); ok(`${h}: świeci ${z}`, (await akt(p)) === z, await akt(p)); }
+  for (const [h, z] of [["/", "Dziś"], ["/subject/makroekonomia", "Przedmioty"], ["/gry", "Konto"], ["/stas", "Konto"], ["/po", "Konto"], ["/jazda", "Konto"], ["/calendar", "Terminy"], ["/shop", "Konto"], ["/grading", "Konto"]]) { await idz(p, h, 700); ok(`${h}: świeci ${z}`, (await akt(p)) === z, await akt(p)); }
   ok("menu bez błędów", !p.errors.length, p.errors); await p.context().close();
 };
 // 2. Terminy: lista jak na Dziś, odhaczanie, własny wpis, Miesiąc pod tym samym tytułem, stare adresy
@@ -56,19 +56,15 @@ const cz2 = async () => {
 const cz3 = async () => {
   const d = Math.floor((Date.now() - new Date(2026, 0, 1).getTime()) / 864e5);
   const p = await open({ hash: "/review" }), m = await t(p);
-  ok("bez fiszek: „Na razie pusto” i jeden przycisk „Zacznij lekcję”", /Na razie pusto Fiszki pojawią się tu po pierwszej lekcji\./.test(m) && (await p.locator("#main .btn.primary").allTextContents()).join() === "Zacznij lekcję", m);
-  ok("gry, „5 minut” i mapa tematów: po jednej linijce", (await p.locator(".ps-lista .ps-w b").allTextContents()).join("|") === "Powtórz w grze|5 minut" && (await p.locator(".ps-zwiniete .ps-w", { hasText: "Mapa tematów" }).count()) === 1, m);
-  await p.locator(".ps-w", { hasText: "5 minut" }).click(); await p.waitForTimeout(400); ok("„5 minut”: trzy tryby", (await p.locator("#layer .ps-w b").allTextContents()).join("|") === "Po zajęciach|W drodze|Przed snem");
-  await p.locator("#layer .ps-w").nth(1).click(); await p.waitForTimeout(900); ok("… W drodze otwiera się i wraca do Powtórek", (await p.evaluate(() => location.hash)) === "#/jazda" && /← ?Powtórki/.test(await t(p)));
-  await idz(p, "/review", 800); await p.locator(".ps-w", { hasText: "Mapa tematów" }).click(); await p.waitForTimeout(400); ok("mapa tematów otwiera się na osobnym ekranie", (await p.evaluate(() => location.hash)) === "#/mapa" && await p.locator(".mt-w").count() > 0); await idz(p, "/review", 800);
-  await p.locator(".ps-w", { hasText: "Powtórz w grze" }).click(); await p.waitForTimeout(900); ok("gry: Fruń, Pary, Przejdź, Drabina i Staś w jednym miejscu", await (async (m) => ["Fruń", "Pary", "Przejdź", "Drabina", "Stażysta Staś"].every((x) => m.includes(x)))(await t(p)));
+  ok("bez zrobionych lekcji: wybór przedmiotu i jeden główny przycisk", /Wybierz przedmiot/.test(m) && /^Zacznij \d+ fisz/.test((await p.locator("#main .btn.primary").allTextContents()).join()), m);
+  ok("bez gier i „5 minut”, mapa tematów to jeden wiersz", !/w grze|5 minut/.test(m) && (await p.locator(".ps-zwiniete .ps-w", { hasText: "Mapa tematów" }).count()) === 1, m);
+  await p.locator(".ps-w", { hasText: "Mapa tematów" }).click(); await p.waitForTimeout(400); ok("mapa tematów otwiera się na osobnym ekranie", (await p.evaluate(() => location.hash)) === "#/mapa" && await p.locator(".mt-w").count() > 0); await idz(p, "/review", 800);
   ok("Powtórki bez błędów", !p.errors.length, p.errors); await p.context().close();
   // klucz fiszki liczy strona; bierzemy go z niej samej
   const srs = { [`K1:x1`]: [1, d], [`K1:x2`]: [2, d + 1] };
   const q = await open({ hash: "/review", prog: { srs, done: { K1: 1 } } }), qm = await t(q);
-  ok("z fiszkami na dziś: liczba, czas i „Powtórz”", /\d+ fiszk\S+ na dziś Około \d+ min\./.test(qm) && (await q.locator("#main .btn.primary").allTextContents()).join() === "Powtórz" && /Najbliższe 7 dni/.test(qm), qm);
+  ok("z fiszkami na dziś: liczba przy przedmiocie, bez „Najbliższe 7 dni”", /\d+ fiszk\S+ na dziś/.test(qm) && !/Najbliższe 7 dni/.test(qm), qm);
   ok("bez celu XP i serii na Powtórkach", !/XP|z rzędu/.test(qm), qm); await q.context().close();
-  const k = await open({ hash: "/review", prog: { srs: { "K1:x2": [2, d + 1] }, done: { K1: 1 } } }), km = await t(k); ok("po powtórce: „Na dziś koniec. Jutro wróci 1 fiszka”", /Na dziś koniec Jutro wróci 1 fiszka\./.test(km), km); await k.context().close();
 };
 // 4. Przewodnik i przegląd ekranów usunięte; stare adresy; Ustawienia i Pomoc
 const cz4 = async () => {

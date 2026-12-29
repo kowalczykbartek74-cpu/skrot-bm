@@ -61,7 +61,7 @@ if (CZESC !== "oferta") {
   ok("quiz z całego przedmiotu: 14 pytań, bez ukrytego", przedmiot.length === 14 && !przedmiot.some((q) => /UKRYTE/.test(q)), przedmiot);
   // Błąd zapisany kiedyś na ukrytym pytaniu nie wraca jako rewanż; sąsiednie pytanie wraca.
   const rew = await p.evaluate(async (mid) => { const { S, go, dayN } = window.ZD_APP, d = dayN(); S.progress = { ...S.progress, rew: { [`z:${mid}:13`]: [[d - 3, 0]], [`z:${mid}:12`]: [[d - 3, 0]] } }; go({ view: "review" }); await new Promise((r) => setTimeout(r, 1500)); return document.querySelector(".rv-rew")?.innerText || ""; }, MID);
-  ok("Powtórki: czeka 1 rewanż, nie 2", /1 pytanie czeka/.test(rew), rew);
+  ok("Powtórki: 1 pytanie do poprawy, nie 2", /Popraw 1 pytanie/.test(rew), rew);
   await shot(p, "powtorki");
   ok("bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();

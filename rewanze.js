@@ -74,10 +74,10 @@
   function plDni(n) { return n === 1 ? "dzień" : "dni"; }
   function tekst(n) {
     if (!n) return "";
-    if (n.kind === "saved") return "Zapisane do rewanżu. Wróci jutro.";
-    if (n.kind === "won") return "Rewanż wygrany! Wróci jeszcze za " + n.nextInDays + " " + plDni(n.nextInDays) + ".";
+    if (n.kind === "saved") return "Zapisane do Powtórki błędów. Wróci jutro.";
+    if (n.kind === "won") return "Dobrze! Wróci jeszcze za " + n.nextInDays + " " + plDni(n.nextInDays) + ".";
     if (n.kind === "defeated") return "Pytanie pokonane! Dalej będzie czasem wracać w zwykłych powtórkach.";
-    if (n.kind === "lost") return trzebaWyjasnic(n) ? "Rewanż jeszcze nie wyszedł, wróci jutro. To już kolejny raz z rzędu: zajrzyj do lekcji z tego tematu." : "Rewanż jeszcze nie wyszedł. Wróci jutro, spokojnie.";
+    if (n.kind === "lost") return trzebaWyjasnic(n) ? "Jeszcze nie wyszło, wróci jutro. To już kolejny raz z rzędu: zajrzyj do lekcji z tego tematu." : "Jeszcze nie wyszło. Wróci jutro, spokojnie.";
     return "";
   }
 
