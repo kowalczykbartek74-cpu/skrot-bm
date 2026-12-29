@@ -44,7 +44,6 @@
   const zamknieta = (id, a) => !pelny() && a !== id && bezEkranu(a) !== WOLNA(id);
   const nazwa = (k) => (P().EN ? k.en : k.t);
   const zrobione = (id) => { const x = A().S?.progress?.kurs?.[id]; return Array.isArray(x) ? x.filter((v) => typeof v === "string") : []; };
-  const ik = (k) => { const s = h("span", { class: "kz-ik", "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="0 0 80 80">${k.ikona}</svg>`; return s; };
 
   // ---------- wejście: jedna karta nad działami przedmiotu ----------
   function stan(sid) {
@@ -55,8 +54,8 @@
   }
   function karta(sid) {
     const o = stan(sid); if (!o) return null;
-    return h("button", { type: "button", class: "kz-karta", onclick: o.otworz }, ik(o.k),
-      h("span", { class: "kz-op" }, h("b", { text: nazwa(o.k) }), h("small", { text: o.pod })),
+    return h("button", { type: "button", class: "kz-karta", onclick: o.otworz }, P().stas?.("hi") || null,
+      h("span", { class: "kz-op" }, h("span", { class: "kz-kiedy", text: o.koniec ? "Kurs skończony" : "Nie znasz tematu?" }), h("b", { text: nazwa(o.k) }), h("small", { text: o.pod })),
       h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon("dalej")));
   }
   // Duży przycisk „Lekcje od zera” na Dziś: krótki stan, część zrobiona (0–1) i wejście na listę lekcji.
@@ -145,7 +144,12 @@
   }
 
   const lista = () => (BM() ? Object.values(KURSY) : []); // do wyszukiwarki funkcji w Koncie
-  window.ZD_KURS = { karta, dzis, trasa, widok, lista, kursZ, tresc };
+  // Rysunek przedmiotu bez własnego tła (ikony-przedmiotow.js): pierwszy prostokąt i jego kolor zamienia się w pastel przedmiotu.
+  function rysunek(sid) {
+    const m = /^<rect [^>]*fill="(#[0-9A-F]{6})"\/>/i.exec(KURSY[sid]?.ikona || "");
+    return m ? KURSY[sid].ikona.slice(m[0].length).split(m[1]).join("var(--ik-t)") : null;
+  }
+  window.ZD_KURS = { rysunek, karta, dzis, trasa, widok, lista, kursZ, tresc };
   // Przy wolnym internecie strona rysuje się, zanim ten plik dojdzie: bez tego nie byłoby karty ani okna aż do następnego kliknięcia.
   try { if (["home", "subject", "kurs"].includes(A()?.S?.route?.view || "home")) A().render(); } catch {}
 })();

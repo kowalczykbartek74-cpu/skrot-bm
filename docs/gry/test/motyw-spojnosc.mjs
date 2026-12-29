@@ -10,7 +10,7 @@ const b = await chromium.launch();
 const open = async (o = {}) => { const p = await page(b, { konto: "platne", w: o.w || 390, h: 844, ls: LS, ctx: o.dark ? { colorScheme: "dark" } : {} });
   await p.clock.setFixedTime(new Date("2026-11-06T17:00:00+01:00")); await p.goto(BASE + "index.html#" + (o.hash || "/")); await p.waitForTimeout(3000); return p; };
 const go = async (p, h) => { await p.evaluate((h) => { location.hash = "#" + h; }, h); await p.waitForTimeout(900); };
-const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+const lum = (c) => { const sk = c.startsWith("color(srgb") ? 1 : 255, m = c.match(/\d+(\.\d+)?/g).map(Number).slice(0, 3).map((v) => { v /= sk; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
 const cr = (a, c) => (Math.max(lum(a), lum(c)) + 0.05) / (Math.min(lum(a), lum(c)) + 0.05);
 // Kolory i kształty widocznych elementów ekranu: chłodne ramki i tła sprzed motywu, wersaliki w etykietach, puste przyciski.
 const spis = () => { const cv = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -37,13 +37,13 @@ for (const [n, h] of [["Dziś", "/"], ["Przedmioty", "/materials"], ["przedmiot"
 }
 // stały pastel i te same inicjały przedmiotu na każdym ekranie
 const pc = {};
-const plakietka = (e) => { const av = e.querySelector(".dt-av"), c = getComputedStyle(av); return [getComputedStyle(av).getPropertyValue("--pc").trim(), av.textContent, c.backgroundColor, c.color]; };
-await go(p, "/materials"); pc.kafel = await p.locator("#subj-lista .dt-row", { hasText: "Analiza matematyczna" }).first().evaluate(plakietka);
+const plakietka = (e) => { const av = e.querySelector(".dt-av"), c = getComputedStyle(av); return [getComputedStyle(av).getPropertyValue("--pc").trim(), av.innerHTML, c.backgroundColor, c.color]; };
+await go(p, "/materials"); pc.kafel = await p.locator("#subj-lista .prz-k", { hasText: "Analiza matematyczna" }).first().evaluate(plakietka);
 await go(p, "/"); pc.dzis = await p.locator(".dt-przed").evaluate(plakietka);
 await p.click('button.dt-przed'); pc.wybor = await p.locator("#layer .dt-row", { hasText: "Analiza matematyczna" }).evaluate(plakietka); await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 await go(p, "/subject/" + A); pc.okladka = await p.locator("section.cover").first().evaluate((e) => [getComputedStyle(e).getPropertyValue("--pc").trim(), getComputedStyle(e.querySelector(".pat")).backgroundColor, getComputedStyle(e.querySelector(".pat")).backgroundImage]);
 ok("przedmiot ma ten sam pastel na kaflu, w wyborze, na Dziś i na okładce", !!pc.kafel[0] && pc.kafel[0] === pc.wybor[0] && pc.wybor[0] === pc.dzis[0] && pc.dzis[0] === pc.okladka[0], pc);
-ok("te same inicjały na kaflu, w wyborze i na Dziś", pc.kafel[1] === pc.wybor[1] && pc.wybor[1] === pc.dzis[1], pc);
+ok("ten sam rysunek (albo inicjały) na kaflu, w wyborze i na Dziś", !!pc.kafel[1] && pc.kafel[1] === pc.wybor[1] && pc.wybor[1] === pc.dzis[1], pc);
 ok("kółko przedmiotu na Dziś: ciemne litery na pastelu ≥ 7:1, okładka bez wzoru", cr(pc.dzis[3], pc.dzis[2]) >= 7 && pc.okladka[2] === "none", pc);
 // główny przycisk po najechaniu ciemnieje
 await go(p, "/");
