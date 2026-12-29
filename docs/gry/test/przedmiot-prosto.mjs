@@ -182,6 +182,38 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   ok("lekcja jednym ciągiem bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
 }
+// 2a-bis. Miejsce w lekcji na koncie (29.12.2026): drugie urządzenie = nowa przeglądarka z tym samym postępem z „bazy”
+{
+  const baza = (p) => p.evaluate((u) => JSON.parse(localStorage.getItem("mock-progress") || "{}")[u], UID);
+  const drugie = async (lp) => { const p = await open({ hash: "/material/L2", ls: { "mock-progress": JSON.stringify({ [UID]: { ...prog[UID], lp } }) } }); await p.waitForSelector(".ps-kroki", { timeout: 10000 }).catch(() => {}); return p; };
+  const gdzie = (p) => p.evaluate(() => { const { st, deck } = window.ZD_APP.LP; return [deck.bites[st.bite].id, st.idx, Object.keys(st.done).join()]; });
+  const p = await open({ hash: "/material/L2" }); await p.waitForSelector(".ps-btn");
+  await p.locator(".ps-btn").click(); await p.waitForTimeout(700); await p.locator(".lp-x").click(); await p.waitForTimeout(3200);
+  ok("samo otwarcie lekcji nie zapisuje miejsca na koncie", !(await baza(p)).lp.L2, (await baza(p)).lp);
+  await p.locator(".ps-btn").click(); await p.waitForTimeout(700);
+  await p.evaluate(() => { const { st, deck } = window.ZD_APP.LP; st.done[deck.bites[0].id] = Date.now(); st.bite = 1; st.idx = 2; }); // pierwsza część zrobiona, druga karta drugiej
+  await p.locator(".lp-x").click(); await p.waitForTimeout(3200);
+  const lp = (await baza(p)).lp;
+  ok("zamknięcie lekcji zapisuje miejsce na koncie", lp.L2?.p?.b === "tk2" && lp.L2.p.i === 2 && lp.L2.p.d.join() === "tk1", lp);
+  ok("miejsce na koncie: bez błędów w konsoli", !p.errors.length, p.errors);
+  await p.context().close();
+  const q = await drugie(lp);
+  ok("drugie urządzenie: „Wróć do lekcji”", (await q.locator(".ps-btn").textContent()) === "Wróć do lekcji", await q.locator(".ps-btn").textContent());
+  await q.locator(".ps-btn").click(); await q.waitForTimeout(900);
+  ok("drugie urządzenie: ta sama część i karta", (await gdzie(q)).join("|") === "tk2|2|tk1", await gdzie(q));
+  ok("drugie urządzenie: bez błędów w konsoli", !q.errors.length, q.errors);
+  // Strona znika z ekranu (telefon do kieszeni): zapis od razu, bez zamykania lekcji
+  await q.locator(".lp-cta").click(); await q.waitForTimeout(700);
+  await q.evaluate(() => { Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }); await q.waitForTimeout(300);
+  ok("schowanie strony zapisuje miejsce od razu", (await baza(q)).lp.L2.p.i === 3, (await baza(q)).lp.L2.p);
+  await q.context().close();
+  // Lekcja zaczęta przed zmianą: na koncie tylko liczba zrobionych części
+  const s = await drugie({ ...prog[UID].lp, L2: { b: [2, 4] } });
+  ok("stary zapis „2 z 4 części”: krok Zrozum zrobiony, dalej Poćwicz", await s.locator(".ps-kroki li.ok").count() === 1 && /Poćwicz/.test(await s.locator(".ps-kroki .teraz").textContent()), await s.locator(".ps-kroki").textContent());
+  await s.locator(".ps-btn").click(); await s.waitForTimeout(900);
+  ok("stary zapis: lekcja otwiera krok 2", /^Krok 2 z 3/.test(await s.locator(".ps-krok").textContent()), await s.locator(".ps-krok").textContent());
+  await s.context().close();
+}
 // 2b. Schematy: walidator bez uwag, „Co to jest?” w stanie końcowym, „Jak to działa?” prowadzi przypadek, suwak cofa
 {
   const p = await open({ hash: "/material/L3", ls: { "bm-tk-lang": "pl" } });
