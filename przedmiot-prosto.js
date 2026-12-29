@@ -681,8 +681,8 @@
   }
 
   // ---------- talia lekcji: najpierw teoria, bez rozgrzewki i zagadki przed nią ----------
-  const STATE_K = (id) => "bm-lp-pp:" + id;
-  function talia(m, c) {
+  const STATE_K = (id) => "bm-lp-pp:" + id, TEORIA_K = (id) => "bm-lp-th:" + id;
+  function taliaPelna(m, c) {
     const base = P().lpBuildDeck(m, c.lesson, c), K = karty(m.id), zag = K?.zagadnienia || [], bites = [];
     tylkoPL = K?.jezyk === "pl";
     const zast = new Set(zag.flatMap((z) => z.zastepuje || []));
@@ -713,6 +713,33 @@
       b.min = b.theory ? Math.max(1, Math.round(b.cards.length * 0.45)) : b.min || 3;
     });
     return { sig: "pp1:" + base.sig + ":" + (K ? JSON.stringify(K).length : 0), bites, parts: bites.length, simple: base.simple };
+  }
+  // Dwie ścieżki (29.12.2026, decyzja Bartka): „od zera” to teoria, a lekcja przedmiotu, który ma taki kurs, to ćwiczenia i minimum teorii.
+  // Przedmioty bez kursu „od zera” zostają przy lekcji z pełną teorią (inaczej nie byłoby jej gdzie przeczytać).
+  const cwiczy = (m) => !!window.ZD_KURS?.dzis?.(m.subjectId) && (karty(m.id)?.zagadnienia || []).some((z) => (z.karty || []).some((d) => d.k === "zap"));
+  // Lekcja „już wiesz”: jedna karta „Zapamiętaj”, potem pytania do każdego zagadnienia (z kart i z sekcji lekcji), zadania i bilet.
+  function taliaCwiczen(m, c, d) {
+    const bez = (b) => b.cards.filter((x) => x.type !== "title"), teoria = d.bites.filter((b) => b.theory), zadania = d.bites.filter((b) => b.kind === "practice");
+    const zap = teoria.flatMap((b) => bez(b).filter((x) => x.type === "tk" && x.d.k === "zap")), pyt = L({ en: "Question", pl: "Pytanie" });
+    const szybkie = teoria.flatMap((b) => bez(b).filter((x) => x.type === "mc")).map((x) => ({ ...x, label: pyt }));
+    const sytuacje = (c.lesson?.sections || []).map((x, k) => (x.check?.q ? P().lpMc(x.check, `cw-s${k}`, "Question", { sec: k, retry: true, check: true }) : null)).filter(Boolean);
+    const czesc = (id, kind, title, cards, min, o) => (cards.length ? [{ id, kind, title, cards, min, ...o }] : []);
+    // Pierwszy zestaw trudniejszych zadań jest częścią lekcji, reszta zostaje dla chętnych.
+    let i = 0; const reszta = zadania.map((b) => ({ ...b, cards: bez(b), optional: b.optional && i++ > 0 ? true : undefined }));
+    const mc = (n) => Math.max(1, Math.round(n * 0.45));
+    const bites = [...czesc("przyp", "sec", L({ en: "Remember", pl: "Przypomnij" }), zap, 1, { theory: true, dwujez: true }),
+      ...czesc("cw1", "practice", L({ en: "Quick questions", pl: "Szybkie pytania" }), szybkie, mc(szybkie.length), { dwujez: true }),
+      ...reszta.filter((b) => !b.optional).slice(0, 1), ...czesc("cw2", "practice", "Questions", sytuacje, mc(sytuacje.length)),
+      ...reszta.filter((b) => !b.optional).slice(1), ...reszta.filter((b) => b.optional), ...d.bites.filter((b) => b.kind === "final").map((b) => ({ ...b, cards: bez(b) }))];
+    bites.forEach((b, j) => { b.no = j + 1; b.cards = [{ id: b.id + "-t", type: "title", bite: j }, ...b.cards]; });
+    return { sig: "cw1:" + d.sig, cw: true, bites, parts: bites.length, simple: d.simple };
+  }
+  const talia = (m, c) => { const d = taliaPelna(m, c); return cwiczy(m) ? taliaCwiczen(m, c, d) : d; };
+  // Sama teoria tej lekcji (bez pytań): dla kogoś, kto trafił na ćwiczenia, a tematu jeszcze nie zna.
+  function taliaTeorii(m, c) {
+    const d = taliaPelna(m, c), bites = d.bites.filter((b) => b.theory).map((b, i) => ({ ...b, no: i + 1, icon: String(i + 1), dwujez: true, cards: b.cards.filter((x) => x.type !== "mc").map((x) => (x.type === "title" ? { ...x, bite: i } : x)) }));
+    bites.forEach((b) => { b.min = Math.max(1, Math.round(b.cards.length * 0.45)); });
+    return { sig: "th1:" + d.sig, bites, parts: bites.length, simple: d.simple };
   }
   // Ta sama talia do liczenia czasu i postępu (Dziś, listy lekcji): składana raz na treść, karty i język.
   const PAM = new Map();
@@ -782,13 +809,18 @@
     practice: { t: "Poćwicz", mina: "think", powie: "Temat już znasz. Teraz poćwicz.", co: "Zadania z tego tematu", rob: "Rozwiąż zadania. Możesz się mylić." },
     final: { t: "Sprawdź się", mina: "ok", powie: "Już prawie koniec. Sprawdź, ile pamiętasz.", co: "Kilka pytań na koniec", rob: "Przypomnij sobie najważniejsze i odpowiedz na pytania." },
   };
+  const KROK_CW = { ...KROK,
+    sec: { t: "Przypomnij", mina: "hi", powie: "Krótkie przypomnienie i ćwiczymy.", co: "Samo najważniejsze", rob: "Przeczytaj to, co najważniejsze." },
+    practice: { ...KROK.practice, powie: "Teraz ćwiczenia. Możesz się mylić.", co: "Pytania i zadania" },
+  };
   // Kroki, które ta lekcja naprawdę ma: [{ k, t, co, rob, czesci: [[część, numer w talii]] }]. Zadania dla chętnych nie są krokiem.
-  const kroki = (deck) => Object.keys(KROK).map((k) => ({ k, ...KROK[k], czesci: deck.bites.map((b, i) => [b, i]).filter(([b]) => !b.optional && b.kind === k) })).filter((x) => x.czesci.length);
+  const kroki = (deck) => Object.keys(KROK).map((k) => ({ k, ...(deck.cw ? KROK_CW : KROK)[k], czesci: deck.bites.map((b, i) => [b, i]).filter(([b]) => !b.optional && b.kind === k) })).filter((x) => x.czesci.length);
   const DOL = { "Dalej": "Next", "Sprawdź": "Check", "Rozumiem": "Got it", "Nie rozumiem": "I don’t get it", "Ściąga": "Cheat sheet" };
-  function otworz(m, c, bi) {
+  function otworz(m, c, bi) { return P().playerOpen(zrodlo(m, c), bi); }
+  function zrodlo(m, c, teoria) {
     const base = P().lpLessonSource(m, c);
     // Jeden link języka w nagłówku: karty teorii i pytania do nich po angielsku albo po polsku (dalsze części są tylko po angielsku).
-    const LP = A().LP, jez = h("button", { type: "button", class: "link pp-jez", hidden: true, onclick: () => { setLang(lang() === "pl" ? "en" : "pl"); LP.deck = talia(m, c); P().lpRefresh(); } });
+    const LP = A().LP, jez = h("button", { type: "button", class: "link pp-jez", hidden: true, onclick: () => { setLang(lang() === "pl" ? "en" : "pl"); LP.deck = LP.src.build(); P().lpRefresh(); } });
     // Pasek pod górą odtwarzacza: który to krok i co w nim zrobić.
     const gdzie = h("div", { class: "ps-krok" });
     const pokazKrok = () => {
@@ -797,18 +829,21 @@
       gdzie.hidden = !!LP.el.stage.querySelector(".lp-koniec");
       const nowy = b.optional ? "chetni" : b.kind; if (gdzie.dataset.k === nowy) return; gdzie.dataset.k = nowy;
       const buzia = P().stas?.(b.optional || i < 0 ? "think" : ks[i].mina); buzia?.classList.add("ps-buzia");
-      gdzie.replaceChildren(buzia || "", h("span", { class: "ps-kt" }, b.optional || i < 0 ? [h("b", { text: "Dla chętnych" }), h("span", { text: "Trudniejsze zadania." })]
+      gdzie.replaceChildren(buzia || "", h("span", { class: "ps-kt" }, teoria ? [h("b", { text: "Teoria" }), h("span", { text: KROK.sec.rob })] : b.optional || i < 0 ? [h("b", { text: "Dla chętnych" }), h("span", { text: "Trudniejsze zadania." })]
         : [h("b", {}, h("span", { text: P().EN ? `Step ${i + 1} of ${ks.length}` : `Krok ${i + 1} z ${ks.length}` }), ": ", h("span", { text: ks[i].t })), h("span", { text: ks[i].rob })]));
     };
-    stan(m, talia(m, c)); // najpierw miejsce z konta (inne urządzenie)
+    // Teoria: osobny stan w tej przeglądarce, bez wpływu na postęp lekcji. Przeczytana w całości otwiera się od początku, już bez punktów.
+    let czytana = false;
+    if (teoria) { try { const s = JSON.parse(localStorage.getItem(TEORIA_K(m.id)) || "null"); czytana = !!s && taliaTeorii(m, c).bites.every((b) => s.done?.[b.id]); if (czytana) localStorage.removeItem(TEORIA_K(m.id)); } catch {} }
+    else stan(m, talia(m, c)); // najpierw miejsce z konta (inne urządzenie)
     let czesc = null;
-    const ok = P().playerOpen({ ...base, prosto: true, stateKey: STATE_K(m.id), build: () => talia(m, c), sciaga: () => sciagaLekcji(m, c),
+    return { ...base, prosto: true, ...(teoria ? { kind: "teoria", label: "Teoria: " + krotko(m), closeLabel: "Zamknij", xp: czytana ? { bite: 0 } : null, onFinish: null, cwicz: () => zrodlo(m, c) } : { teoria: talia(m, c).cw ? () => zrodlo(m, c, true) : null }),
+      stateKey: (teoria ? TEORIA_K : STATE_K)(m.id), build: () => (teoria ? taliaTeorii : talia)(m, c), sciaga: () => sciagaLekcji(m, c),
       decorTop: (el) => el.head.append(jez),
-      onClose: () => naKonto(m),
-      onShow: () => { pokazKrok(); LP.st.at = Date.now(); if (czesc !== null && czesc !== LP.st.bite) naKonto(m); czesc = LP.st.bite; jez.hidden = tylkoPL || !LP.deck.bites[LP.st.bite]?.theory; const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
+      onClose: () => { if (!teoria) naKonto(m); },
+      onShow: () => { pokazKrok(); LP.st.at = Date.now(); if (!teoria && czesc !== null && czesc !== LP.st.bite) naKonto(m); czesc = LP.st.bite; { const b = LP.deck.bites[LP.st.bite]; jez.hidden = tylkoPL || !(b?.theory || b?.dwujez); } const pl = lang() === "pl"; jez.textContent = pl ? "English" : "Po polsku"; jez.lang = pl ? "en" : "pl";
         // Karta po angielsku ma też angielskie przyciski na dole (na polskiej stronie; angielską tłumaczy i18n.js).
-        if (!jez.hidden && !pl) for (const b of [LP.el.cta, LP.el.help]) if (DOL[b.textContent]) b.textContent = DOL[b.textContent]; } }, bi);
-    return ok;
+        if (!jez.hidden && !pl) for (const b of [LP.el.cta, LP.el.help]) if (DOL[b.textContent]) b.textContent = DOL[b.textContent]; } };
   }
 
   // ---------- Ściąga w lekcji (okno): ta lekcja + co trzeba pamiętać z wcześniejszych ----------
@@ -898,10 +933,13 @@
         dalej ? przycisk("Następna lekcja", () => wejdz(dalej)) : przycisk(all ? "Powtórz lekcję" : doneN ? "Wróć do lekcji" : "Zacznij lekcję", gra)),
       h("div", { class: "ps-tresc" },
         h("ol", { class: "ps-lek ps-kroki", "aria-label": "Kroki lekcji" }, wiersze),
+        deck.cw && !all ? h("button", { type: "button", class: "ps-teoria", onclick: () => prz.playerOpen(zrodlo(m, c, true)) }, obraz("sec"),
+          h("span", { class: "kz-op" }, h("span", { class: "kz-kiedy", text: "Nie znasz tematu?" }), h("b", { text: "Najpierw teoria" }), h("small", {}, h("span", { text: "Same wyjaśnienia i przykłady" }), ", ", h("span", { text: `${taliaTeorii(m, c).bites.reduce((a, b) => a + b.min, 0)} min` }))), h("span", { class: "kz-ikona", "aria-hidden": "true" }, prz.icon("dalej"))) : null,
         // Zrobiona lekcja: przyszło się tu powtarzać, więc sposoby powtórki są od razu widoczne.
         h("details", { class: "ps-dz ps-dod", open: all ? true : null }, h("summary", {}, h("b", { text: all ? "Powtórz po swojemu" : "Dodatki" }), all ? null : h("span", { class: "ps-ile", text: "ściąga, fiszki, quiz" }), ico("chev", "ps-chev")),
           h("nav", { class: "ps-lista", "aria-label": "Inne sposoby nauki tej lekcji" },
             all && dalej ? w("Cała lekcja jeszcze raz", otw(0)) : null,
+            all && deck.cw ? w("Teoria z tej lekcji", () => prz.playerOpen(zrodlo(m, c, true))) : null,
             w("Ściąga z tej lekcji", () => sciagaLekcji(m, c)), w("Fiszki", idz({ tab: "fiszki" })), w("Quiz", idz({ tab: "quiz" })),
             opcj.length ? w("Trudniejsze zadania", otw((opcj.find((x) => !zrob(x)) || opcj[0])[1])) : null,
             w("Cała lekcja tekstem", () => { A().S.route = { ...A().S.route, lpText: true }; A().render(); }),
@@ -944,7 +982,9 @@
     const prz = P(), curU = next ? sp.units.findIndex((u) => u.rows.some((r) => r.l.id === next.id)) : -1;
     if (!sp.n) return [h("p", { class: "ps-pusto", text: "Lekcje z tego przedmiotu są w przygotowaniu." }), materialy(s)];
     const otwarte = OPEN[s.id] ||= new Set([curU >= 0 ? curU : Math.max(0, sp.units.findIndex((u) => u.rows.some((r) => !prz.lessonDone(r.l))))]);
-    return h("div", { class: "ps-kurs" }, window.ZD_KURS?.karta(s.id), sp.units.map((u, di) => {
+    return h("div", { class: "ps-kurs" }, window.ZD_KURS?.karta(s.id),
+      window.ZD_KURS?.dzis?.(s.id) ? h("div", { class: "ps-juz" }, h("span", { class: "kz-kiedy", text: "Już wiesz, o co chodzi?" }), h("h2", { text: "Ćwiczenia" }), h("p", { text: "Dużo zadań, minimum teorii." })) : null,
+      sp.units.map((u, di) => {
       const n = u.rows.length, done = u.rows.filter((r) => prz.lessonDone(r.l)).length;
       return h("details", { class: "ps-dz", open: otwarte.has(di) ? true : null, ontoggle: (e) => { if (e.currentTarget.open) otwarte.add(di); else otwarte.delete(di); } },
         h("summary", {}, h("b", { text: dzial(u) }), h("span", { class: "ps-ile num", text: done === n ? "zrobione" : done ? (prz.EN ? `${done} of ${n}` : `${done} z ${n}`) : ileLekcji(n) }), ico("chev", "ps-chev")),

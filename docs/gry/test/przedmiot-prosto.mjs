@@ -54,7 +54,10 @@ const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify(
 const b = await chromium.launch();
 const open = async (o = {}) => {
   const p = await page(b, { konto: o.konto || "platne", w: o.w || 390, h: 844, lang: o.lang || "pl", ls: { ...LS, ...(o.ls || {}) }, ctx: o.ctx || {} });
-  await p.goto(BASE + "index.html" + (o.q || "") + "#" + (o.hash || "/subject/" + A)); await p.waitForTimeout(o.wait || 2500); return p;
+  await p.goto(BASE + "index.html" + (o.q || "") + "#" + (o.hash || "/subject/" + A)); await p.waitForTimeout(o.wait || 2500);
+  // Sprawdzenia lekcji z pełną teorią (przedmiot bez kursu „od zera”); lekcję z ćwiczeniami sprawdza lekcja-cwiczenia.mjs.
+  if (o.teoria) { await p.evaluate(() => { window.ZD_KURS.dzis = () => null; window.ZD_APP.render(); }); await p.waitForTimeout(500); }
+  return p;
 };
 const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 
@@ -131,7 +134,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 }
 // 2. Lekcja: etapy, teoria najpierw, „Przyda się…”, karty teorii, suwak, pojęcie w oknie, rozgrzewka po teorii
 {
-  const p = await open({ hash: "/material/L2" });
+  const p = await open({ teoria: true, hash: "/material/L2" });
   await p.waitForSelector(".ps-lek li", { timeout: 10000 }).catch(() => {});
   const cz = await p.locator(".ps-kroki b").allTextContents();
   ok("ekran lekcji: kroki Zrozum, Poćwicz, Sprawdź się", cz.join("|") === "Zrozum|Poćwicz|Sprawdź się", cz);
@@ -162,7 +165,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 }
 // 2a. Lekcja jednym ciągiem (29.12.2026): wybór z listy otwiera karty, nad kartami krok, po zamknięciu ekran lekcji, zrobiona lekcja prowadzi dalej
 {
-  const p = await open(), wiersz = (n) => p.locator(".ps-kurs .ps-lek .ps-l", { hasText: n });
+  const p = await open({ teoria: true }), wiersz = (n) => p.locator(".ps-kurs .ps-lek .ps-l", { hasText: n });
   await wiersz("Pochodna test").click(); await p.waitForSelector(".lp", { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
   ok("wybór lekcji z listy od razu otwiera karty", await p.locator(".lp .lp-card").count() === 1);
   ok("nad kartami: krok i co zrobić", /^Krok 1 z 3: Zrozum/.test(await p.locator(".ps-krok").textContent()), await p.locator(".ps-krok").textContent());
@@ -185,9 +188,9 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 // 2a-bis. Miejsce w lekcji na koncie (29.12.2026): drugie urządzenie = nowa przeglądarka z tym samym postępem z „bazy”
 {
   const baza = (p) => p.evaluate((u) => JSON.parse(localStorage.getItem("mock-progress") || "{}")[u], UID);
-  const drugie = async (lp) => { const p = await open({ hash: "/material/L2", ls: { "mock-progress": JSON.stringify({ [UID]: { ...prog[UID], lp } }) } }); await p.waitForSelector(".ps-kroki", { timeout: 10000 }).catch(() => {}); return p; };
+  const drugie = async (lp) => { const p = await open({ teoria: true, hash: "/material/L2", ls: { "mock-progress": JSON.stringify({ [UID]: { ...prog[UID], lp } }) } }); await p.waitForSelector(".ps-kroki", { timeout: 10000 }).catch(() => {}); return p; };
   const gdzie = (p) => p.evaluate(() => { const { st, deck } = window.ZD_APP.LP; return [deck.bites[st.bite].id, st.idx, Object.keys(st.done).join()]; });
-  const p = await open({ hash: "/material/L2" }); await p.waitForSelector(".ps-btn");
+  const p = await open({ teoria: true, hash: "/material/L2" }); await p.waitForSelector(".ps-btn");
   await p.locator(".ps-btn").click(); await p.waitForTimeout(700); await p.locator(".lp-x").click(); await p.waitForTimeout(3200);
   ok("samo otwarcie lekcji nie zapisuje miejsca na koncie", !(await baza(p)).lp.L2, (await baza(p)).lp);
   await p.locator(".ps-btn").click(); await p.waitForTimeout(700);
@@ -216,7 +219,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 }
 // 2b. Schematy: walidator bez uwag, „Co to jest?” w stanie końcowym, „Jak to działa?” prowadzi przypadek, suwak cofa
 {
-  const p = await open({ hash: "/material/L3", ls: { "bm-tk-lang": "pl" } });
+  const p = await open({ teoria: true, hash: "/material/L3", ls: { "bm-tk-lang": "pl" } });
   ok("schematy: karty L3 bez uwag walidatora", (await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS)).length === 0, await p.evaluate((d) => window.ZD_PROSTO.waliduj(d, null), kartyS));
   await p.waitForSelector(".ps-btn", { timeout: 10000 }).catch(() => {});
   await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
@@ -302,7 +305,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
     };
   };
   const przejdz = async (o = {}) => {
-    const p = await open({ hash: "/material/L3", ...o, ls: { "bm-tk-lang": "pl", ...(o.ls || {}) } });
+    const p = await open({ teoria: true, hash: "/material/L3", ...o, ls: { "bm-tk-lang": "pl", ...(o.ls || {}) } });
     await p.waitForSelector(".ps-btn", { timeout: 10000 }).catch(() => {});
     await p.locator(".ps-btn").click(); await p.waitForTimeout(1200);
     const w = [];

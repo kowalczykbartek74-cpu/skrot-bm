@@ -235,6 +235,7 @@ Nowe wnętrze przedmiotu dla kierunku BM (rocznik `wefiz-bm-…`), zatwierdzone 
 **Włączanie:**
 - przedmiot po przedmiocie, gdy jego lekcje mają `dzial` albo `karty` z paczki;
 - miejsce w lekcji jest na koncie (`progress.lp[id].p`: zrobione części, część, karta, czas), więc na innym urządzeniu lekcja zaczyna się tam, gdzie ktoś skończył;
+- przedmiot z kursem „od zera” (`kurs.js`) ma w lekcjach ćwiczenia: jedna karta „Zapamiętaj”, pytania, zadania i bilet (`taliaCwiczen`); cała teoria lekcji jest pod „Najpierw teoria” (`taliaTeorii`). Bez kursu zostaje pełna lekcja (`taliaPelna`);
 - `?prosto=0` wyłącza (zapamiętane w `localStorage bm-prosto`), `?prosto=1` włącza bez paczki;
 - testy starego wyglądu dostają `bm-prosto = "0"` w `docs/gry/test/lib.mjs`.
 
