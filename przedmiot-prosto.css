@@ -268,13 +268,7 @@ html.calm .pp-zapisane { animation: none; }
   .pp-druk-stopka { margin: 3mm 0 0; font-size: 7.5pt; color: #666 !important; }
 }
 
-/* ---------- kursy „od zera” (kurs.js): karta na stronie przedmiotu i okno nad stroną ---------- */
-.kz-karta { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; margin: 8px 0 16px; padding: 12px 16px 12px 12px; box-sizing: border-box; border: 2px solid var(--dt-line, var(--line)); border-radius: 18px;
-  background: var(--h-card, var(--surface)); color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.kz-karta:hover { border-color: var(--h-acc, var(--accent)); }
-.kz-karta:hover b { text-decoration: underline; text-underline-offset: 4px; }
-.kz-karta:focus-visible { outline: 3px solid var(--h-acc, var(--accent)); outline-offset: 2px; }
-.kz-karta > .stas-face { flex: none; width: 60px; height: 60px; border-radius: 50%; overflow: hidden; }
+/* ---------- kursy „od zera” (kurs.js): okno nad stroną ---------- */
 .kz-op > .kz-kiedy { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--dt-link, var(--accent-text)); }
 .kz-op { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .kz-op b { font: 700 18px/1.3 var(--f-body, inherit); overflow-wrap: break-word; }
@@ -352,7 +346,6 @@ html body #main .prz h2 { margin: 0 0 12px; font: 700 20px/1.25 var(--f-head, in
 .prz-przed .ps-lek .ps-wt b { font-size: 17px; }
 .prz-przed .ps-lek .teraz > .ps-l { background: var(--h-acc-soft, var(--accent-soft)); }
 .prz-przed .ps-lek .teraz .ps-nr { border-color: var(--dt-acc); background: var(--dt-card); } .prz-przed .ps-lek .teraz small { font-weight: 700; color: var(--dt-link); }
-.prz-przed .kz-karta { min-height: 88px; margin: 0; border-radius: var(--prz-r); box-shadow: 0 4px 0 var(--dt-line); } .prz-przed .kz-karta:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dt-line); }
 .prz-przed .kz-op b { font: 700 18px/1.25 var(--f-head, inherit); }
 /* Zaliczenie: kartki z kalendarza, próbny test ze Stasiem, ćwiczenia z ikonami */
 .prz-przed .ps-zal.zl { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 0; }
@@ -417,8 +410,11 @@ html body #main .pl-karta h2 { margin: 0 0 12px; font: 700 20px/1.25 var(--f-hea
 @media (min-width: 900px) { main > .ps-1.pl { max-width: none; } .pl .prz-tabs { max-width: 480px; width: 100%; } .pl-rok { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; } }
 
 /* Dwie ścieżki (29.12.2026): „od zera” = teoria, lekcje przedmiotu = ćwiczenia. Nagłówek nad działami i wejście do teorii z ekranu lekcji. */
-.ps-juz { display: grid; gap: 2px; padding: 12px 0 4px; }
+.ps-juz { display: grid; gap: 2px; padding: 4px 0; }
 .ps-juz h2 { margin: 0; font: 800 22px/1.25 var(--f-head, inherit); } .ps-juz p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--dt-muted, var(--muted)); }
-.ps-juz .kz-kiedy { font-size: 15px; line-height: 1.35; font-weight: 600; color: var(--dt-link, var(--accent-text)); }
 .ps-teoria { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; margin: 16px 0 24px; padding: 12px 16px; box-sizing: border-box; border: 2px solid var(--dt-line, var(--line)); border-radius: 18px; background: var(--dt-card, var(--card)); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ps-teoria:hover { border-color: var(--h-acc, var(--accent)); } .ps-teoria:focus-visible { outline: 3px solid var(--h-acc, var(--accent)); outline-offset: 2px; }
+
+/* Wybór na ekranie przedmiotu (2.01.2027): dwa przyciski z Dziś, na telefonie trochę niższe, żeby oba było widać bez przewijania. */
+@media (max-width: 899px) { .prz-wybory { gap: 16px; } .prz-wybory .dt-scena { height: 90px; } .prz-przed:has(.prz-wybory) { gap: 16px; } .prz-przed:has(.prz-wybory) > .ps-pas { padding-bottom: 16px; } }
+@media (min-width: 900px) { .prz-wybory { margin-top: 4px; } }

@@ -54,7 +54,7 @@ const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify(
 const b = await chromium.launch();
 const open = async (o = {}) => {
   const p = await page(b, { konto: o.konto || "platne", w: o.w || 390, h: 844, lang: o.lang || "pl", ls: { ...LS, ...(o.ls || {}) }, ctx: o.ctx || {} });
-  await p.goto(BASE + "index.html" + (o.q || "") + "#" + (o.hash || "/subject/" + A)); await p.waitForTimeout(o.wait || 2500);
+  await p.goto(BASE + "index.html" + (o.q || "") + "#" + (o.hash || "/subject/" + A + "/cwiczenia")); await p.waitForTimeout(o.wait || 2500);
   // Sprawdzenia lekcji z pełną teorią (przedmiot bez kursu „od zera”); lekcję z ćwiczeniami sprawdza lekcja-cwiczenia.mjs.
   if (o.teoria) { await p.evaluate(() => { window.ZD_KURS.dzis = () => null; window.ZD_APP.render(); }); await p.waitForTimeout(500); }
   return p;
@@ -65,7 +65,7 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 {
   const p = await open();
-  ok("nowy ekran przedmiotu: pas, trzy zakładki, działy", await p.locator(".ps-pas").count() === 1 && (await p.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Lekcje|Ściąga|Zaliczenie" && await p.locator(".ps-kurs").count() === 1);
+  ok("nowy ekran przedmiotu: pas, trzy zakładki, działy", await p.locator(".ps-pas").count() === 1 && (await p.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Nauka|Ściąga|Zaliczenie" && await p.locator(".ps-kurs").count() === 1);
   ok("pas: nazwa, data w jednym zdaniu i jeden zielony przycisk z numerem lekcji", (await p.locator(".ps-h1").textContent()) === "Analiza matematyczna" && /Egzamin|Zaliczenie|Kolokwium|Data zaliczenia/.test(await p.locator(".ps-pod p").textContent()) && (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję 2", await p.locator(".ps-pas").textContent());
   ok("trzy działy z nazwami z danych", (await p.locator(".ps-kurs > .ps-dz:not(.ps-mat) > summary > b").allTextContents()).join("|") === "Dział 1 test|Dział 2 test|Dział 3 test");
   const otw = await p.locator(".ps-kurs > .ps-dz").evaluateAll((d) => d.map((x) => x.open));
@@ -73,7 +73,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   ok("zwinięty dział: ile lekcji albo „zrobione”", (await p.locator(".ps-kurs > .ps-dz > summary .ps-ile").allTextContents()).join("|").startsWith("zrobione|") && /1 lekcja/.test(await p.locator(".ps-kurs > .ps-dz").nth(2).locator(".ps-ile").textContent()));
   ok("bieżąca lekcja oznaczona, zrobiona z ptaszkiem", await p.locator(".ps-lek .teraz [aria-current=step]").count() === 1 && await p.locator(".ps-lek .ok").count() === 1);
   ok("bez poziomego przewijania (390 px)", await szer(p) <= 390, await szer(p));
-  await zakl(p, "Lekcje").focus(); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(900);
+  await zakl(p, "Nauka").focus(); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(900);
   ok("strzałka w prawo przechodzi do Ściągi i zostawia fokus na zakładce", await p.evaluate(() => document.activeElement.id === "ps-t-sciaga" && document.activeElement.getAttribute("aria-selected") === "true"));
   // Ściąga: szukanie po polsku znajduje pojęcie
   await p.waitForTimeout(800); await p.locator(".pp-sc input").fill("nachylenie"); await p.waitForTimeout(700);
@@ -265,7 +265,7 @@ const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
   ok("konto bez dostępu: jeden przycisk próby albo odblokowania, nie „wszystko zrobione”", /^(Zacznij 3 dni za darmo|Odblokuj wszystkie lekcje)$/.test((await d.locator("#main .btn.primary").allTextContents()).join("|")), await d.locator("#main .btn.primary").allTextContents());
   await d.context().close();
   const e = await open({ lang: "en" });
-  ok("EN: zakładki po angielsku", (await e.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Lessons|Cheat sheet|Assessment", await e.locator(".ps-tabs").textContent());
+  ok("EN: zakładki po angielsku", (await e.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Study|Cheat sheet|Assessment", await e.locator(".ps-tabs").textContent());
   ok("EN: „Start lesson 2”", (await e.locator(".ps-btn").textContent()) === "Start lesson 2", await e.locator(".ps-btn").textContent());
   await e.context().close();
   const w = await open({ w: 1280 });

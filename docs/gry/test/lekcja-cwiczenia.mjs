@@ -32,7 +32,7 @@ const M2 = { ...lekcja(9, 1, "Marketing test"), subjectId: "marketing", karty: 1
 const docs = { materials: { L1: lekcja(1, 1, "Funkcje test"), L2: { ...lekcja(2, 2, "Pochodna test"), karty: 1 }, X1: M2 }, materialContent: { L1: tresc(1), L2: cw(2), X1: cw(9) }, materialSimple: { "L2~karty": karty, "X1~karty": { ...karty, mid: "X1" } } };
 const LS = { "mock-docs": JSON.stringify(docs), "mock-progress": JSON.stringify({ [UID]: { done: { L1: true }, lp: { L1: { stars: 2 } } } }), "bm-tk-lang": "en", "bm-prosto": "1" };
 const b = await chromium.launch(), Z = process.env.ZRZUTY;
-const open = async (o = {}) => { const p = await page(b, { konto: "platne", w: o.w || 390, h: 844, lang: o.lang || "pl", ls: { ...LS, ...(o.ls || {}) }, ctx: o.ctx || {} });
+const open = async (o = {}) => { const p = await page(b, { konto: "platne", w: o.w || 390, h: 844, lang: o.lang || "pl", ls: { ...LS, ...(o.ls || {}) }, ctx: o.ctx || {} }); p.setDefaultTimeout(8000);
   await p.goto(BASE + "index.html#" + (o.hash || "/material/L2")); await p.waitForTimeout(3000); return p; };
 const zdj = async (p, n) => { if (Z) await p.screenshot({ path: `${Z}/${n}.png` }); };
 const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
@@ -77,8 +77,28 @@ const A2 = async () => { // cała lekcja do końca
 };
 const A3 = async () => { // ekran przedmiotu, Dziś, przedmiot bez kursu
   const p = await open({ hash: "/subject/" + A }); await zdj(p, "przedmiot");
-  ok("przedmiot: „od zera” nad ćwiczeniami", await p.locator(".kz-karta ~ .ps-juz").count() === 1 && /Już wiesz, o co chodzi\?\s+Ćwiczenia\s+Dużo zadań, minimum teorii\./.test(await tekst(p, ".ps-juz")));
+  const wyb = p.locator(".dt-wyb"), zakl = async () => (await p.locator(".ps-tabs [role=tab]").allInnerTexts()).map((x) => x.trim()).join("|"), adres = () => p.evaluate(() => location.hash);
+  ok("przedmiot: dwa duże przyciski, bez listy lekcji", await wyb.count() === 2 && /Lekcje od zera/.test(await wyb.nth(0).innerText()) && /Ćwiczenia z przedmiotu/.test(await wyb.nth(1).innerText()) && !(await p.locator(".ps-kurs").count()));
+  ok("Ściąga i Zaliczenie widać przy wyborze", await zakl() === "Nauka|Ściąga|Zaliczenie", await zakl());
+  ok("stan ćwiczeń na przycisku", /Zrobione 1 z 2/.test(await wyb.nth(1).innerText()), await wyb.nth(1).innerText());
+  ok("390 px: wybór bez poziomego przewijania", await szer(p) <= 390);
+  await wyb.nth(1).click(); await p.waitForTimeout(700); await zdj(p, "przedmiot-cwiczenia");
+  ok("ćwiczenia: lista z działami pod własnym adresem, zakładki zostają", await p.locator(".ps-lek .ps-l").count() > 0 && /\/cwiczenia$/.test(await adres()) && await zakl() === "Nauka|Ściąga|Zaliczenie", await adres());
+  await p.goBack(); await p.waitForTimeout(600); ok("„wstecz” wraca do wyboru", await wyb.count() === 2, await adres());
+  await wyb.nth(1).click(); await p.waitForTimeout(500); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(500); ok("strzałka wraca do wyboru", await wyb.count() === 2);
+  await wyb.nth(1).click(); await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(3000); ok("odświeżenie zostaje na ćwiczeniach", await p.locator(".ps-juz").count() === 1);
+  await p.locator("#ps-t-zal").click(); await p.waitForTimeout(500); ok("z ćwiczeń do Zaliczenia", await p.locator("#ps-t-zal[aria-selected=true]").count() === 1 && await p.locator(".ps-zal").count() === 1);
+  await p.locator("#ps-t-kurs").click(); await p.waitForTimeout(500); ok("„Nauka” pokazuje wybór", await wyb.count() === 2);
+  await wyb.nth(1).click(); await p.waitForTimeout(500); if (!(await p.locator(".ps-lek .ok .ps-l").first().isVisible())) await p.locator(".ps-dz > summary").first().click(); await p.locator(".ps-lek .ok .ps-l").first().click(); await p.waitForTimeout(900); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(600);
+  ok("z lekcji strzałka wraca do listy ćwiczeń", await p.locator(".ps-juz").count() === 1, await adres());
+  await p.locator(".ps-wstecz").click(); await p.waitForTimeout(500); await wyb.nth(0).click(); await p.waitForTimeout(700); ok("„Lekcje od zera” otwierają kurs", await adres() === "#/kurs/an", await adres());
+  ok("przedmiot bez błędów w konsoli", !p.errors.length, p.errors);
   await p.context().close();
+  const e = await open({ hash: "/subject/" + A, lang: "en" }), te = await e.locator(".ps").innerText();
+  ok("EN: wybór bez polskich słów", /Subject practice/.test(te) && !/[ąćęłńóśźż]/i.test(te), te); await e.context().close();
+  const d = await open({ hash: "/subject/" + A, ls: { "skrot-green": "dark" } }); await zdj(d, "przedmiot-ciemny"); await d.context().close();
+  const k = await open({ hash: "/subject/" + A, w: 1280 }); await zdj(k, "przedmiot-komputer"); ok("komputer: wybór bez poziomego przewijania", await szer(k) <= 1280); await k.context().close();
+  const m = await open({ hash: "/subject/marketing" }); ok("przedmiot bez kursu: od razu lista lekcji", await m.locator(".ps-lek .ps-l").count() === 1 && !(await m.locator(".dt-wyb").count())); await m.context().close();
   const q = await open({ hash: "/material/X1" });
   ok("przedmiot bez kursu „od zera” zostaje przy pełnej teorii", (await q.locator(".ps-kroki b").allTextContents()).join("|") === "Zrozum|Poćwicz|Sprawdź się" && !(await q.locator(".ps-teoria").count()));
   await q.context().close();

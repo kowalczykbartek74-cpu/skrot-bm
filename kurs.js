@@ -45,20 +45,14 @@
   const nazwa = (k) => (P().EN ? k.en : k.t);
   const zrobione = (id) => { const x = A().S?.progress?.kurs?.[id]; return Array.isArray(x) ? x.filter((v) => typeof v === "string") : []; };
 
-  // ---------- wejście: jedna karta nad działami przedmiotu ----------
+  // ---------- wejście: duży przycisk „Lekcje od zera” na Dziś i na ekranie przedmiotu ----------
   function stan(sid) {
     const k = opisy(sid); if (!k) return null;
     const z = Math.min(k.n, zrobione(k.id).length), en = P().EN, wolna = !pelny() && !z;
     const pod = wolna ? (en ? "First lesson free, in Polish" : "Pierwsza lekcja za darmo") : z ? (en ? `${z} of ${k.n} done` : `Zrobione ${z} z ${k.n}`) : en ? `${k.n} picture lessons, in Polish` : `${k.n} ${P().plural(k.n, "lekcja", "lekcje", "lekcji")} na obrazkach`;
     return { k, pod, wolna, ile: z / k.n, koniec: z >= k.n, otworz: () => A().go({ view: "kurs", id: k.id }) };
   }
-  function karta(sid) {
-    const o = stan(sid); if (!o) return null;
-    return h("button", { type: "button", class: "kz-karta", onclick: o.otworz }, P().stas?.("hi") || null,
-      h("span", { class: "kz-op" }, h("span", { class: "kz-kiedy", text: o.koniec ? "Kurs skończony" : "Nie znasz tematu?" }), h("b", { text: nazwa(o.k) }), h("small", { text: o.pod })),
-      h("span", { class: "kz-ikona", "aria-hidden": "true" }, P().icon("dalej")));
-  }
-  // Duży przycisk „Lekcje od zera” na Dziś: krótki stan, część zrobiona (0–1) i wejście na listę lekcji.
+  // Krótki stan, część zrobiona (0–1) i wejście na listę lekcji.
   const dzis = (sid) => { const o = stan(sid); return o && { pod: o.pod, wolna: o.wolna, ile: o.ile, koniec: o.koniec, otworz: o.otworz }; };
 
   // ---------- treść: silnik ze strony, lekcje z bazy ----------
@@ -149,7 +143,7 @@
     const m = /^<rect [^>]*fill="(#[0-9A-F]{6})"\/>/i.exec(KURSY[sid]?.ikona || "");
     return m ? KURSY[sid].ikona.slice(m[0].length).split(m[1]).join("var(--ik-t)") : null;
   }
-  window.ZD_KURS = { rysunek, karta, dzis, trasa, widok, lista, kursZ, tresc };
+  window.ZD_KURS = { rysunek, dzis, trasa, widok, lista, kursZ, tresc };
   // Przy wolnym internecie strona rysuje się, zanim ten plik dojdzie: bez tego nie byłoby karty ani okna aż do następnego kliknięcia.
   try { if (["home", "subject", "kurs"].includes(A()?.S?.route?.view || "home")) A().render(); } catch {}
 })();

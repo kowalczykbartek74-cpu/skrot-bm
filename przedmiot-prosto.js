@@ -1,6 +1,6 @@
 /* Przedmiot prościej (4.12.2026, zatwierdzone przez Bartka; opis: README → „Przedmiot prościej”).
    Nowe wnętrze przedmiotu kierunku BM:
-   - ekran przedmiotu: karta „Teraz”, zakładki Kurs · Ściąga · Ćwicz · Zaliczenie, ścieżka bieżącego działu (inne działy zwinięte
+   - ekran przedmiotu: karta „Teraz”, zakładki Nauka · Ściąga · Zaliczenie, ścieżka bieżącego działu (inne działy zwinięte
      z nazwami tematów), materiały z prezentacji pod działami;
    - lekcja: wybór na liście od razu otwiera karty; jeden ciąg w trzech krokach (Zrozum → Poćwicz → Sprawdź się), rozgrzewka i zagadka po teorii;
    - karty teorii (dokument materialSimple/<id>~karty, format „zdawalni-karty-teorii” v1, treść w prywatnym zdawalni-tresci):
@@ -894,7 +894,7 @@
   const pasKroku = (m, krok) => pas(m.subjectId, { view: "material", id: m.id }, "Wróć do lekcji", krotko(m), h("p", {}, h("b", { text: (KROKI[krok] || KROKI.czytaj)[P().EN ? 1 : 0] }), h("span", { text: " · " + nrLekcji(m) })));
   // Zamknięta lekcja: co w niej jest i jeden zielony przycisk (o.spis dochodzi z bazy).
   const zamknieta = (m, o) => h("div", { class: "ps" },
-    pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m), h("p", {}, h("span", { text: nrLekcji(m) }), m.minutes ? [", ", h("span", { text: `${m.minutes} min` })] : null), przycisk(o.tekst, o.fn)),
+    pas(m.subjectId, doLekcji(m.subjectId), "Wróć do przedmiotu", krotko(m), h("p", {}, h("span", { text: nrLekcji(m) }), m.minutes ? [", ", h("span", { text: `${m.minutes} min` })] : null), przycisk(o.tekst, o.fn)),
     h("div", { class: "ps-tresc uxw-paywall" },
       h("div", {}, h("p", { class: "uxw-spis-h", id: "uxw-spis-h", text: "W tej lekcji:" }), o.spis),
       h("p", { class: "ps-pusto" }, [[m.quizCount, "pytanie", "pytania", "pytań"], [m.flashcardCount, "fiszka", "fiszki", "fiszek"], [m.conceptCount, "pojęcie", "pojęcia", "pojęć"]].filter(([k]) => k).map(([k, a, b, c]) => `${k} ${P().plural(k, a, b, c)}`).join(" · ")),
@@ -926,7 +926,7 @@
     const opcj = deck.bites.map((b, i) => [b, i]).filter(([b]) => b.optional), nast = all ? prz.nextLesson(m.subjectId)?.m : null, dalej = nast && nast.id !== m.id ? nast : null;
     const w = (tytul, fn) => h("button", { type: "button", class: "ps-w", onclick: fn }, h("span", { class: "ps-wt" }, h("b", { text: tytul })), ico("chev", "ps-dalej"));
     return [h("div", { class: "ps" },
-      pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m),
+      pas(m.subjectId, doLekcji(m.subjectId), "Wróć do przedmiotu", krotko(m),
         [h("p", {}, h("span", { text: nrLekcji(m) }), all ? [", ", h("span", { text: "zrobiona" })] : min ? [", ", h("span", { text: `${min} min` })] : null),
           // Staś mówi, co teraz: ta sama scenka co na Dziś. W trakcie lekcji droga do celu, po lekcji biurko.
           prz.scena?.(all ? "biurko" : "droga", all ? "ok" : ks[curK]?.mina || "hi", all ? (dalej ? "Brawo! Możesz iść dalej." : "Brawo! To już wszystko.") : ks[curK]?.powie || null)],
@@ -950,22 +950,35 @@
 
   // ---------- ekran przedmiotu ----------
   const OPEN = {}; // rozwinięte działy (w pamięci strony; render() nie zwija tego, co ktoś otworzył)
-  const TABS = [["kurs", "Lekcje"], ["sciaga", "Ściąga"], ["zal", "Zaliczenie"]], STARE_TABS = { cwicz: "zal", zaliczenie: "zal" }; // Ćwicz jest w Zaliczeniu
+  const TABS = [["kurs", "Nauka"], ["sciaga", "Ściąga"], ["zal", "Zaliczenie"]], STARE_TABS = { cwicz: "zal", zaliczenie: "zal" }; // Ćwicz jest w Zaliczeniu
   const TAB_ICO = { kurs: "book", sciaga: "kartka", zal: "cel" };
+  // Przedmiot z kursem „od zera” (2.01.2027, decyzja Bartka): najpierw dwa duże przyciski, lista ćwiczeń ma osobny ekran (#/subject/<id>/cwiczenia).
+  const CW = "cwiczenia", maWybor = (sid) => !!window.ZD_KURS?.dzis?.(sid);
+  const doLekcji = (sid) => ({ view: "subject", id: sid, ...(maWybor(sid) ? { tab: CW } : {}) }); // powrót z lekcji: lista, z której się przyszło
   function przedmiot(s, opts) {
     const prz = P(), S = A().S, units = dzialy(s.id), next = prz.nextLesson(s.id)?.m || null;
     const sp = { units, n: units.reduce((a, u) => a + u.rows.length, 0), doneN: units.reduce((a, u) => a + u.rows.filter((r) => prz.lessonDone(r.l)).length, 0) };
     const chce = STARE_TABS[S.route.tab] || S.route.tab, tab = TABS.some(([k]) => k === chce) ? chce : "kurs";
-    const setTab = (k) => { S.route = { ...S.route, tab: k }; A().render(); document.getElementById("ps-t-" + k)?.focus({ preventScroll: true }); };
+    const wyb = tab === "kurs" && maWybor(s.id), cw = wyb && chce === CW && sp.n > 0;
+    const setTab = (k) => { if (cw) A().go({ view: "subject", id: s.id, tab: k }); else { S.route = { ...S.route, tab: k }; A().render(); } document.getElementById("ps-t-" + k)?.focus({ preventScroll: true }); };
     const strzalki = (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setTab(TABS[(TABS.findIndex(([k]) => k === tab) + d + TABS.length) % TABS.length][0]); } };
     const tabs = h("div", { class: "ps-tabs prz-tabs", role: "tablist", "aria-label": "Części przedmiotu", onkeydown: strzalki },
       TABS.map(([k, l]) => h("button", { type: "button", id: "ps-t-" + k, role: "tab", "aria-selected": String(k === tab), "aria-controls": "ps-panel", tabindex: k === tab ? null : "-1", onclick: () => setTab(k) }, ico(TAB_ICO[k]), h("span", { text: l }))));
     return [h("div", { class: "ps prz-przed" },
-      pas(s.id, { view: "materials" }, "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
-        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null, prz.pasek?.(sp.doneN, sp.n)],
-        tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next), prz.znak?.(s.id)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
+      pas(s.id, cw ? { view: "subject", id: s.id } : { view: "materials" }, cw ? "Wróć do wyboru" : "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
+        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null, wyb && !cw ? null : prz.pasek?.(sp.doneN, sp.n)],
+        (wyb && !cw) || tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next), prz.znak?.(s.id)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
       h("div", { class: "ps-tresc" }, tabs,
-        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : kurs(s, sp, next))))];
+        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : wyb && !cw ? wybor(s, sp) : kurs(s, sp, next))))];
+  }
+  // Te same dwa przyciski co na Dziś. Zielony jest „od zera”, dopóki są w nim lekcje do zrobienia.
+  function wybor(s, sp) {
+    const prz = P(), k = window.ZD_KURS.dzis(s.id), { n, doneN: d } = sp;
+    return [h("div", { class: "dt-wybory prz-wybory", role: "group", "aria-label": "Jak chcesz się uczyć?" },
+      prz.wybor({ kl: "dt-zero", glowny: !k.koniec || !n, scena: "droga", mina: "oops", kiedy: prz.kiedy(false), t: "Lekcje od zera", opis: "Teoria od podstaw, na obrazkach.", ile: k.ile, znak: k.wolna, pod: h("span", { text: k.pod }), fn: k.otworz }),
+      n ? prz.wybor({ kl: "dt-start", glowny: k.koniec, scena: "biurko", mina: "ok", kiedy: prz.kiedy(true), t: "Ćwiczenia z przedmiotu", opis: "Dużo zadań, minimum teorii.", ile: d / n,
+        pod: h("span", { text: d >= n ? "Wszystkie lekcje zrobione" : d ? (prz.EN ? `${d} of ${n} done` : `Zrobione ${d} z ${n}`) : ileLekcji(n) }), fn: () => A().go({ view: "subject", id: s.id, tab: CW }) }) : null),
+      n ? null : materialy(s)];
   }
   function glowny(s, sp, next) {
     if (!sp.n) return null;
@@ -982,8 +995,8 @@
     const prz = P(), curU = next ? sp.units.findIndex((u) => u.rows.some((r) => r.l.id === next.id)) : -1;
     if (!sp.n) return [h("p", { class: "ps-pusto", text: "Lekcje z tego przedmiotu są w przygotowaniu." }), materialy(s)];
     const otwarte = OPEN[s.id] ||= new Set([curU >= 0 ? curU : Math.max(0, sp.units.findIndex((u) => u.rows.some((r) => !prz.lessonDone(r.l))))]);
-    return h("div", { class: "ps-kurs" }, window.ZD_KURS?.karta(s.id),
-      window.ZD_KURS?.dzis?.(s.id) ? h("div", { class: "ps-juz" }, h("span", { class: "kz-kiedy", text: "Już wiesz, o co chodzi?" }), h("h2", { text: "Ćwiczenia" }), h("p", { text: "Dużo zadań, minimum teorii." })) : null,
+    return h("div", { class: "ps-kurs" },
+      maWybor(s.id) ? h("div", { class: "ps-juz" }, h("h2", { text: "Ćwiczenia z przedmiotu" }), h("p", { text: "Dużo zadań, minimum teorii." })) : null,
       sp.units.map((u, di) => {
       const n = u.rows.length, done = u.rows.filter((r) => prz.lessonDone(r.l)).length;
       return h("details", { class: "ps-dz", open: otwarte.has(di) ? true : null, ontoggle: (e) => { if (e.currentTarget.open) otwarte.add(di); else otwarte.delete(di); } },

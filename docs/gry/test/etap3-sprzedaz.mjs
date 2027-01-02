@@ -77,11 +77,12 @@ const pomiar = (p) => p.evaluate(() => {
   ok("wyniki szukania zasłaniają listę", !(await p.locator("#subj-lista").isVisible()) && await p.locator("#sr .item").count() > 0);
   await p.fill("#q", ""); await p.waitForTimeout(300);
   await p.locator("#subj-lista .prz-k").first().click(); await p.waitForTimeout(1200);
-  ok("wiersz otwiera przedmiot z przyciskiem następnej lekcji", (await p.locator(".ps-btn").textContent()) === "Zacznij lekcję 2");
+  ok("wiersz otwiera przedmiot z wyborem", await p.locator(".dt-wyb").count() === 2); await p.locator(".dt-wyb").nth(1).click(); await p.waitForTimeout(900);
+  ok("ćwiczenia z przyciskiem następnej lekcji", (await p.locator(".ps-btn").textContent()) === "Zacznij lekcję 2");
   await p.locator(".ps-lek .ok .ps-l").click(); await p.waitForTimeout(1200);
   ok("zrobiona lekcja: prowadzi do następnej, a nie „Zacznij”", (await p.locator(".ps-btn").textContent()) === "Następna lekcja");
   await p.locator(".ps-wstecz").click(); await p.waitForTimeout(900);
-  ok("strzałka wraca do przedmiotu, potem na listę", await p.locator(".ps-tabs").count() === 1); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(900);
+  ok("strzałka wraca do ćwiczeń, potem do wyboru i na listę", await p.locator(".ps-juz").count() === 1); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(600); ok("… wybór", await p.locator(".dt-wyb").count() === 2); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(900);
   ok("… lista", await p.locator("#subj-lista").count() === 1); ok("lista bez błędów", !p.errors.length, p.errors); await p.context().close();
 }
 // 4. Postępy i nagrody: wszystko, co było na Dziś, i skrzynia za dział
@@ -96,7 +97,7 @@ const pomiar = (p) => p.evaluate(() => {
 // 5. Kontrast ≥ 4,5, cele ≥ 44 px, bez przewijania w bok: jasny i ciemny, PL i EN, 360 i 1280
 await Promise.all([["pl", 360, "light"], ["en", 360, "dark"], ["en", 1280, "light"]].map(async ([lang, w, motyw]) => {
   const p = await open({ lang, w, ls: { "skrot-green": motyw }, prog: { done: { K1: 1 } } });
-  for (const [n, h, tab] of [["Dziś", "/"], ["lista", "/materials"], ["Lekcje", "/subject/makroekonomia"], ["Ściąga", "/subject/makroekonomia", "sciaga"], ["Zaliczenie", "/subject/makroekonomia", "zal"], ["ekran lekcji", "/material/K2"]]) {
+  for (const [n, h, tab] of [["Dziś", "/"], ["lista", "/materials"], ["Nauka", "/subject/makroekonomia"], ["Ćwiczenia", "/subject/makroekonomia/cwiczenia"], ["Ściąga", "/subject/makroekonomia", "sciaga"], ["Zaliczenie", "/subject/makroekonomia", "zal"], ["ekran lekcji", "/material/K2"]]) {
     await idz(p, h); if (tab) { await p.locator("#ps-t-" + tab).click(); await p.waitForTimeout(900); }
     const m = await pomiar(p); ok(`${n} ${lang} ${w} ${motyw}: kontrast ${m.kontrast?.[0]}, dotyk, szerokość`, m.kontrast?.[0] >= 4.5 && !m.male.length && m.poziomo <= 0, m);
   }
