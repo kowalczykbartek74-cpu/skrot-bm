@@ -1,6 +1,6 @@
 /* Przedmiot prościej (4.12.2026, zatwierdzone przez Bartka; opis: README → „Przedmiot prościej”).
    Nowe wnętrze przedmiotu kierunku BM:
-   - ekran przedmiotu: karta „Teraz”, zakładki Kurs · Ściąga · Ćwicz · Zaliczenie, ścieżka bieżącego działu (inne działy zwinięte
+   - ekran przedmiotu: karta „Teraz”, zakładki Nauka · Ściąga · Zaliczenie, ścieżka bieżącego działu (inne działy zwinięte
      z nazwami tematów), materiały z prezentacji pod działami;
    - lekcja: wybór na liście od razu otwiera karty; jeden ciąg w trzech krokach (Zrozum → Poćwicz → Sprawdź się), rozgrzewka i zagadka po teorii;
    - karty teorii (dokument materialSimple/<id>~karty, format „zdawalni-karty-teorii” v1, treść w prywatnym zdawalni-tresci):
@@ -894,7 +894,7 @@
   const pasKroku = (m, krok) => pas(m.subjectId, { view: "material", id: m.id }, "Wróć do lekcji", krotko(m), h("p", {}, h("b", { text: (KROKI[krok] || KROKI.czytaj)[P().EN ? 1 : 0] }), h("span", { text: " · " + nrLekcji(m) })));
   // Zamknięta lekcja: co w niej jest i jeden zielony przycisk (o.spis dochodzi z bazy).
   const zamknieta = (m, o) => h("div", { class: "ps" },
-    pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m), h("p", {}, h("span", { text: nrLekcji(m) }), m.minutes ? [", ", h("span", { text: `${m.minutes} min` })] : null), przycisk(o.tekst, o.fn)),
+    pas(m.subjectId, doLekcji(m.subjectId), "Wróć do przedmiotu", krotko(m), h("p", {}, h("span", { text: nrLekcji(m) }), m.minutes ? [", ", h("span", { text: `${m.minutes} min` })] : null), przycisk(o.tekst, o.fn)),
     h("div", { class: "ps-tresc uxw-paywall" },
       h("div", {}, h("p", { class: "uxw-spis-h", id: "uxw-spis-h", text: "W tej lekcji:" }), o.spis),
       h("p", { class: "ps-pusto" }, [[m.quizCount, "pytanie", "pytania", "pytań"], [m.flashcardCount, "fiszka", "fiszki", "fiszek"], [m.conceptCount, "pojęcie", "pojęcia", "pojęć"]].filter(([k]) => k).map(([k, a, b, c]) => `${k} ${P().plural(k, a, b, c)}`).join(" · ")),
@@ -926,7 +926,7 @@
     const opcj = deck.bites.map((b, i) => [b, i]).filter(([b]) => b.optional), nast = all ? prz.nextLesson(m.subjectId)?.m : null, dalej = nast && nast.id !== m.id ? nast : null;
     const w = (tytul, fn) => h("button", { type: "button", class: "ps-w", onclick: fn }, h("span", { class: "ps-wt" }, h("b", { text: tytul })), ico("chev", "ps-dalej"));
     return [h("div", { class: "ps" },
-      pas(m.subjectId, { view: "subject", id: m.subjectId }, "Wróć do przedmiotu", krotko(m),
+      pas(m.subjectId, doLekcji(m.subjectId), "Wróć do przedmiotu", krotko(m),
         [h("p", {}, h("span", { text: nrLekcji(m) }), all ? [", ", h("span", { text: "zrobiona" })] : min ? [", ", h("span", { text: `${min} min` })] : null),
           // Staś mówi, co teraz: ta sama scenka co na Dziś. W trakcie lekcji droga do celu, po lekcji biurko.
           prz.scena?.(all ? "biurko" : "droga", all ? "ok" : ks[curK]?.mina || "hi", all ? (dalej ? "Brawo! Możesz iść dalej." : "Brawo! To już wszystko.") : ks[curK]?.powie || null)],
@@ -950,22 +950,35 @@
 
   // ---------- ekran przedmiotu ----------
   const OPEN = {}; // rozwinięte działy (w pamięci strony; render() nie zwija tego, co ktoś otworzył)
-  const TABS = [["kurs", "Lekcje"], ["sciaga", "Ściąga"], ["zal", "Zaliczenie"]], STARE_TABS = { cwicz: "zal", zaliczenie: "zal" }; // Ćwicz jest w Zaliczeniu
+  const TABS = [["kurs", "Nauka"], ["sciaga", "Ściąga"], ["zal", "Zaliczenie"]], STARE_TABS = { cwicz: "zal", zaliczenie: "zal" }; // Ćwicz jest w Zaliczeniu
   const TAB_ICO = { kurs: "book", sciaga: "kartka", zal: "cel" };
+  // Przedmiot z kursem „od zera” (2.01.2027, decyzja Bartka): najpierw dwa duże przyciski, lista ćwiczeń ma osobny ekran (#/subject/<id>/cwiczenia).
+  const CW = "cwiczenia", maWybor = (sid) => !!window.ZD_KURS?.dzis?.(sid);
+  const doLekcji = (sid) => ({ view: "subject", id: sid, ...(maWybor(sid) ? { tab: CW } : {}) }); // powrót z lekcji: lista, z której się przyszło
   function przedmiot(s, opts) {
     const prz = P(), S = A().S, units = dzialy(s.id), next = prz.nextLesson(s.id)?.m || null;
     const sp = { units, n: units.reduce((a, u) => a + u.rows.length, 0), doneN: units.reduce((a, u) => a + u.rows.filter((r) => prz.lessonDone(r.l)).length, 0) };
     const chce = STARE_TABS[S.route.tab] || S.route.tab, tab = TABS.some(([k]) => k === chce) ? chce : "kurs";
-    const setTab = (k) => { S.route = { ...S.route, tab: k }; A().render(); document.getElementById("ps-t-" + k)?.focus({ preventScroll: true }); };
+    const wyb = tab === "kurs" && maWybor(s.id), cw = wyb && chce === CW && sp.n > 0;
+    const setTab = (k) => { if (cw) A().go({ view: "subject", id: s.id, tab: k }); else { S.route = { ...S.route, tab: k }; A().render(); } document.getElementById("ps-t-" + k)?.focus({ preventScroll: true }); };
     const strzalki = (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setTab(TABS[(TABS.findIndex(([k]) => k === tab) + d + TABS.length) % TABS.length][0]); } };
     const tabs = h("div", { class: "ps-tabs prz-tabs", role: "tablist", "aria-label": "Części przedmiotu", onkeydown: strzalki },
       TABS.map(([k, l]) => h("button", { type: "button", id: "ps-t-" + k, role: "tab", "aria-selected": String(k === tab), "aria-controls": "ps-panel", tabindex: k === tab ? null : "-1", onclick: () => setTab(k) }, ico(TAB_ICO[k]), h("span", { text: l }))));
     return [h("div", { class: "ps prz-przed" },
-      pas(s.id, { view: "materials" }, "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
-        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null, prz.pasek?.(sp.doneN, sp.n)],
-        tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next), prz.znak?.(s.id)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
+      pas(s.id, cw ? { view: "subject", id: s.id } : { view: "materials" }, cw ? "Wróć do wyboru" : "Wróć do przedmiotów", prz.EN ? s.en || s.pl : s.pl,
+        [h("p", { text: prz.dtPelny(s.id) }), prz.needGroup() ? h("button", { type: "button", class: "link", onclick: prz.openGroupPicker }, "Wybierz grupę") : null, wyb && !cw ? null : prz.pasek?.(sp.doneN, sp.n)],
+        (wyb && !cw) || tab === "zal" || (tab === "sciaga" && window.ZD_SCIAGA?.jest(s.id)) ? null : glowny(s, sp, next), prz.znak?.(s.id)), // w Zaliczeniu jedyny zielony przycisk to próbny test, w Ściądze A4 „Drukuj”
       h("div", { class: "ps-tresc" }, tabs,
-        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : kurs(s, sp, next))))];
+        h("div", { id: "ps-panel", role: "tabpanel", "aria-labelledby": "ps-t-" + tab }, tab === "sciaga" ? sciaga(s, sp) : tab === "zal" ? opts.zal(opts) : wyb && !cw ? wybor(s, sp) : cw ? trasa(s, sp, next) : kurs(s, sp, next))))];
+  }
+  // Te same dwa przyciski co na Dziś. Zielony jest „od zera”, dopóki są w nim lekcje do zrobienia.
+  function wybor(s, sp) {
+    const prz = P(), k = window.ZD_KURS.dzis(s.id), { n, doneN: d } = sp;
+    return [h("div", { class: "dt-wybory prz-wybory", role: "group", "aria-label": "Jak chcesz się uczyć?" },
+      prz.wybor({ kl: "dt-zero", glowny: !k.koniec || !n, scena: "droga", mina: "oops", kiedy: prz.kiedy(false), t: "Lekcje od zera", opis: "Teoria od podstaw, na obrazkach.", ile: k.ile, znak: k.wolna, pod: h("span", { text: k.pod }), fn: k.otworz }),
+      n ? prz.wybor({ kl: "dt-start", glowny: k.koniec, scena: "biurko", mina: "ok", kiedy: prz.kiedy(true), t: "Ćwiczenia z przedmiotu", opis: "Dużo zadań, minimum teorii.", ile: d / n,
+        pod: h("span", { text: d >= n ? "Wszystkie lekcje zrobione" : d ? (prz.EN ? `${d} of ${n} done` : `Zrobione ${d} z ${n}`) : ileLekcji(n) }), fn: () => A().go({ view: "subject", id: s.id, tab: CW }) }) : null),
+      n ? null : materialy(s)];
   }
   function glowny(s, sp, next) {
     if (!sp.n) return null;
@@ -982,8 +995,7 @@
     const prz = P(), curU = next ? sp.units.findIndex((u) => u.rows.some((r) => r.l.id === next.id)) : -1;
     if (!sp.n) return [h("p", { class: "ps-pusto", text: "Lekcje z tego przedmiotu są w przygotowaniu." }), materialy(s)];
     const otwarte = OPEN[s.id] ||= new Set([curU >= 0 ? curU : Math.max(0, sp.units.findIndex((u) => u.rows.some((r) => !prz.lessonDone(r.l))))]);
-    return h("div", { class: "ps-kurs" }, window.ZD_KURS?.karta(s.id),
-      window.ZD_KURS?.dzis?.(s.id) ? h("div", { class: "ps-juz" }, h("span", { class: "kz-kiedy", text: "Już wiesz, o co chodzi?" }), h("h2", { text: "Ćwiczenia" }), h("p", { text: "Dużo zadań, minimum teorii." })) : null,
+    return h("div", { class: "ps-kurs" },
       sp.units.map((u, di) => {
       const n = u.rows.length, done = u.rows.filter((r) => prz.lessonDone(r.l)).length;
       return h("details", { class: "ps-dz", open: otwarte.has(di) ? true : null, ontoggle: (e) => { if (e.currentTarget.open) otwarte.add(di); else otwarte.delete(di); } },
@@ -996,6 +1008,35 @@
     const prz = P(), all = prz.filesOf?.(s.id) || [], mapy = all.filter((m) => prz.isMap?.(m)), pliki = all.filter((m) => !prz.isMap?.(m));
     const sek = (tytul, lista) => lista.length ? h("details", { class: "ps-dz ps-mat" }, h("summary", {}, h("b", { text: tytul }), h("span", { class: "ps-ile num", text: String(lista.length) }), ico("chev", "ps-chev")), prz.materialList(lista)) : null;
     return [sek("Materiały z prezentacji", pliki), sek("Przegląd przedmiotu", mapy)];
+  }
+  // ---------- lista ćwiczeń (2.01.2027, prośba Bartka): droga jak w kursach „od zera” – znaki z numerami, auto przy bieżącej lekcji, pobocze i meta ----------
+  const AUTO = '<svg viewBox="0 0 120 76"><ellipse cx="60" cy="68" rx="58" ry="4.500" fill="#10231a" opacity=".22"/><path d="M5 47c0-11 6-15 17-17l13-18c3-5 7-7 13-7h27c6 0 10 2 14 7l13 17c10 1.500 14 6 14 15v7c0 3-2 5-5 5H10c-3 0-5-2-5-5z" fill="#F9C52F"/><path d="M5 45h111v6c0 3-2 5-5 5H10c-3 0-5-2-5-5z" fill="#E5A414"/><path d="M41 14.500c1.500-2.500 3.500-3.500 7-3.500h12v18H31z" fill="#DDF1FA"/><path d="M65 11h9c4 0 6 1 8 4l10.500 14H65z" fill="#DDF1FA"/><g><circle cx="74" cy="20.500" r="5.600" fill="#F3C7A2"/><path d="M68 19.500c0-4.500 3-6.500 6.200-6.500 3.600 0 6 2.200 5.800 5-3 .6-5-.6-6-1.500-1 1.800-3 3-6 3z" fill="#6B3F25"/><path d="M66 29c0-2.500 3.500-4 8-4s7.500 1.500 8 4z" fill="#1A7F45"/></g><path d="M74 11l-9 18M55 11L43 29" stroke="#fff" stroke-width="2.500" opacity=".55"/><rect x="68" y="35" width="9" height="2.800" rx="1.400" fill="#B97F08"/><path d="M62.500 30v24" stroke="#E5A414" stroke-width="1.600"/><path d="M109 33.500c4 .8 6 3 6.500 7h-6c-2 0-3-1.500-3-3.500 0-1.800 1-3 2.500-3.500z" fill="#FFF6D0"/><rect x="5" y="37" width="6" height="7" rx="2" fill="#D9482F"/><g transform="translate(31 55.500)"><circle r="12.500" fill="#22302A"/><g class="kr"><circle r="7.200" fill="#E8EDEA"/><path d="M0-6V6M-6 0H6" stroke="#8FA097" stroke-width="2.200" stroke-linecap="round"/><circle r="2" fill="#22302A"/></g></g><g transform="translate(91 55.500)"><circle r="12.500" fill="#22302A"/><g class="kr"><circle r="7.200" fill="#E8EDEA"/><path d="M0-6V6M-6 0H6" stroke="#8FA097" stroke-width="2.200" stroke-linecap="round"/><circle r="2" fill="#22302A"/></g></g></svg>';
+  const DRZEWO = (a, b) => `<rect x="29.500" y="44" width="5" height="16" rx="2" fill="#8A6239"/><circle cx="32" cy="30" r="17" fill="${a}"/><circle cx="22" cy="38" r="11" fill="${a}"/><circle cx="42" cy="38" r="11" fill="${b}"/>`;
+  const POBOCZE = [DRZEWO("#63AC5C", "#4F9A56"),
+    '<path d="M10 60c-5-10 6-17 13-12 4-9 17-9 20 0 9-4 16 5 11 12z" fill="#4F9A56"/><g fill="#FFD45E"><circle cx="21" cy="53" r="2.500"/><circle cx="33" cy="48" r="2.500"/><circle cx="45" cy="54" r="2.500"/></g>',
+    '<path d="M14 32h36v28H14z" fill="#FFF4DA"/><path d="M8 34L32 13l24 21z" fill="#D9482F"/><rect x="27" y="44" width="10" height="16" rx="2" fill="#8A6239"/><rect x="18" y="38" width="7" height="7" rx="1.500" fill="#8CC2F5"/><rect x="39" y="38" width="7" height="7" rx="1.500" fill="#8CC2F5"/>',
+    '<rect x="29.500" y="44" width="5" height="16" rx="2" fill="#8A6239"/><path d="M32 8c9 10 15 21 15 28 0 8-7 12-15 12s-15-4-15-12c0-7 6-18 15-28z" fill="#4F9A56"/><path d="M32 8c9 10 15 21 15 28 0 8-7 12-15 12 7-9 8-26 0-40z" fill="#3E8547"/>',
+    '<path d="M28 30h8l4 30H24z" fill="#F7F3E8" stroke="#C9BFA6" stroke-width="1.500"/><g fill="#F08A24"><path d="M30.500 24L10 14l5-7zM33.500 24L54 14l-5-7zM30.500 29L10 40l5 7zM33.500 29L54 40l-5 7z"/></g><circle cx="32" cy="26.500" r="4.500" fill="#26382E"/>'];
+  const META = '<svg viewBox="0 0 64 64"><path d="M14 8v52" stroke="#8A6239" stroke-width="5" stroke-linecap="round"/><rect x="16" y="9" width="40" height="28" fill="#fff"/><path d="M16 9h10v9.300H16zM36 9h10v9.300H36zM26 18.300h10v9.400H26zM46 18.300h10v9.400H46zM16 27.700h10V37H16zM36 27.700h10V37H36z" fill="#26382E"/><rect x="16" y="9" width="40" height="28" fill="none" stroke="#26382E" stroke-width="2"/></svg>';
+  const rys = (kl, svg) => { const e = h("span", { class: kl, "aria-hidden": "true" }); e.innerHTML = svg; return e; };
+  function trasa(s, sp, next) {
+    const prz = P(), all = sp.doneN >= sp.n; let i = 0;
+    const wiersz = (r) => {
+      const l = r.l, ok = prz.lessonDone(l), lock = !ok && prz.locked(l), teraz = next && next.id === l.id, slabo = ok && prz.topicScore?.(l)?.state === "weak";
+      return h("li", { class: ok ? "ok" : teraz ? "teraz" : lock ? "zamk" : null }, h("button", { type: "button", class: "cwt-l", "aria-current": teraz ? "step" : null, onclick: () => wejdz(l) },
+        teraz ? rys("cwt-znak", AUTO) : h("span", { class: "cwt-znak num", "aria-hidden": "true" }, ok ? ico("check") : lock ? ico("lock") : String(prz.lessonNo(l))),
+        h("span", { class: "cwt-op" }, h("b", { text: krotko(l) }), slabo || ok || teraz || r.state === "doing" ? h("small", { text: slabo ? "Warto powtórzyć" : ok ? "Zrobione" : teraz ? "Teraz" : "Zaczęta" }) : null, lock ? h("span", { class: "vh", text: ", w pełnym dostępie" }) : null),
+        rys("cwt-pob", `<svg viewBox="0 0 64 64">${POBOCZE[i++ % POBOCZE.length]}</svg>`)));
+    };
+    return h("div", { class: "ps-kurs cwt" },
+      h("section", { class: "ps-juz" }, prz.scena?.("droga", "ok", all ? "Meta! Wszystkie lekcje zrobione." : sp.doneN ? "Dobrze Ci idzie, jedziemy dalej!" : "Wsiadaj, ruszamy z ćwiczeniami!"),
+        h("div", {}, h("h2", { text: "Ćwiczenia z przedmiotu" }), h("p", { text: "Dużo zadań, minimum teorii." }))),
+      sp.units.map((u, di) => { const n = u.rows.length, d = u.rows.filter((r) => prz.lessonDone(r.l)).length, ost = di === sp.units.length - 1;
+        return h("section", { class: "cwt-dz" }, h("h3", {}, h("span", { text: dzial(u) }), h("small", { class: "num", text: d === n ? "zrobione" : d ? (prz.EN ? `${d} of ${n}` : `${d} z ${n}`) : ileLekcji(n) })),
+          h("ol", { class: "cwt-trasa", "aria-label": dzial(u) }, u.rows.map(wiersz),
+            ost ? h("li", { class: "meta" }, h("button", { type: "button", class: "cwt-l", onclick: () => A().go({ view: "subject", id: s.id, tab: "zal" }) }, rys("cwt-znak", META),
+              h("span", { class: "cwt-op" }, h("b", { text: "Próbny test" }), h("small", { text: "Na koniec sprawdź, ile umiesz." })))) : null)); }),
+      materialy(s));
   }
   // Wiersz lekcji od razu otwiera karty (zrobiona i zamknięta lekcja: jej ekran).
   function wezel(r, next) {

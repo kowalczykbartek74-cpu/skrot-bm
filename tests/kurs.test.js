@@ -1,4 +1,4 @@
-// Kursy „od zera” (kurs.js): adresy, karta, dostęp i to, że w publicznym repozytorium nie ma żadnej lekcji.
+// Kursy „od zera” (kurs.js): adresy, przycisk, dostęp i to, że w publicznym repozytorium nie ma żadnej lekcji.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -22,6 +22,7 @@ function wczytaj({ rocznik = "wefiz-bm-1-st-2026", platne = true, progress = {},
   vm.runInNewContext(czytaj("kurs.js"), { window: okno, document: {}, history: { replaceState: (r) => historia.push(r) }, addEventListener() {}, console, fetch() {} });
   return { K: okno.ZD_KURS, app: okno.ZD_APP, historia };
 }
+
 const tekst = (e) => (e == null ? "" : [e.a?.text || "", ...(e.k || []).map((x) => (typeof x === "string" ? x : tekst(x)))].join(" "));
 
 test("kurs: adres lekcji wskazuje kurs", () => {
@@ -29,18 +30,18 @@ test("kurs: adres lekcji wskazuje kurs", () => {
   for (const [a, w] of [["an", "an"], ["k1", "an"], ["k1-12", "an"], ["e6", "an"], ["r2-3", "an"], ["mk", "mk"], ["mk10-4", "mk"], ["lg9", "lg"]]) assert.equal(K.kursZ(a), w, a);
   for (const a of ["", "1k", "k1-", "k1/2", "<b>", "K1"]) assert.equal(K.kursZ(a), null, a);
 });
-test("kurs: karta tylko przy przedmiocie z kursem i tylko na kierunku BM", () => {
-  assert.ok(wczytaj().K.karta("analiza-matematyczna"));
-  assert.equal(wczytaj().K.karta("logistyka-ktorej-nie-ma"), null);
-  assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.karta("analiza-matematyczna"), null);
+test("kurs: przycisk tylko przy przedmiocie z kursem i tylko na kierunku BM", () => {
+  assert.ok(wczytaj().K.dzis("analiza-matematyczna"));
+  assert.equal(wczytaj().K.dzis("logistyka-ktorej-nie-ma"), null);
+  assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.dzis("analiza-matematyczna"), null);
   assert.equal(wczytaj({ rocznik: "wefiz-fir-1-st-2026" }).K.lista().length, 0);
 });
-test("kurs: karta pokazuje postęp, a bez dostępu darmową lekcję", () => {
-  assert.match(tekst(wczytaj({ progress: { kurs: { an: ["k1", "k2"] } } }).K.karta("analiza-matematyczna")), /Zrobione 2 z \d+/);
-  assert.match(tekst(wczytaj({ platne: false }).K.karta("analiza-matematyczna")), /Pierwsza lekcja za darmo/);
-  assert.match(tekst(wczytaj({ platne: false, progress: { kurs: { an: ["r1"] } } }).K.karta("analiza-matematyczna")), /Zrobione 1 z \d+/);
+test("kurs: przycisk pokazuje postęp, a bez dostępu darmową lekcję", () => {
+  assert.match(wczytaj({ progress: { kurs: { an: ["k1", "k2"] } } }).K.dzis("analiza-matematyczna").pod, /Zrobione 2 z \d+/);
+  assert.match(wczytaj({ platne: false }).K.dzis("analiza-matematyczna").pod, /Pierwsza lekcja za darmo/);
+  assert.match(wczytaj({ platne: false, progress: { kurs: { an: ["r1"] } } }).K.dzis("analiza-matematyczna").pod, /Zrobione 1 z \d+/);
 });
-test("kurs: przycisk na Dziś ma ten sam stan co karta i prowadzi do listy lekcji", () => {
+test("kurs: przycisk na Dziś zna koniec kursu i prowadzi do listy lekcji", () => {
   const { K, historia } = wczytaj({ progress: { kurs: { mk: Array.from({ length: 10 }, (_, i) => "mk" + (i + 1)) } } });
   assert.equal(K.dzis("marketing"), null);
   assert.equal(K.dzis("logistyka").koniec, false); assert.equal(K.dzis("makroekonomia").koniec, true); assert.match(K.dzis("makroekonomia").pod, /Zrobione 10 z 10/);
