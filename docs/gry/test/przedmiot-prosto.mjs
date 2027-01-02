@@ -64,7 +64,7 @@ const szer = (p) => p.evaluate(() => document.documentElement.scrollWidth);
 // 1. Ekran przedmiotu (etap 3 sprzedaży): pas z datą i jednym przyciskiem, trzy zakładki, lekcje po działach
 const zakl = (p, n) => p.locator(".ps-tabs [role=tab]", { hasText: n });
 {
-  const p = await open();
+  const p = await open({ teoria: true });
   ok("nowy ekran przedmiotu: pas, trzy zakładki, działy", await p.locator(".ps-pas").count() === 1 && (await p.locator(".ps-tabs [role=tab]").allTextContents()).join("|") === "Nauka|Ściąga|Zaliczenie" && await p.locator(".ps-kurs").count() === 1);
   ok("pas: nazwa, data w jednym zdaniu i jeden zielony przycisk z numerem lekcji", (await p.locator(".ps-h1").textContent()) === "Analiza matematyczna" && /Egzamin|Zaliczenie|Kolokwium|Data zaliczenia/.test(await p.locator(".ps-pod p").textContent()) && (await p.locator("#main .btn.primary").allTextContents()).join("|") === "Zacznij lekcję 2", await p.locator(".ps-pas").textContent());
   ok("trzy działy z nazwami z danych", (await p.locator(".ps-kurs > .ps-dz:not(.ps-mat) > summary > b").allTextContents()).join("|") === "Dział 1 test|Dział 2 test|Dział 3 test");

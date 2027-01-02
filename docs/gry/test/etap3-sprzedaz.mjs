@@ -79,7 +79,7 @@ const pomiar = (p) => p.evaluate(() => {
   await p.locator("#subj-lista .prz-k").first().click(); await p.waitForTimeout(1200);
   ok("wiersz otwiera przedmiot z wyborem", await p.locator(".dt-wyb").count() === 2); await p.locator(".dt-wyb").nth(1).click(); await p.waitForTimeout(900);
   ok("ćwiczenia z przyciskiem następnej lekcji", (await p.locator(".ps-btn").textContent()) === "Zacznij lekcję 2");
-  await p.locator(".ps-lek .ok .ps-l").click(); await p.waitForTimeout(1200);
+  await p.locator(".cwt .ok .cwt-l").click(); await p.waitForTimeout(1200);
   ok("zrobiona lekcja: prowadzi do następnej, a nie „Zacznij”", (await p.locator(".ps-btn").textContent()) === "Następna lekcja");
   await p.locator(".ps-wstecz").click(); await p.waitForTimeout(900);
   ok("strzałka wraca do ćwiczeń, potem do wyboru i na listę", await p.locator(".ps-juz").count() === 1); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(600); ok("… wybór", await p.locator(".dt-wyb").count() === 2); await p.locator(".ps-wstecz").click(); await p.waitForTimeout(900);
