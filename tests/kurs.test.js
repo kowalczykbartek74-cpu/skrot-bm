@@ -23,6 +23,8 @@ function wczytaj({ rocznik = "wefiz-bm-1-st-2026", platne = true, progress = {},
   return { K: okno.ZD_KURS, app: okno.ZD_APP, historia };
 }
 
+const tekst = (e) => (e == null ? "" : [e.a?.text || "", ...(e.k || []).map((x) => (typeof x === "string" ? x : tekst(x)))].join(" "));
+
 test("kurs: adres lekcji wskazuje kurs", () => {
   const { K } = wczytaj();
   for (const [a, w] of [["an", "an"], ["k1", "an"], ["k1-12", "an"], ["e6", "an"], ["r2-3", "an"], ["mk", "mk"], ["mk10-4", "mk"], ["lg9", "lg"]]) assert.equal(K.kursZ(a), w, a);
